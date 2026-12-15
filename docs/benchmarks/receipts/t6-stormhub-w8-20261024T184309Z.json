@@ -1,0 +1,93 @@
+{
+  "task": "t6",
+  "side": "stormhub-w8",
+  "utc": "20261024T184309Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+      "logical_cpus": 22,
+      "memory_bytes": 68129243136,
+      "cpu_load_percent_at_receipt": 43.5
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.0",
+      "llvmlite": "0.50.0",
+      "hydrostochastics": "0.2.0",
+      "pythonnet": "3.1.0",
+      "pynumerics": "2.3.0.dev3",
+      "pytest-benchmark": "5.3.0"
+    },
+    "numerics": {
+      "version": "2.3.0-dev.3",
+      "assembly_version": "2.2.0.0",
+      "sha256": "fb1a02dbd108dd8c135735253a66f60573cc6ad0914c31158550e6197ac9b91c",
+      "source_commit": "ab0983a93e97a920379fdfdac4705713c90c374c",
+      "build_command": "dotnet build Numerics/Numerics.csproj -c Release -f net10.0 -p:Version=2.3.0-dev.3 -p:ContinuousIntegrationBuild=true (Windows, .NET SDK 10.0.400 on its bundled runtime 10.0.11)"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "f1cc314dc4106dc4266a491253677a9c1cc20d7d",
+        "dirty": true
+      }
+    }
+  },
+  "describe": "stormhub 6819c65 storm search (collect_event_stats, 8 worker threads) and ranking (StormAnalyzer.rank_and_save), 72-hour windows every 24 h from 2015-01-01T00 to 2016-12-29T00, local AORC-shaped Zarr store",
+  "container": {
+    "python": "3.12.15",
+    "platform": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+    "stormhub_commit": "6819c653b4c7b270d98c3c8e628a34636b1470e4",
+    "storm_cloud_commit": "d754419",
+    "packages": {
+      "numpy": "1.26.4",
+      "scipy": "1.15.2",
+      "pandas": "2.2.3",
+      "xarray": "2024.11.0",
+      "rioxarray": "0.18.1",
+      "rasterio": "1.3.10",
+      "shapely": "2.0.5",
+      "zarr": "2.18.3",
+      "dask": "2025.1.0",
+      "numcodecs": "0.13.1"
+    }
+  },
+  "inputs": {
+    "inputs.npz": {
+      "name": "inputs.npz",
+      "bytes": 862466632,
+      "sha256": "437f2328d26737e5fe73c1aab78cf92b8ba28dfa6a11e387ad88993ad19e585c"
+    },
+    "transposition.geojson": {
+      "name": "transposition.geojson",
+      "bytes": 633,
+      "sha256": "641b57683122b35ecd2e83d2c2ab082e98ab3958e25e14325e0664cbc6adfb56"
+    },
+    "watershed.geojson": {
+      "name": "watershed.geojson",
+      "bytes": 659,
+      "sha256": "1465f14b60b3e69c8228d95a0811ed14d22749270fabc234ea3da36d9dd6c620"
+    },
+    "image": "stormhub-stac-reference",
+    "workers": 8,
+    "windows": 729
+  },
+  "stages_seconds": {
+    "store_write": 23.474244251003256,
+    "catalog": 0.19125189099577256,
+    "search": 331.51118795000366,
+    "ranking": 0.07907362100377213
+  },
+  "container_wall_seconds": 359.00770269997884,
+  "outputs": {
+    "storm_stats_sha256": "780c868c6cd40b24e37c4e2e7164db288809bfddf2cb4dbf7807bb3112be82de",
+    "ranked_storms_sha256": "9d0361650c393f11edfef40f21a907fc3bd0cefe03bb2caf746074fb77868129"
+  }
+}

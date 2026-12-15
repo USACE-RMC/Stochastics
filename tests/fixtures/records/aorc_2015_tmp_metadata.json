@@ -1,0 +1,43 @@
+{
+ "source": "https://noaa-nws-aorc-v1-1-1km.s3.amazonaws.com/2015.zarr/.zmetadata",
+ "zarray": {
+  "chunks": [
+   144,
+   128,
+   256
+  ],
+  "compressor": {
+   "checksum": false,
+   "id": "zstd",
+   "level": 3
+  },
+  "dimension_separator": ".",
+  "dtype": "<i2",
+  "fill_value": null,
+  "filters": null,
+  "order": "C",
+  "shape": [
+   8760,
+   4201,
+   8401
+  ],
+  "zarr_format": 2
+ },
+ "zattrs": {
+  "AORC_Contact": "aorc.info@noaa.gov",
+  "_ARRAY_DIMENSIONS": [
+   "time",
+   "latitude",
+   "longitude"
+  ],
+  "_FillValue": -32767,
+  "aorc_version": "v1.1",
+  "crs": "EPSG:4326",
+  "level": "2 m above ground",
+  "long_name": "Temperature",
+  "missing_value": -32767,
+  "scale_factor": 0.10000000149011612,
+  "short_name": "TMP_2maboveground",
+  "units": "K"
+ }
+}

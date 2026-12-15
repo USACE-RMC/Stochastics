@@ -1,0 +1,33 @@
+Meteorology: SST normalized
+     Last Modified Date: 6 August 2024
+     Last Modified Time: 16:15:03
+     Version: 4.12
+     Unit System: Metric
+     Set Missing Data to Default: Yes
+     Precipitation Method: Gridded Precipitation
+     Air Temperature Method: Grid
+     Atmospheric Pressure Method: None
+     Dew Point Method: None
+     Wind Speed Method: None
+     Shortwave Radiation Method: None
+     Longwave Radiation Method: None
+     Snowmelt Method: None
+     Evapotranspiration Method: No Evapotranspiration
+End:
+
+Precip Method Parameters: Gridded Precipitation
+     Last Modified Date: 6 August 2024
+     Last Modified Time: 16:15:21
+     Precip Grid Name: AORC 2015-12-07 T001
+     Time Shift Method: NORMALIZE
+     Storm Center X-coordinate: -1950000
+     Storm Center Y-coordinate: 2926000
+     Bias Grid Name: A2 100yr 24hr fill
+End:
+
+Air Temperature Method Parameters: Grid
+     Last Modified Date: 6 August 2024
+     Last Modified Time: 16:14:56
+     Temperature Grid Name: AORC_TEMP
+     Time Shift Method: NONE
+End:

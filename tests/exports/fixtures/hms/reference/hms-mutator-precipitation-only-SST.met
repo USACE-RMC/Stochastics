@@ -1,0 +1,27 @@
+Meteorology: SST
+     Last Modified Date: 12 July 2022
+     Last Modified Time: 15:14:18
+     Version: 4.11
+     Unit System: English
+     Set Missing Data to Default: Yes
+     Precipitation Method: Gridded Precipitation
+     Air Temperature Method: None
+     Atmospheric Pressure Method: None
+     Dew Point Method: None
+     Wind Speed Method: None
+     Shortwave Radiation Method: None
+     Longwave Radiation Method: None
+     Snowmelt Method: None
+     Evapotranspiration Method: No Evapotranspiration
+End:
+
+
+Precip Method Parameters: Gridded Precipitation
+     Last Modified Date: 12 August 2022
+     Last Modified Time: 18:48:30
+     Precip Grid Name: 19790302_72hr_st1_r002
+     Time Shift Method: SPECIFIED
+     Storm Center X-coordinate: -512345.678901
+     Storm Center Y-coordinate: 3601234.500000
+     Time Shift: -14743845
+End:

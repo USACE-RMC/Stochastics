@@ -1,0 +1,152 @@
+{
+ "stormhub_commit": "6819c653b4c7b270d98c3c8e628a34636b1470e4",
+ "storm_cloud_commit": "d754419",
+ "python": "3.12.15",
+ "platform": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+ "packages": {
+  "pystac": "1.10.0",
+  "shapely": "2.0.5",
+  "geopandas": "1.0.1",
+  "fiona": "1.9.6",
+  "rasterio": "1.3.10",
+  "rioxarray": "0.18.1",
+  "xarray": "2024.11.0",
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "matplotlib": "3.9.0",
+  "scipy": "1.15.2",
+  "zarr": "2.18.3",
+  "dask": "2025.1.0",
+  "stac-geoparquet": "0.7.0",
+  "orjson": "3.13.0"
+ },
+ "catalog_id": "test-catalog",
+ "catalog_description": "Stochastics STAC parity reference catalog",
+ "parameters": {
+  "start_date": "2015-12-24",
+  "end_date": "2016-01-03",
+  "storm_duration": 72,
+  "min_precip_threshold": 0.1,
+  "top_n_events": 3,
+  "check_every_n_hours": 24,
+  "num_workers": 1
+ },
+ "storms": [
+  {
+   "rank": 1,
+   "annual_rank": 1,
+   "storm_date": "2015-12-29T00",
+   "statistics_text": {
+    "min": "27.99",
+    "mean": "34.06",
+    "max": "37.76"
+   },
+   "centroid_text": [
+    "-95.78300438596494",
+    "38.418640350877176"
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.78300438596494,
+     38.418640350877176
+    ]
+   },
+   "transform": {
+    "a": 1.0,
+    "b": 0.0,
+    "c": 0.15833333333333174,
+    "d": 0.0,
+    "e": 1.0,
+    "f": 0.058333333333333334
+   },
+   "max_precip_location": {
+    "latitude": 38.4208,
+    "longitude": -95.7792
+   }
+  },
+  {
+   "rank": 2,
+   "annual_rank": 1,
+   "storm_date": "2016-01-02T00",
+   "statistics_text": {
+    "min": "12.48",
+    "mean": "22.21",
+    "max": "27.76"
+   },
+   "centroid_text": [
+    "-95.88300438596491",
+    "38.35197368421053"
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.88300438596491,
+     38.35197368421053
+    ]
+   },
+   "transform": {
+    "a": 1.0,
+    "b": 0.0,
+    "c": 0.05833333333333275,
+    "d": 0.0,
+    "e": 1.0,
+    "f": -0.008333333333333333
+   },
+   "max_precip_location": {
+    "latitude": 38.3375,
+    "longitude": -95.8958
+   }
+  },
+  {
+   "rank": 3,
+   "annual_rank": 2,
+   "storm_date": "2015-12-24T00",
+   "statistics_text": {
+    "min": "10.84",
+    "mean": "14.84",
+    "max": "17.61"
+   },
+   "centroid_text": [
+    "-96.08300438596491",
+    "38.285307017543865"
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.08300438596491,
+     38.285307017543865
+    ]
+   },
+   "transform": {
+    "a": 1.0,
+    "b": 0.0,
+    "c": -0.14166666666666525,
+    "d": 0.0,
+    "e": 1.0,
+    "f": -0.075
+   },
+   "max_precip_location": {
+    "latitude": 38.2708,
+    "longitude": -96.0792
+   }
+  }
+ ],
+ "files": {
+  "test-catalog/72hr-events/1/1.json": "0857d6467a51be1097f6a9146f6b0273f6cace8aa77ab81cff115dbecfb227f7",
+  "test-catalog/72hr-events/1/1.thumbnail.png": "5029a83b3b32d0cab536aab6da8f9094cf6644c902b6a09cd967bb90517886c9",
+  "test-catalog/72hr-events/2/2.json": "05e99e7654c809269cca3ee821d8e7fe1f7713e94b6b973174a5b7225afe94cd",
+  "test-catalog/72hr-events/2/2.thumbnail.png": "ce7966b23f328b05bf7789d4a7f0c86b2b8bc37d9c2f6b9c0195b1fceab3f449",
+  "test-catalog/72hr-events/3/3.json": "0e9bbe0e77b60295e7dc4b3593c941a6d667eec7ddbf62b6f789f563bb9a1e1d",
+  "test-catalog/72hr-events/3/3.thumbnail.png": "2f1427d7181da1d2ab771cdee4ce9b426b5dac899a362f654f20be5bc848b2ef",
+  "test-catalog/72hr-events/collection.json": "3759f4cc9a7e231a28fb1c03773c39838f98cb0e3d3bf9661672fdde3bc361a2",
+  "test-catalog/72hr-events/max_precip_locations.geojson": "86b2b126c4b5c77ad5af794016a2dc43cfbbdce2a96ac3d088926d0f3a2e1217",
+  "test-catalog/72hr-events/ranked-storms.csv": "b8f410120b9609b69ff600c2f2a36ffbaad2f8c9a1b81fb06bef3f04764ea891",
+  "test-catalog/72hr-events/storm-stats.csv": "ba51c65a011f17c3760905a51d533537b99f79ea5d94a856c5575d8969113462",
+  "test-catalog/72hr-events/transposed_watershed_centroids.geojson": "b4ec5dbf7235b682784ce16db9d3177f5efe48366dd0c0c8bb1cfdf9718df5f3",
+  "test-catalog/catalog.json": "b27b350d2b8e65225083d96f51e1ad0fe188e0839d61e186bb1e51fbadc02e3e",
+  "test-catalog/hydro_domains/test-transposition.json": "0e6a3e4848732ee90c7344251687bf2ba1bde1b4b7f381a7405f930be586ad71",
+  "test-catalog/hydro_domains/test-transposition_valid.json": "9b4641c7cdb4fc99adf77780c5c16481a35b85d124a0b897ecfbd84a1b78c58d",
+  "test-catalog/hydro_domains/test-watershed.json": "2dd85ff8afc8af215afac3657544685d485cf1534c29138b6944a94e8830f62f"
+ }
+}

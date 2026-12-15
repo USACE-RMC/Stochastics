@@ -1,0 +1,89 @@
+{
+  "task": "numerics-migration",
+  "side": "exact-measure-compensated",
+  "utc": "20261112T071456Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+      "logical_cpus": 22
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.1",
+      "pynumerics": "2.3.0",
+      "hydrostochastics": "0.2.0"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "fcd2e3eef5cbd02bbac2107258574b88fc2798fa"
+      }
+    }
+  },
+  "site": "src/stochastics/uncertainty/exact_curve.py: ExactRainfallMeasure tails (add_compensated loop)",
+  "pynumerics_function": "pynumerics.mathematics.compensated_cumulative_sum(kahan=True) (Tools.CompensatedCumulativeSum, the classic Kahan running sums)",
+  "random_inputs": {
+    "note": "sorted gamma depths rounded to 0-2 decimals (ties), weights over 12 decades, 1 to 100,000 pairs",
+    "cases": 303,
+    "array_mismatches": 0,
+    "bit_identical": true,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+  },
+  "site_tests": {
+    "tests": [
+      "tests/uncertainty",
+      "tests/postprocess",
+      "tests/goldens",
+      "tests/sampling"
+    ],
+    "note": "pass unchanged, every golden and pin bit-identical"
+  },
+  "timing_median_s_by_pairs": {
+    "50": {
+      "before": 3.070000093430281e-05,
+      "after": 3.3199990866705775e-05
+    },
+    "300": {
+      "before": 0.00014110000483924523,
+      "after": 0.00014644999464508146
+    },
+    "511": {
+      "before": 0.00021869999909540638,
+      "after": 0.00022560000070370734
+    },
+    "512": {
+      "before": 0.00020855000184383243,
+      "after": 0.0001905000099213794
+    },
+    "700": {
+      "before": 0.00028914999711560085,
+      "after": 0.0002494000000297092
+    },
+    "1000": {
+      "before": 0.000388749991543591,
+      "after": 0.000298250000923872
+    },
+    "10000": {
+      "before": 0.0031369000062113628,
+      "after": 0.002475199995387811
+    },
+    "1000000": {
+      "before": 0.3275724999984959,
+      "after": 0.2532234999962384
+    }
+  },
+  "stages_seconds": {
+    "before": 0.3275724999984959,
+    "after": 0.2532234999962384
+  },
+  "decision": "swapped for 512 pairs or more; shorter lists keep the Python loop",
+  "reason": "Bit-identical (classic Kahan steps in the same order); the crossing into .NET costs about 10 microseconds, so the swap is faster from a few hundred pairs on and the Python loop stays below that."
+}

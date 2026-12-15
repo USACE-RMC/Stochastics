@@ -1,0 +1,93 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "6f1d7e3a-2b8c-4f0e-8a51-000000000001",
+   "geometry": null,
+   "properties": {
+    "time_series_id": "69928",
+    "monitoring_location_id": "USGS-06752000",
+    "parameter_code": "00060",
+    "statistic_id": "00011",
+    "time": "2020-03-08T05:00:00+00:00",
+    "value": "10",
+    "unit_of_measure": "ft^3/s",
+    "approval_status": "Approved",
+    "qualifier": null,
+    "last_modified": "2021-01-15T12:00:00+00:00"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "6f1d7e3a-2b8c-4f0e-8a51-000000000002",
+   "geometry": null,
+   "properties": {
+    "time_series_id": "69928",
+    "monitoring_location_id": "USGS-06752000",
+    "parameter_code": "00060",
+    "statistic_id": "00011",
+    "time": "2020-03-08T05:30:00+00:00",
+    "value": "20",
+    "unit_of_measure": "ft^3/s",
+    "approval_status": "Approved",
+    "qualifier": null,
+    "last_modified": "2021-01-15T12:00:00+00:00"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "6f1d7e3a-2b8c-4f0e-8a51-000000000003",
+   "geometry": null,
+   "properties": {
+    "time_series_id": "69928",
+    "monitoring_location_id": "USGS-06752000",
+    "parameter_code": "00060",
+    "statistic_id": "00011",
+    "time": "2020-03-08T06:00:00+00:00",
+    "value": "30",
+    "unit_of_measure": "ft^3/s",
+    "approval_status": "Provisional",
+    "qualifier": null,
+    "last_modified": "2020-03-09T08:00:00+00:00"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "6f1d7e3a-2b8c-4f0e-8a51-000000000004",
+   "geometry": null,
+   "properties": {
+    "time_series_id": "69928",
+    "monitoring_location_id": "USGS-06752000",
+    "parameter_code": "00060",
+    "statistic_id": "00011",
+    "time": "2020-03-08T06:30:00+00:00",
+    "value": null,
+    "unit_of_measure": "ft^3/s",
+    "approval_status": "Provisional",
+    "qualifier": "EQUIPMENT",
+    "last_modified": "2020-03-09T08:00:00+00:00"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "6f1d7e3a-2b8c-4f0e-8a51-000000000005",
+   "geometry": null,
+   "properties": {
+    "time_series_id": "69928",
+    "monitoring_location_id": "USGS-06752000",
+    "parameter_code": "00060",
+    "statistic_id": "00011",
+    "time": "2020-03-08T02:00:00-06:00",
+    "value": "40",
+    "unit_of_measure": "ft^3/s",
+    "approval_status": "Provisional",
+    "qualifier": null,
+    "last_modified": "2020-03-09T08:00:00+00:00"
+   }
+  }
+ ],
+ "numberReturned": 5,
+ "links": [],
+ "timeStamp": "2026-10-21T00:00:00.000000Z"
+}

@@ -1,0 +1,157 @@
+{
+  "task": "t8",
+  "side": "sst",
+  "utc": "20261024T184727Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+      "logical_cpus": 22,
+      "memory_bytes": 68129243136,
+      "cpu_load_percent_at_receipt": 29.3
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.0",
+      "llvmlite": "0.50.0",
+      "hydrostochastics": "0.2.0",
+      "pythonnet": "3.1.0",
+      "pynumerics": "2.3.0.dev3",
+      "pytest-benchmark": "5.3.0"
+    },
+    "numerics": {
+      "version": "2.3.0-dev.3",
+      "assembly_version": "2.2.0.0",
+      "sha256": "fb1a02dbd108dd8c135735253a66f60573cc6ad0914c31158550e6197ac9b91c",
+      "source_commit": "ab0983a93e97a920379fdfdac4705713c90c374c",
+      "build_command": "dotnet build Numerics/Numerics.csproj -c Release -f net10.0 -p:Version=2.3.0-dev.3 -p:ContinuousIntegrationBuild=true (Windows, .NET SDK 10.0.400 on its bundled runtime 10.0.11)",
+      "loaded": {
+        "assembly_version": "2.2.0.0",
+        "informational_version": "2.3.0-dev.3+ab0983a93e97a920379fdfdac4705713c90c374c",
+        "sha256": "fb1a02dbd108dd8c135735253a66f60573cc6ad0914c31158550e6197ac9b91c"
+      }
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "f1cc314dc4106dc4266a491253677a9c1cc20d7d",
+        "dirty": true
+      }
+    }
+  },
+  "describe": "SST recipes on the micro-benchmark world (64 by 64 grid, 20 storms of 72 steps on 40 by 40 footprints): generate_sst_fixed_quota with UniformTranspositionDesign(4), PointEstimate, and generate_sst_iid over the 24-hour peak depth table with four severity bands",
+  "inputs": {
+    "repeats": 4,
+    "master_seed": 20261024,
+    "placements": 432
+  },
+  "sizes": [
+    {
+      "events": 1000,
+      "stages": {
+        "fixed_quota_uniform4": {
+          "first_seconds": 0.3647389999823645,
+          "warm_median_seconds": 0.02730139996856451,
+          "warm_events_per_second": 36628.15830512076
+        },
+        "iid": {
+          "first_seconds": 0.06597860006149858,
+          "warm_median_seconds": 0.0529675999423489,
+          "warm_events_per_second": 18879.46595821638
+        }
+      },
+      "all_repeats_seconds": {
+        "fixed_quota_uniform4": [
+          0.3647389999823645,
+          0.018105299910530448,
+          0.02730139996856451,
+          0.027788100065663457
+        ],
+        "iid": [
+          0.06597860006149858,
+          0.0529675999423489,
+          0.0653340999269858,
+          0.047592799994163215
+        ]
+      },
+      "fixed_quota_events_sha256": "cd6f2083e7a491f68510ada57c2f47d221a8560edeaa245dba2dbb39c43473a4",
+      "iid_events_sha256": "9ece54ec16802f8cca599a9d9d8a20eb3e541e4dc33b0baceb3df81f92efffec"
+    },
+    {
+      "events": 10000,
+      "stages": {
+        "fixed_quota_uniform4": {
+          "first_seconds": 0.10036019992548972,
+          "warm_median_seconds": 0.15318539994768798,
+          "warm_events_per_second": 65280.37269488442
+        },
+        "iid": {
+          "first_seconds": 0.08656229998450726,
+          "warm_median_seconds": 0.09657679998781532,
+          "warm_events_per_second": 103544.53658913587
+        }
+      },
+      "all_repeats_seconds": {
+        "fixed_quota_uniform4": [
+          0.10036019992548972,
+          0.15050550003070384,
+          0.15318539994768798,
+          0.16054049995727837
+        ],
+        "iid": [
+          0.08656229998450726,
+          0.09754510002676398,
+          0.09657679998781532,
+          0.09576499997638166
+        ]
+      },
+      "fixed_quota_events_sha256": "8079c332cd56cd7b077ad53b8766e97f96d49b936faab74fd73b9ba23974f933",
+      "iid_events_sha256": "fa1a3287cc8641c8c9fbba843622c164fa2a0446738ab61475ba486b161dee61"
+    },
+    {
+      "events": 100000,
+      "stages": {
+        "fixed_quota_uniform4": {
+          "first_seconds": 1.5836596000008285,
+          "warm_median_seconds": 1.5242996000451967,
+          "warm_events_per_second": 65603.90096345556
+        },
+        "iid": {
+          "first_seconds": 0.30625300004612654,
+          "warm_median_seconds": 0.296042799949646,
+          "warm_events_per_second": 337788.9954324477
+        }
+      },
+      "all_repeats_seconds": {
+        "fixed_quota_uniform4": [
+          1.5836596000008285,
+          1.5264950999990106,
+          1.50926319998689,
+          1.5242996000451967
+        ],
+        "iid": [
+          0.30625300004612654,
+          0.296042799949646,
+          0.31124489998910576,
+          0.29236520000267774
+        ]
+      },
+      "fixed_quota_events_sha256": "d1fbd652a6f384423702f8b93826409b5f9d8333dbf3540a9ecf1b9ba4556982",
+      "iid_events_sha256": "ba777acc27ad78766c295b1dd18f4741bbf3f0d5f0b416d7346cc24253ea4248"
+    }
+  ],
+  "stages_seconds": {
+    "fixed_quota_uniform4_1000": 0.02730139996856451,
+    "iid_1000": 0.0529675999423489,
+    "fixed_quota_uniform4_10000": 0.15318539994768798,
+    "iid_10000": 0.09657679998781532,
+    "fixed_quota_uniform4_100000": 1.5242996000451967,
+    "iid_100000": 0.296042799949646
+  }
+}

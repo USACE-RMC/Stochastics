@@ -1,0 +1,26 @@
+{
+  "19900503_72hr_st1_r3.dss": {
+    "precip_pathname": "/SHG4K/TRINITY/PRECIPITATION/03MAY1990:1200/03MAY1990:1300/AORC/",
+    "temperature_pathname": "/SHG4K/TRINITY/TEMPERATURE/03MAY1990:1300//AORC/",
+    "storm_type": "st1",
+    "rank": "r3",
+    "storm_center_lon": -97.5,
+    "storm_center_lat": 32.75
+  },
+  "19790222_72hr_st1_r1.dss": {
+    "precip_pathname": "/SHG4K/TRINITY/PRECIPITATION/22FEB1979:0000/22FEB1979:0100/AORC/",
+    "temperature_pathname": "/SHG4K/TRINITY/TEMPERATURE/22FEB1979:0100//AORC/",
+    "storm_type": "st1",
+    "rank": "r1",
+    "storm_center_lon": -90.9016,
+    "storm_center_lat": 31.1662
+  },
+  "19790302_72hr_st1_r2.dss": {
+    "precip_pathname": "/SHG4K/TRINITY/PRECIPITATION/02MAR1979:0000/02MAR1979:0100/AORC/",
+    "temperature_pathname": "/SHG4K/TRINITY/TEMPERATURE/02MAR1979:0100//AORC/",
+    "storm_type": "st1",
+    "rank": "r2",
+    "storm_center_lon": -87.535,
+    "storm_center_lat": 32.4662
+  }
+}

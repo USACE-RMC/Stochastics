@@ -1,0 +1,3405 @@
+{
+ "provenance": "Re-expressed from the RMC.Numerics 2.2.0 unit tests (the RMC.Numerics repository's Test_Numerics at 86f8dc6, source-identical to the v2.2.0 release commit 0c3b495) by scripts kept outside the repository; each record names its test file and line. Values are shortest round-trip decimal text of the C# literals; StandardZ records carry the Int64 bit patterns the C# test asserts.",
+ "records": [
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:121",
+   "test": "Test_Normal_Quantile",
+   "member": "Normal.InverseCDF",
+   "target": "Normal",
+   "args": [
+    "12665.0",
+    "4710.0"
+   ],
+   "input": [
+    "0.99"
+   ],
+   "expected": "23624.0",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:311",
+   "test": "Test_PDF",
+   "member": "Normal.PDF",
+   "target": "Normal",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "0.39894",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:312",
+   "test": "Test_PDF",
+   "member": "Normal.PDF",
+   "target": "Normal",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "0.24197",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:315",
+   "test": "Test_PDF",
+   "member": "Normal.PDF",
+   "target": "Normal",
+   "args": [
+    "5.0",
+    "9.0"
+   ],
+   "input": [
+    "-1.0"
+   ],
+   "expected": "0.03549",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:325",
+   "test": "Test_StandardZ_PreservesBranchAndTailValues",
+   "member": "Normal.StandardZ",
+   "target": "special.standard_z",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "-4592761413495173886",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "int64_bits"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:326",
+   "test": "Test_StandardZ_PreservesBranchAndTailValues",
+   "member": "Normal.StandardZ",
+   "target": "special.standard_z",
+   "args": [],
+   "input": [
+    "5e-324"
+   ],
+   "expected": "-4592761413495173886",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "int64_bits"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:327",
+   "test": "Test_StandardZ_PreservesBranchAndTailValues",
+   "member": "Normal.StandardZ",
+   "target": "special.standard_z",
+   "args": [],
+   "input": [
+    "1e-300"
+   ],
+   "expected": "-4592961304261246354",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "int64_bits"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:328",
+   "test": "Test_StandardZ_PreservesBranchAndTailValues",
+   "member": "Normal.StandardZ",
+   "target": "special.standard_z",
+   "args": [],
+   "input": [
+    "1e-20"
+   ],
+   "expected": "-4601968184877893045",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "int64_bits"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:329",
+   "test": "Test_StandardZ_PreservesBranchAndTailValues",
+   "member": "Normal.StandardZ",
+   "target": "special.standard_z",
+   "args": [],
+   "input": [
+    "1e-12"
+   ],
+   "expected": "-4603765893743795414",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "int64_bits"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:330",
+   "test": "Test_StandardZ_PreservesBranchAndTailValues",
+   "member": "Normal.StandardZ",
+   "target": "special.standard_z",
+   "args": [],
+   "input": [
+    "0.075"
+   ],
+   "expected": "-4614210144286022365",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "int64_bits"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:331",
+   "test": "Test_StandardZ_PreservesBranchAndTailValues",
+   "member": "Normal.StandardZ",
+   "target": "special.standard_z",
+   "args": [],
+   "input": [
+    "0.5"
+   ],
+   "expected": "0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "int64_bits"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:332",
+   "test": "Test_StandardZ_PreservesBranchAndTailValues",
+   "member": "Normal.StandardZ",
+   "target": "special.standard_z",
+   "args": [],
+   "input": [
+    "0.925"
+   ],
+   "expected": "4609161892568753444",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "int64_bits"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:333",
+   "test": "Test_StandardZ_PreservesBranchAndTailValues",
+   "member": "Normal.StandardZ",
+   "target": "special.standard_z",
+   "args": [],
+   "input": [
+    "0.999999999999"
+   ],
+   "expected": "4619606146584096420",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "int64_bits"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:334",
+   "test": "Test_StandardZ_PreservesBranchAndTailValues",
+   "member": "Normal.StandardZ",
+   "target": "special.standard_z",
+   "args": [],
+   "input": [
+    "0.9999999999999999"
+   ],
+   "expected": "4620811176048912977",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "int64_bits"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:335",
+   "test": "Test_StandardZ_PreservesBranchAndTailValues",
+   "member": "Normal.StandardZ",
+   "target": "special.standard_z",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "9218868437227405312",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "int64_bits"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:348",
+   "test": "Test_Quantiles_ProbabilityEdges",
+   "member": "Normal.InverseCDF",
+   "target": "Normal",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "-inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:349",
+   "test": "Test_Quantiles_ProbabilityEdges",
+   "member": "Normal.InverseCDF",
+   "target": "Normal",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:350",
+   "test": "Test_Quantiles_ProbabilityEdges",
+   "member": "Normal.InverseCDF",
+   "target": "Normal",
+   "args": [],
+   "input": [
+    "nan"
+   ],
+   "expected": "nan",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:369",
+   "test": "Test_CDF",
+   "member": "Normal.CDF",
+   "target": "Normal",
+   "args": [
+    "5.0",
+    "2.0"
+   ],
+   "input": [
+    "0.0"
+   ],
+   "expected": "0.006209",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:370",
+   "test": "Test_CDF",
+   "member": "Normal.CDF",
+   "target": "Normal",
+   "args": [
+    "5.0",
+    "2.0"
+   ],
+   "input": [
+    "4.0"
+   ],
+   "expected": "0.30853",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Normal.cs:371",
+   "test": "Test_CDF",
+   "member": "Normal.CDF",
+   "target": "Normal",
+   "args": [
+    "5.0",
+    "2.0"
+   ],
+   "input": [
+    "5.0"
+   ],
+   "expected": "0.5",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:139",
+   "test": "Test_GEV_Quantile",
+   "member": "GeneralizedExtremeValue.InverseCDF",
+   "target": "GeneralizedExtremeValue",
+   "args": [
+    "10849.0",
+    "5745.6",
+    "0.005"
+   ],
+   "input": [
+    "0.99"
+   ],
+   "expected": "36977.0",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:351",
+   "test": "Test_Minimum",
+   "member": "GeneralizedExtremeValue.Minimum",
+   "target": "GeneralizedExtremeValue",
+   "args": [],
+   "input": [],
+   "expected": "-inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:354",
+   "test": "Test_Minimum",
+   "member": "GeneralizedExtremeValue.Minimum",
+   "target": "GeneralizedExtremeValue",
+   "args": [
+    "100.0",
+    "10.0",
+    "-5.0"
+   ],
+   "input": [],
+   "expected": "98.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:364",
+   "test": "Test_Maximum",
+   "member": "GeneralizedExtremeValue.Maximum",
+   "target": "GeneralizedExtremeValue",
+   "args": [],
+   "input": [],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:367",
+   "test": "Test_Maximum",
+   "member": "GeneralizedExtremeValue.Maximum",
+   "target": "GeneralizedExtremeValue",
+   "args": [
+    "100.0",
+    "10.0",
+    "1.0"
+   ],
+   "input": [],
+   "expected": "110.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:377",
+   "test": "Test_PDF",
+   "member": "GeneralizedExtremeValue.PDF",
+   "target": "GeneralizedExtremeValue",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:378",
+   "test": "Test_PDF",
+   "member": "GeneralizedExtremeValue.PDF",
+   "target": "GeneralizedExtremeValue",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:381",
+   "test": "Test_PDF",
+   "member": "GeneralizedExtremeValue.PDF",
+   "target": "GeneralizedExtremeValue",
+   "args": [
+    "100.0",
+    "10.0",
+    "1.0"
+   ],
+   "input": [
+    "0.0"
+   ],
+   "expected": "1.67017007902456e-06",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:391",
+   "test": "Test_CDF",
+   "member": "GeneralizedExtremeValue.CDF",
+   "target": "GeneralizedExtremeValue",
+   "args": [],
+   "input": [
+    "100.0"
+   ],
+   "expected": "0.367879",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:392",
+   "test": "Test_CDF",
+   "member": "GeneralizedExtremeValue.CDF",
+   "target": "GeneralizedExtremeValue",
+   "args": [],
+   "input": [
+    "200.0"
+   ],
+   "expected": "0.9999546",
+   "kind": "absolute",
+   "tolerance": "1e-07",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:395",
+   "test": "Test_CDF",
+   "member": "GeneralizedExtremeValue.CDF",
+   "target": "GeneralizedExtremeValue",
+   "args": [
+    "100.0",
+    "10.0",
+    "1.0"
+   ],
+   "input": [
+    "100.0"
+   ],
+   "expected": "0.367879",
+   "kind": "absolute",
+   "tolerance": "1e-05",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:396",
+   "test": "Test_CDF",
+   "member": "GeneralizedExtremeValue.CDF",
+   "target": "GeneralizedExtremeValue",
+   "args": [
+    "100.0",
+    "10.0",
+    "1.0"
+   ],
+   "input": [
+    "200.0"
+   ],
+   "expected": "1.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:406",
+   "test": "Test_InverseCDF",
+   "member": "GeneralizedExtremeValue.InverseCDF",
+   "target": "GeneralizedExtremeValue",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "-inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:407",
+   "test": "Test_InverseCDF",
+   "member": "GeneralizedExtremeValue.InverseCDF",
+   "target": "GeneralizedExtremeValue",
+   "args": [],
+   "input": [
+    "0.5"
+   ],
+   "expected": "103.66512",
+   "kind": "absolute",
+   "tolerance": "1e-05",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedExtremeValue.cs:408",
+   "test": "Test_InverseCDF",
+   "member": "GeneralizedExtremeValue.InverseCDF",
+   "target": "GeneralizedExtremeValue",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:158",
+   "test": "Test_GPA_Quantile",
+   "member": "GeneralizedPareto.InverseCDF",
+   "target": "GeneralizedPareto",
+   "args": [
+    "50203.04",
+    "55365.72",
+    "0.0948"
+   ],
+   "input": [
+    "0.99"
+   ],
+   "expected": "256803.0",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:369",
+   "test": "Test_Minimum",
+   "member": "GeneralizedPareto.Minimum",
+   "target": "GeneralizedPareto",
+   "args": [],
+   "input": [],
+   "expected": "100.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:379",
+   "test": "Test_Maximum",
+   "member": "GeneralizedPareto.Maximum",
+   "target": "GeneralizedPareto",
+   "args": [],
+   "input": [],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:382",
+   "test": "Test_Maximum",
+   "member": "GeneralizedPareto.Maximum",
+   "target": "GeneralizedPareto",
+   "args": [
+    "100.0",
+    "10.0",
+    "1.0"
+   ],
+   "input": [],
+   "expected": "110.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:392",
+   "test": "Test_PDF",
+   "member": "GeneralizedPareto.PDF",
+   "target": "GeneralizedPareto",
+   "args": [],
+   "input": [
+    "100.0"
+   ],
+   "expected": "0.1",
+   "kind": "absolute",
+   "tolerance": "3e-17",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:393",
+   "test": "Test_PDF",
+   "member": "GeneralizedPareto.PDF",
+   "target": "GeneralizedPareto",
+   "args": [],
+   "input": [
+    "200.0"
+   ],
+   "expected": "4.53999e-06",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:396",
+   "test": "Test_PDF",
+   "member": "GeneralizedPareto.PDF",
+   "target": "GeneralizedPareto",
+   "args": [
+    "100.0",
+    "10.0",
+    "1.0"
+   ],
+   "input": [
+    "200.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:397",
+   "test": "Test_PDF",
+   "member": "GeneralizedPareto.PDF",
+   "target": "GeneralizedPareto",
+   "args": [
+    "100.0",
+    "10.0",
+    "1.0"
+   ],
+   "input": [
+    "50.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:407",
+   "test": "Test_CDF",
+   "member": "GeneralizedPareto.CDF",
+   "target": "GeneralizedPareto",
+   "args": [],
+   "input": [
+    "100.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:408",
+   "test": "Test_CDF",
+   "member": "GeneralizedPareto.CDF",
+   "target": "GeneralizedPareto",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "0.0",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:409",
+   "test": "Test_CDF",
+   "member": "GeneralizedPareto.CDF",
+   "target": "GeneralizedPareto",
+   "args": [],
+   "input": [
+    "200.0"
+   ],
+   "expected": "0.999954",
+   "kind": "absolute",
+   "tolerance": "1e-06",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:412",
+   "test": "Test_CDF",
+   "member": "GeneralizedPareto.CDF",
+   "target": "GeneralizedPareto",
+   "args": [
+    "100.0",
+    "10.0",
+    "1.0"
+   ],
+   "input": [
+    "50.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:413",
+   "test": "Test_CDF",
+   "member": "GeneralizedPareto.CDF",
+   "target": "GeneralizedPareto",
+   "args": [
+    "100.0",
+    "10.0",
+    "1.0"
+   ],
+   "input": [
+    "20.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:414",
+   "test": "Test_CDF",
+   "member": "GeneralizedPareto.CDF",
+   "target": "GeneralizedPareto",
+   "args": [
+    "100.0",
+    "10.0",
+    "1.0"
+   ],
+   "input": [
+    "200.0"
+   ],
+   "expected": "1.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:424",
+   "test": "Test_InverseCDF",
+   "member": "GeneralizedPareto.InverseCDF",
+   "target": "GeneralizedPareto",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "100.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:425",
+   "test": "Test_InverseCDF",
+   "member": "GeneralizedPareto.InverseCDF",
+   "target": "GeneralizedPareto",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:426",
+   "test": "Test_InverseCDF",
+   "member": "GeneralizedPareto.InverseCDF",
+   "target": "GeneralizedPareto",
+   "args": [],
+   "input": [
+    "0.5"
+   ],
+   "expected": "106.93147",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_GeneralizedPareto.cs:429",
+   "test": "Test_InverseCDF",
+   "member": "GeneralizedPareto.InverseCDF",
+   "target": "GeneralizedPareto",
+   "args": [
+    "100.0",
+    "10.0",
+    "1.0"
+   ],
+   "input": [
+    "0.3"
+   ],
+   "expected": "103.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:120",
+   "test": "Test_Gumbel_Quantile",
+   "member": "Gumbel.InverseCDF",
+   "target": "Gumbel",
+   "args": [
+    "8049.6",
+    "4478.6"
+   ],
+   "input": [
+    "0.99"
+   ],
+   "expected": "28652.0",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:279",
+   "test": "Test_MinMax",
+   "member": "Gumbel.Minimum",
+   "target": "Gumbel",
+   "args": [],
+   "input": [],
+   "expected": "-inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:280",
+   "test": "Test_MinMax",
+   "member": "Gumbel.Maximum",
+   "target": "Gumbel",
+   "args": [],
+   "input": [],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:283",
+   "test": "Test_MinMax",
+   "member": "Gumbel.Minimum",
+   "target": "Gumbel",
+   "args": [
+    "10.0",
+    "1.0"
+   ],
+   "input": [],
+   "expected": "-inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:284",
+   "test": "Test_MinMax",
+   "member": "Gumbel.Maximum",
+   "target": "Gumbel",
+   "args": [
+    "10.0",
+    "1.0"
+   ],
+   "input": [],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:294",
+   "test": "Test_PDF",
+   "member": "Gumbel.PDF",
+   "target": "Gumbel",
+   "args": [],
+   "input": [
+    "100.0"
+   ],
+   "expected": "0.0367879",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:295",
+   "test": "Test_PDF",
+   "member": "Gumbel.PDF",
+   "target": "Gumbel",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:296",
+   "test": "Test_PDF",
+   "member": "Gumbel.PDF",
+   "target": "Gumbel",
+   "args": [],
+   "input": [
+    "200.0"
+   ],
+   "expected": "4.5397e-06",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:299",
+   "test": "Test_PDF",
+   "member": "Gumbel.PDF",
+   "target": "Gumbel",
+   "args": [
+    "10.0",
+    "1.0"
+   ],
+   "input": [
+    "17.0"
+   ],
+   "expected": "0.00091105",
+   "kind": "absolute",
+   "tolerance": "1e-09",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:309",
+   "test": "Test_CDF",
+   "member": "Gumbel.CDF",
+   "target": "Gumbel",
+   "args": [],
+   "input": [
+    "100.0"
+   ],
+   "expected": "0.36787",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:310",
+   "test": "Test_CDF",
+   "member": "Gumbel.CDF",
+   "target": "Gumbel",
+   "args": [],
+   "input": [
+    "50.0"
+   ],
+   "expected": "3.5073e-65",
+   "kind": "absolute",
+   "tolerance": "1e-68",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:311",
+   "test": "Test_CDF",
+   "member": "Gumbel.CDF",
+   "target": "Gumbel",
+   "args": [],
+   "input": [
+    "-10.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:314",
+   "test": "Test_CDF",
+   "member": "Gumbel.CDF",
+   "target": "Gumbel",
+   "args": [
+    "10.0",
+    "2.0"
+   ],
+   "input": [
+    "5.0"
+   ],
+   "expected": "5.11929e-06",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:324",
+   "test": "Test_InverseCDF",
+   "member": "Gumbel.InverseCDF",
+   "target": "Gumbel",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "-inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:325",
+   "test": "Test_InverseCDF",
+   "member": "Gumbel.InverseCDF",
+   "target": "Gumbel",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:326",
+   "test": "Test_InverseCDF",
+   "member": "Gumbel.InverseCDF",
+   "target": "Gumbel",
+   "args": [],
+   "input": [
+    "0.3"
+   ],
+   "expected": "98.14373",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Gumbel.cs:327",
+   "test": "Test_InverseCDF",
+   "member": "Gumbel.InverseCDF",
+   "target": "Gumbel",
+   "args": [],
+   "input": [
+    "0.7"
+   ],
+   "expected": "110.309304",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogNormal.cs:123",
+   "test": "Test_LogNormal_Quantile",
+   "member": "LogNormal.InverseCDF",
+   "target": "LogNormal",
+   "args": [
+    "10.7676",
+    "0.4544",
+    "2.718281828459045"
+   ],
+   "input": [
+    "0.99"
+   ],
+   "expected": "136611.0",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogNormal.cs:279",
+   "test": "Test_MinMax",
+   "member": "LogNormal.Minimum",
+   "target": "LogNormal",
+   "args": [],
+   "input": [],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogNormal.cs:280",
+   "test": "Test_MinMax",
+   "member": "LogNormal.Maximum",
+   "target": "LogNormal",
+   "args": [],
+   "input": [],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogNormal.cs:283",
+   "test": "Test_MinMax",
+   "member": "LogNormal.Minimum",
+   "target": "LogNormal",
+   "args": [
+    "1.0",
+    "1.0"
+   ],
+   "input": [],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogNormal.cs:284",
+   "test": "Test_MinMax",
+   "member": "LogNormal.Maximum",
+   "target": "LogNormal",
+   "args": [
+    "1.0",
+    "1.0"
+   ],
+   "input": [],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogNormal.cs:312",
+   "test": "Test_CDF",
+   "member": "LogNormal.CDF",
+   "target": "LogNormal",
+   "args": [
+    "1.5",
+    "1.5"
+   ],
+   "input": [
+    "0.5"
+   ],
+   "expected": "0.11493",
+   "kind": "absolute",
+   "tolerance": "1e-05",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogNormal.cs:322",
+   "test": "Test_InverseCDF",
+   "member": "LogNormal.InverseCDF",
+   "target": "LogNormal",
+   "args": [
+    "2.5",
+    "2.5"
+   ],
+   "input": [
+    "0.8"
+   ],
+   "expected": "40183.99248",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogNormal.cs:325",
+   "test": "Test_InverseCDF",
+   "member": "LogNormal.InverseCDF",
+   "target": "LogNormal",
+   "args": [
+    "2.5",
+    "2.5"
+   ],
+   "input": [
+    "0.8"
+   ],
+   "expected": "40183.99248",
+   "kind": "absolute",
+   "tolerance": "1e-05",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LnNormal.cs:99",
+   "test": "Test_LnNormal_Quantile",
+   "member": "LnNormal.InverseCDF",
+   "target": "LnNormal.from_log_parameters",
+   "args": [
+    "10.7676",
+    "0.4544"
+   ],
+   "input": [
+    "0.99"
+   ],
+   "expected": "136611.0",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LnNormal.cs:271",
+   "test": "Test_MinMax",
+   "member": "LnNormal.Minimum",
+   "target": "LnNormal",
+   "args": [],
+   "input": [],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LnNormal.cs:272",
+   "test": "Test_MinMax",
+   "member": "LnNormal.Maximum",
+   "target": "LnNormal",
+   "args": [],
+   "input": [],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LnNormal.cs:275",
+   "test": "Test_MinMax",
+   "member": "LnNormal.Minimum",
+   "target": "LnNormal",
+   "args": [
+    "1.0",
+    "1.0"
+   ],
+   "input": [],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LnNormal.cs:276",
+   "test": "Test_MinMax",
+   "member": "LnNormal.Maximum",
+   "target": "LnNormal",
+   "args": [
+    "1.0",
+    "1.0"
+   ],
+   "input": [],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LnNormal.cs:286",
+   "test": "Test_PDF",
+   "member": "LnNormal.PDF",
+   "target": "LnNormal",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "0.03033",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LnNormal.cs:287",
+   "test": "Test_PDF",
+   "member": "LnNormal.PDF",
+   "target": "LnNormal",
+   "args": [],
+   "input": [
+    "-1.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LnNormal.cs:290",
+   "test": "Test_PDF",
+   "member": "LnNormal.PDF",
+   "target": "LnNormal",
+   "args": [
+    "2.5",
+    "2.5"
+   ],
+   "input": [
+    "0.5"
+   ],
+   "expected": "0.303322",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LnNormal.cs:300",
+   "test": "Test_CDF",
+   "member": "LnNormal.CDF",
+   "target": "LnNormal",
+   "args": [
+    "2.5",
+    "2.5"
+   ],
+   "input": [
+    "0.5"
+   ],
+   "expected": "0.06465",
+   "kind": "absolute",
+   "tolerance": "1e-05",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LnNormal.cs:301",
+   "test": "Test_CDF",
+   "member": "LnNormal.CDF",
+   "target": "LnNormal",
+   "args": [
+    "2.5",
+    "2.5"
+   ],
+   "input": [
+    "0.8"
+   ],
+   "expected": "0.17046",
+   "kind": "absolute",
+   "tolerance": "1e-05",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LnNormal.cs:311",
+   "test": "Test_InverseCDF",
+   "member": "LnNormal.InverseCDF",
+   "target": "LnNormal",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LnNormal.cs:312",
+   "test": "Test_InverseCDF",
+   "member": "LnNormal.InverseCDF",
+   "target": "LnNormal",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LnNormal.cs:313",
+   "test": "Test_InverseCDF",
+   "member": "LnNormal.InverseCDF",
+   "target": "LnNormal",
+   "args": [],
+   "input": [
+    "0.5"
+   ],
+   "expected": "7.07106",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_PearsonTypeIII.cs:165",
+   "test": "Test_P3_Quantile",
+   "member": "PearsonTypeIII.InverseCDF",
+   "target": "PearsonTypeIII",
+   "args": [
+    "191.31739",
+    "47.01925",
+    "-0.61897"
+   ],
+   "input": [
+    "0.99"
+   ],
+   "expected": "321.48",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_PearsonTypeIII.cs:340",
+   "test": "Test_Minimum",
+   "member": "PearsonTypeIII.Minimum",
+   "target": "PearsonTypeIII",
+   "args": [],
+   "input": [],
+   "expected": "-inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_PearsonTypeIII.cs:343",
+   "test": "Test_Minimum",
+   "member": "PearsonTypeIII.Minimum",
+   "target": "PearsonTypeIII",
+   "args": [
+    "1.0",
+    "1.0",
+    "1.0"
+   ],
+   "input": [],
+   "expected": "-1.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_PearsonTypeIII.cs:353",
+   "test": "Test_Maximum",
+   "member": "PearsonTypeIII.Maximum",
+   "target": "PearsonTypeIII",
+   "args": [],
+   "input": [],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_PearsonTypeIII.cs:356",
+   "test": "Test_Maximum",
+   "member": "PearsonTypeIII.Maximum",
+   "target": "PearsonTypeIII",
+   "args": [
+    "1.0",
+    "1.0",
+    "1.0"
+   ],
+   "input": [],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:172",
+   "test": "Test_LP3_Quantile",
+   "member": "LogPearsonTypeIII.InverseCDF",
+   "target": "LogPearsonTypeIII",
+   "args": [
+    "2.26878",
+    "0.10621",
+    "-0.02925"
+   ],
+   "input": [
+    "0.99"
+   ],
+   "expected": "326.25",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:292",
+   "test": "Test_Minimum",
+   "member": "LogPearsonTypeIII.Minimum",
+   "target": "LogPearsonTypeIII",
+   "args": [],
+   "input": [],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:295",
+   "test": "Test_Minimum",
+   "member": "LogPearsonTypeIII.Minimum",
+   "target": "LogPearsonTypeIII",
+   "args": [
+    "1.0",
+    "1.0",
+    "1.0"
+   ],
+   "input": [],
+   "expected": "0.1",
+   "kind": "absolute",
+   "tolerance": "1e-05",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:299",
+   "test": "Test_Minimum",
+   "member": "LogPearsonTypeIII.Minimum",
+   "target": "LogPearsonTypeIII",
+   "args": [
+    "1.0",
+    "1.0",
+    "-1.0"
+   ],
+   "input": [],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:309",
+   "test": "Test_Maximum",
+   "member": "LogPearsonTypeIII.Maximum",
+   "target": "LogPearsonTypeIII",
+   "args": [],
+   "input": [],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:312",
+   "test": "Test_Maximum",
+   "member": "LogPearsonTypeIII.Maximum",
+   "target": "LogPearsonTypeIII",
+   "args": [
+    "1.0",
+    "1.0",
+    "1.0"
+   ],
+   "input": [],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:315",
+   "test": "Test_Maximum",
+   "member": "LogPearsonTypeIII.Maximum",
+   "target": "LogPearsonTypeIII",
+   "args": [
+    "1.0",
+    "1.0",
+    "-1.0"
+   ],
+   "input": [],
+   "expected": "1000.0",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:325",
+   "test": "Test_PDF",
+   "member": "LogPearsonTypeIII.PDF",
+   "target": "LogPearsonTypeIII",
+   "args": [],
+   "input": [
+    "-1.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:326",
+   "test": "Test_PDF",
+   "member": "LogPearsonTypeIII.PDF",
+   "target": "LogPearsonTypeIII",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "5.2774e-09",
+   "kind": "absolute",
+   "tolerance": "1e-13",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:336",
+   "test": "Test_CDF",
+   "member": "LogPearsonTypeIII.CDF",
+   "target": "LogPearsonTypeIII",
+   "args": [],
+   "input": [
+    "-1.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:337",
+   "test": "Test_CDF",
+   "member": "LogPearsonTypeIII.CDF",
+   "target": "LogPearsonTypeIII",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "9.8658e-10",
+   "kind": "absolute",
+   "tolerance": "1e-13",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:347",
+   "test": "Test_InverseCDF",
+   "member": "LogPearsonTypeIII.InverseCDF",
+   "target": "LogPearsonTypeIII",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:348",
+   "test": "Test_InverseCDF",
+   "member": "LogPearsonTypeIII.InverseCDF",
+   "target": "LogPearsonTypeIII",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:349",
+   "test": "Test_InverseCDF",
+   "member": "LogPearsonTypeIII.InverseCDF",
+   "target": "LogPearsonTypeIII",
+   "args": [],
+   "input": [
+    "0.3"
+   ],
+   "expected": "546.7637",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:436",
+   "test": "Test_LogPDF_ShapeBelowOneIsPositiveInfinityAtLocation",
+   "member": "LogPearsonTypeIII.LogPDF",
+   "target": "LogPearsonTypeIII",
+   "args": [
+    "1.0",
+    "1.5",
+    "3.0"
+   ],
+   "input": [
+    "1.0"
+   ],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_LogPearsonTypeIII.cs:437",
+   "test": "Test_LogPDF_ShapeBelowOneIsPositiveInfinityAtLocation",
+   "member": "LogPearsonTypeIII.LogPDF",
+   "target": "LogPearsonTypeIII",
+   "args": [
+    "-1.0",
+    "1.5",
+    "-3.0"
+   ],
+   "input": [
+    "1.0"
+   ],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_KappaFour.cs:75",
+   "test": "Test_K4_CDF",
+   "member": "KappaFour.CDF",
+   "target": "KappaFour",
+   "args": [
+    "8.7",
+    "3.1",
+    "0.14",
+    "-0.1"
+   ],
+   "input": [
+    "5.0"
+   ],
+   "expected": "0.07168831",
+   "kind": "absolute",
+   "tolerance": "1e-07",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_KappaFour.cs:75",
+   "test": "Test_K4_CDF",
+   "member": "KappaFour.CDF",
+   "target": "KappaFour",
+   "args": [
+    "8.7",
+    "3.1",
+    "0.14",
+    "-0.1"
+   ],
+   "input": [
+    "10.0"
+   ],
+   "expected": "0.5331766",
+   "kind": "absolute",
+   "tolerance": "1e-07",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_KappaFour.cs:75",
+   "test": "Test_K4_CDF",
+   "member": "KappaFour.CDF",
+   "target": "KappaFour",
+   "args": [
+    "8.7",
+    "3.1",
+    "0.14",
+    "-0.1"
+   ],
+   "input": [
+    "12.0"
+   ],
+   "expected": "0.73279234",
+   "kind": "absolute",
+   "tolerance": "1e-07",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_KappaFour.cs:75",
+   "test": "Test_K4_CDF",
+   "member": "KappaFour.CDF",
+   "target": "KappaFour",
+   "args": [
+    "8.7",
+    "3.1",
+    "0.14",
+    "-0.1"
+   ],
+   "input": [
+    "15.0"
+   ],
+   "expected": "0.91293987",
+   "kind": "absolute",
+   "tolerance": "1e-07",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_KappaFour.cs:75",
+   "test": "Test_K4_CDF",
+   "member": "KappaFour.CDF",
+   "target": "KappaFour",
+   "args": [
+    "8.7",
+    "3.1",
+    "0.14",
+    "-0.1"
+   ],
+   "input": [
+    "18.0"
+   ],
+   "expected": "0.97980084",
+   "kind": "absolute",
+   "tolerance": "1e-07",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_KappaFour.cs:170",
+   "test": "Test_K4_ZeroKappa_PositiveHondoHasNormalizedSupportedDensity",
+   "member": "KappaFour.Minimum",
+   "target": "KappaFour",
+   "args": [
+    "2.5",
+    "1.75",
+    "0.0",
+    "0.2"
+   ],
+   "input": [],
+   "expected": "-0.31651634675967566",
+   "kind": "absolute",
+   "tolerance": "1e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:45",
+   "test": "Test_UniformDist",
+   "member": "Uniform.PDF",
+   "target": "Uniform",
+   "args": [
+    "0.42",
+    "1.1"
+   ],
+   "input": [
+    "0.9"
+   ],
+   "expected": "1.4705882352941173",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:46",
+   "test": "Test_UniformDist",
+   "member": "Uniform.CDF",
+   "target": "Uniform",
+   "args": [
+    "0.42",
+    "1.1"
+   ],
+   "input": [
+    "0.9"
+   ],
+   "expected": "0.7058823529411764",
+   "kind": "absolute",
+   "tolerance": "0.0001",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:63",
+   "test": "Test_Uniform_R",
+   "member": "Uniform.CDF",
+   "target": "Uniform",
+   "args": [
+    "0.0",
+    "1.0"
+   ],
+   "input": [
+    "0.1"
+   ],
+   "expected": "0.1",
+   "kind": "absolute",
+   "tolerance": "1e-07",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:63",
+   "test": "Test_Uniform_R",
+   "member": "Uniform.CDF",
+   "target": "Uniform",
+   "args": [
+    "0.0",
+    "1.0"
+   ],
+   "input": [
+    "0.25"
+   ],
+   "expected": "0.25",
+   "kind": "absolute",
+   "tolerance": "1e-07",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:63",
+   "test": "Test_Uniform_R",
+   "member": "Uniform.CDF",
+   "target": "Uniform",
+   "args": [
+    "0.0",
+    "1.0"
+   ],
+   "input": [
+    "0.5"
+   ],
+   "expected": "0.5",
+   "kind": "absolute",
+   "tolerance": "1e-07",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:63",
+   "test": "Test_Uniform_R",
+   "member": "Uniform.CDF",
+   "target": "Uniform",
+   "args": [
+    "0.0",
+    "1.0"
+   ],
+   "input": [
+    "0.75"
+   ],
+   "expected": "0.75",
+   "kind": "absolute",
+   "tolerance": "1e-07",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:63",
+   "test": "Test_Uniform_R",
+   "member": "Uniform.CDF",
+   "target": "Uniform",
+   "args": [
+    "0.0",
+    "1.0"
+   ],
+   "input": [
+    "0.9"
+   ],
+   "expected": "0.9",
+   "kind": "absolute",
+   "tolerance": "1e-07",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:220",
+   "test": "Test_MinMax",
+   "member": "Uniform.Minimum",
+   "target": "Uniform",
+   "args": [],
+   "input": [],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:221",
+   "test": "Test_MinMax",
+   "member": "Uniform.Maximum",
+   "target": "Uniform",
+   "args": [],
+   "input": [],
+   "expected": "1.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:224",
+   "test": "Test_MinMax",
+   "member": "Uniform.Minimum",
+   "target": "Uniform",
+   "args": [
+    "2.0",
+    "10.0"
+   ],
+   "input": [],
+   "expected": "2.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:225",
+   "test": "Test_MinMax",
+   "member": "Uniform.Maximum",
+   "target": "Uniform",
+   "args": [
+    "2.0",
+    "10.0"
+   ],
+   "input": [],
+   "expected": "10.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:235",
+   "test": "Test_PDF",
+   "member": "Uniform.PDF",
+   "target": "Uniform",
+   "args": [],
+   "input": [
+    "-1.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:236",
+   "test": "Test_PDF",
+   "member": "Uniform.PDF",
+   "target": "Uniform",
+   "args": [],
+   "input": [
+    "2.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:237",
+   "test": "Test_PDF",
+   "member": "Uniform.PDF",
+   "target": "Uniform",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "1.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:247",
+   "test": "Test_CDF",
+   "member": "Uniform.CDF",
+   "target": "Uniform",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:248",
+   "test": "Test_CDF",
+   "member": "Uniform.CDF",
+   "target": "Uniform",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "1.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:249",
+   "test": "Test_CDF",
+   "member": "Uniform.CDF",
+   "target": "Uniform",
+   "args": [],
+   "input": [
+    "0.5"
+   ],
+   "expected": "0.5",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:259",
+   "test": "Test_InverseCDF",
+   "member": "Uniform.InverseCDF",
+   "target": "Uniform",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:260",
+   "test": "Test_InverseCDF",
+   "member": "Uniform.InverseCDF",
+   "target": "Uniform",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "1.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_Uniform.cs:261",
+   "test": "Test_InverseCDF",
+   "member": "Uniform.InverseCDF",
+   "target": "Uniform",
+   "args": [],
+   "input": [
+    "0.3"
+   ],
+   "expected": "0.3",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:15",
+   "test": "GammaSubnormalDerivativeAndTinyShapeTailsRetainScale",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "1e-20",
+    "0.5"
+   ],
+   "expected": "-5.597735947761608e-21",
+   "kind": "absolute",
+   "tolerance": "1e-34",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:16",
+   "test": "GammaSubnormalDerivativeAndTinyShapeTailsRetainScale",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "1e-100",
+    "0.5"
+   ],
+   "expected": "-5.597735947761608e-101",
+   "kind": "absolute",
+   "tolerance": "1e-113",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "0.001",
+    "1e-10"
+   ],
+   "expected": "-0.02244945733175699",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "0.001",
+    "1e-10"
+   ],
+   "expected": "-3.8076925670559727",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "0.001",
+    "1.0"
+   ],
+   "expected": "-0.0002196324750319099",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "0.001",
+    "1.0"
+   ],
+   "expected": "-8.423664790831072",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "0.001",
+    "1000.0"
+   ],
+   "expected": "0.0",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "0.001",
+    "1000.0"
+   ],
+   "expected": "-1013.8090239153952",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "0.5",
+    "1e-10"
+   ],
+   "expected": "-11.392143227368317",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "0.5",
+    "1e-10"
+   ],
+   "expected": "-1.128385533303513e-05",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "0.5",
+    "1.0"
+   ],
+   "expected": "-0.1711433152410402",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "0.5",
+    "1.0"
+   ],
+   "expected": "-1.8496055099332522",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "0.5",
+    "1000.0"
+   ],
+   "expected": "0.0",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "0.5",
+    "1000.0"
+   ],
+   "expected": "-1004.0267419589519",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "1.0",
+    "1e-10"
+   ],
+   "expected": "-23.025850929990458",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "1.0",
+    "1e-10"
+   ],
+   "expected": "-1e-10",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "1.0",
+    "1.0"
+   ],
+   "expected": "-0.45867514538708193",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "1.0",
+    "1.0"
+   ],
+   "expected": "-1.0",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "100.0",
+    "80.0"
+   ],
+   "expected": "-4.068190791197013",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "100.0",
+    "80.0"
+   ],
+   "expected": "-0.01725635110645819",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "100.0",
+    "100.0"
+   ],
+   "expected": "-0.6668971505852893",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "100.0",
+    "100.0"
+   ],
+   "expected": "-0.7201048930254741",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "100.0",
+    "120.0"
+   ],
+   "expected": "-0.028259299048920376",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "100.0",
+    "120.0"
+   ],
+   "expected": "-3.5804290809275314",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "10000.0",
+    "9800.0"
+   ],
+   "expected": "-3.8073232363866576",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "10000.0",
+    "9800.0"
+   ],
+   "expected": "-0.022457843956297584",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "10000.0",
+    "10000.0"
+   ],
+   "expected": "-0.6904910944019724",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "10000.0",
+    "10000.0"
+   ],
+   "expected": "-0.69581034030382",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "10000.0",
+    "10200.0"
+   ],
+   "expected": "-0.023562756305381644",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "10000.0",
+    "10200.0"
+   ],
+   "expected": "-3.7598461809322816",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "100000000.0",
+    "99980000.0"
+   ],
+   "expected": "-3.783421695268524",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "100000000.0",
+    "99980000.0"
+   ],
+   "expected": "-0.023007384281740352",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "100000000.0",
+    "100000000.0"
+   ],
+   "expected": "-0.6931205847615883",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "100000000.0",
+    "100000000.0"
+   ],
+   "expected": "-0.6931737770656574",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:63",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogCDF",
+   "target": "special.gamma_log_cdf",
+   "args": [],
+   "input": [
+    "100000000.0",
+    "100020000.0"
+   ],
+   "expected": "-0.023018433854231277",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:64",
+   "test": "GammaLogTailsMatchROracles",
+   "member": "DistributionNumerics.GammaLogSurvival",
+   "target": "special.gamma_log_survival",
+   "args": [],
+   "input": [
+    "100000000.0",
+    "100020000.0"
+   ],
+   "expected": "-3.7829470521492174",
+   "kind": "absolute",
+   "tolerance": "3e-12",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:72",
+   "test": "GammaInverseUsesBothTailsDirectly",
+   "member": "DistributionNumerics.GammaInverseCDF",
+   "target": "special.gamma_inverse_cdf",
+   "args": [],
+   "input": [
+    "1.0",
+    "1e-20",
+    true
+   ],
+   "expected": "46.051701859880914",
+   "kind": "absolute",
+   "tolerance": "1e-13",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:73",
+   "test": "GammaInverseUsesBothTailsDirectly",
+   "member": "DistributionNumerics.GammaInverseCDF",
+   "target": "special.gamma_inverse_cdf",
+   "args": [],
+   "input": [
+    "1.0",
+    "1e-20"
+   ],
+   "expected": "1e-20",
+   "kind": "absolute",
+   "tolerance": "1e-35",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:75",
+   "test": "GammaInverseUsesBothTailsDirectly",
+   "member": "DistributionNumerics.GammaInverseCDF",
+   "target": "special.gamma_inverse_cdf",
+   "args": [],
+   "input": [
+    "0.001",
+    "0.5"
+   ],
+   "expected": "5.244206408274966e-302",
+   "kind": "absolute",
+   "tolerance": "2e-313",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:90",
+   "test": "LogProbabilityPrimitivesPreserveLimits",
+   "member": "DistributionNumerics.NormalLogCDF",
+   "target": "special.normal_log_cdf",
+   "args": [],
+   "input": [
+    "-40.0"
+   ],
+   "expected": "-804.6084420137538",
+   "kind": "absolute",
+   "tolerance": "2e-13",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:91",
+   "test": "LogProbabilityPrimitivesPreserveLimits",
+   "member": "DistributionNumerics.NormalLogSurvival",
+   "target": "special.normal_log_survival",
+   "args": [],
+   "input": [
+    "9.0"
+   ],
+   "expected": "-43.62814911333212",
+   "kind": "absolute",
+   "tolerance": "2e-13",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:92",
+   "test": "LogProbabilityPrimitivesPreserveLimits",
+   "member": "DistributionNumerics.Log1mExp",
+   "target": "special.log1mexp",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "-inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:93",
+   "test": "LogProbabilityPrimitivesPreserveLimits",
+   "member": "DistributionNumerics.Log1mExp",
+   "target": "special.log1mexp",
+   "args": [],
+   "input": [
+    "-inf"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:95",
+   "test": "LogProbabilityPrimitivesPreserveLimits",
+   "member": "DistributionNumerics.Exprel",
+   "target": "special.exprel",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "1.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:96",
+   "test": "LogProbabilityPrimitivesPreserveLimits",
+   "member": "DistributionNumerics.ExprelDerivative",
+   "target": "special.exprel_derivative",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "0.5",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Distributions/Univariate/Test_DistributionNumerics.cs:97",
+   "test": "LogProbabilityPrimitivesPreserveLimits",
+   "member": "DistributionNumerics.Standardize",
+   "target": "special.standardize",
+   "args": [],
+   "input": [
+    "1e+308",
+    "-1e+308",
+    "1e+308"
+   ],
+   "expected": "2.0",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:662",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": "0.0",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:663",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "1e-18"
+   ],
+   "expected": "1e-18",
+   "kind": "exact",
+   "tolerance": "0.0",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:664",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "1.718281828459045",
+   "kind": "absolute",
+   "tolerance": "3e-16",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:666",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "1e-08"
+   ],
+   "expected": "1.000000005e-08",
+   "kind": "absolute",
+   "tolerance": "1e-24",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:667",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "-1e-08"
+   ],
+   "expected": "-9.999999950000001e-09",
+   "kind": "absolute",
+   "tolerance": "1e-24",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:669",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "-746.0"
+   ],
+   "expected": "-1.0",
+   "kind": "absolute",
+   "tolerance": "1e-15",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:670",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "-800.0"
+   ],
+   "expected": "-1.0",
+   "kind": "exact",
+   "tolerance": "0.0",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:671",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "-inf"
+   ],
+   "expected": "-1.0",
+   "kind": "exact",
+   "tolerance": "0.0",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:672",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "800.0"
+   ],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:673",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "inf"
+   ],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:678",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "705.0"
+   ],
+   "expected": "1.505253833063194e+306",
+   "kind": "exact",
+   "tolerance": "0.0",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:679",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "709.0"
+   ],
+   "expected": "8.218407461554972e+307",
+   "kind": "exact",
+   "tolerance": "0.0",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:681",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "709.8"
+   ],
+   "expected": "inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:674",
+   "test": "Test_Expm1",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "nan"
+   ],
+   "expected": "nan",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:696",
+   "test": "Test_Expm1_DeepNegativeRoundingBoundary",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "-745.0"
+   ],
+   "expected": "-1.0",
+   "kind": "exact",
+   "tolerance": "0.0",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:697",
+   "test": "Test_Expm1_DeepNegativeRoundingBoundary",
+   "member": "Tools.Expm1",
+   "target": "special.expm1",
+   "args": [],
+   "input": [
+    "-36.0"
+   ],
+   "expected": "-0.9999999999999998",
+   "kind": "exact",
+   "tolerance": "0.0",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:708",
+   "test": "Test_Log1p",
+   "member": "Tools.Log1p",
+   "target": "special.log1p",
+   "args": [],
+   "input": [
+    "0.0"
+   ],
+   "expected": "0.0",
+   "kind": "exact",
+   "tolerance": "0.0",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:709",
+   "test": "Test_Log1p",
+   "member": "Tools.Log1p",
+   "target": "special.log1p",
+   "args": [],
+   "input": [
+    "1e-18"
+   ],
+   "expected": "1e-18",
+   "kind": "exact",
+   "tolerance": "0.0",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:710",
+   "test": "Test_Log1p",
+   "member": "Tools.Log1p",
+   "target": "special.log1p",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "0.6931471805599453",
+   "kind": "absolute",
+   "tolerance": "3e-16",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:711",
+   "test": "Test_Log1p",
+   "member": "Tools.Log1p",
+   "target": "special.log1p",
+   "args": [],
+   "input": [
+    "1e-08"
+   ],
+   "expected": "9.999999950000001e-09",
+   "kind": "absolute",
+   "tolerance": "1e-24",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:712",
+   "test": "Test_Log1p",
+   "member": "Tools.Log1p",
+   "target": "special.log1p",
+   "args": [],
+   "input": [
+    "-1e-08"
+   ],
+   "expected": "-1.0000000050000001e-08",
+   "kind": "absolute",
+   "tolerance": "1e-24",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:713",
+   "test": "Test_Log1p",
+   "member": "Tools.Log1p",
+   "target": "special.log1p",
+   "args": [],
+   "input": [
+    "-1.0"
+   ],
+   "expected": "-inf",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Utilities/Test_Tools.cs:714",
+   "test": "Test_Log1p",
+   "member": "Tools.Log1p",
+   "target": "special.log1p",
+   "args": [],
+   "input": [
+    "-1.5"
+   ],
+   "expected": "nan",
+   "kind": "exact",
+   "tolerance": null,
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:102",
+   "test": "Test_Digamma",
+   "member": "Gamma.Digamma",
+   "target": "special.digamma",
+   "args": [],
+   "input": [
+    "1.0"
+   ],
+   "expected": "-0.5772156649015329",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:102",
+   "test": "Test_Digamma",
+   "member": "Gamma.Digamma",
+   "target": "special.digamma",
+   "args": [],
+   "input": [
+    "1.1"
+   ],
+   "expected": "-0.4237549404110768",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:102",
+   "test": "Test_Digamma",
+   "member": "Gamma.Digamma",
+   "target": "special.digamma",
+   "args": [],
+   "input": [
+    "1.2"
+   ],
+   "expected": "-0.2890398965921883",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:102",
+   "test": "Test_Digamma",
+   "member": "Gamma.Digamma",
+   "target": "special.digamma",
+   "args": [],
+   "input": [
+    "1.3"
+   ],
+   "expected": "-0.1691908888667997",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:102",
+   "test": "Test_Digamma",
+   "member": "Gamma.Digamma",
+   "target": "special.digamma",
+   "args": [],
+   "input": [
+    "1.4"
+   ],
+   "expected": "-0.06138454458511615",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:102",
+   "test": "Test_Digamma",
+   "member": "Gamma.Digamma",
+   "target": "special.digamma",
+   "args": [],
+   "input": [
+    "1.5"
+   ],
+   "expected": "0.03648997397857652",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:102",
+   "test": "Test_Digamma",
+   "member": "Gamma.Digamma",
+   "target": "special.digamma",
+   "args": [],
+   "input": [
+    "1.6"
+   ],
+   "expected": "0.1260474527734763",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:102",
+   "test": "Test_Digamma",
+   "member": "Gamma.Digamma",
+   "target": "special.digamma",
+   "args": [],
+   "input": [
+    "1.7"
+   ],
+   "expected": "0.208547874873494",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:102",
+   "test": "Test_Digamma",
+   "member": "Gamma.Digamma",
+   "target": "special.digamma",
+   "args": [],
+   "input": [
+    "1.8"
+   ],
+   "expected": "0.2849914332938615",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:102",
+   "test": "Test_Digamma",
+   "member": "Gamma.Digamma",
+   "target": "special.digamma",
+   "args": [],
+   "input": [
+    "1.9"
+   ],
+   "expected": "0.3561841611640597",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:102",
+   "test": "Test_Digamma",
+   "member": "Gamma.Digamma",
+   "target": "special.digamma",
+   "args": [],
+   "input": [
+    "2.0"
+   ],
+   "expected": "0.4227843350984671",
+   "kind": "absolute",
+   "tolerance": "1e-10",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:160",
+   "test": "Test_LogGamma",
+   "member": "Gamma.LogGamma",
+   "target": "special.log_gamma",
+   "args": [],
+   "input": [
+    "0.2"
+   ],
+   "expected": "1.524063822",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:160",
+   "test": "Test_LogGamma",
+   "member": "Gamma.LogGamma",
+   "target": "special.log_gamma",
+   "args": [],
+   "input": [
+    "0.4"
+   ],
+   "expected": "0.796677818",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:160",
+   "test": "Test_LogGamma",
+   "member": "Gamma.LogGamma",
+   "target": "special.log_gamma",
+   "args": [],
+   "input": [
+    "0.6"
+   ],
+   "expected": "0.398233858",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:160",
+   "test": "Test_LogGamma",
+   "member": "Gamma.LogGamma",
+   "target": "special.log_gamma",
+   "args": [],
+   "input": [
+    "0.8"
+   ],
+   "expected": "0.152059678",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:160",
+   "test": "Test_LogGamma",
+   "member": "Gamma.LogGamma",
+   "target": "special.log_gamma",
+   "args": [],
+   "input": [
+    "10.0"
+   ],
+   "expected": "12.80182748",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:160",
+   "test": "Test_LogGamma",
+   "member": "Gamma.LogGamma",
+   "target": "special.log_gamma",
+   "args": [],
+   "input": [
+    "20.0"
+   ],
+   "expected": "39.33988419",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:160",
+   "test": "Test_LogGamma",
+   "member": "Gamma.LogGamma",
+   "target": "special.log_gamma",
+   "args": [],
+   "input": [
+    "30.0"
+   ],
+   "expected": "71.25703897",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:160",
+   "test": "Test_LogGamma",
+   "member": "Gamma.LogGamma",
+   "target": "special.log_gamma",
+   "args": [],
+   "input": [
+    "40.0"
+   ],
+   "expected": "106.6317603",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:160",
+   "test": "Test_LogGamma",
+   "member": "Gamma.LogGamma",
+   "target": "special.log_gamma",
+   "args": [],
+   "input": [
+    "50.0"
+   ],
+   "expected": "144.5657439",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  },
+  {
+   "source": "Test_Numerics/Mathematics/Special Functions/Test_Gamma.cs:160",
+   "test": "Test_LogGamma",
+   "member": "Gamma.LogGamma",
+   "target": "special.log_gamma",
+   "args": [],
+   "input": [
+    "60.0"
+   ],
+   "expected": "184.5338289",
+   "kind": "relative",
+   "tolerance": "0.01",
+   "compare": "value"
+  }
+ ]
+}

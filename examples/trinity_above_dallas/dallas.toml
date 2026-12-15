@@ -1,0 +1,47 @@
+# Trinity River above Dallas: configuration and frozen pins for the SST stack example.
+#
+# Paths under [paths] resolve against the machine data root (the environment
+# variable STOCHASTICS_TRINITY_DIR when set, else ~/stochastics-data)
+# except the gis entry, which resolves against this example's directory (the
+# staged geometry, the HEC-HMS model's basin and domain, copied byte for byte).
+# Pins under [basin] are frozen at the first full bind (preprocess.py pins) and
+# asserted on every later bind; delete a pin only with a catalog or geometry
+# change that is meant to move it.
+
+[basin]
+name = "Trinity River above Dallas"
+slug = "trinity-dallas"
+record_years = 45.915
+expected_fingerprint = "96cd0cf2e415d08c6b9606352d500c4fc01e54ae287c0e7afd013a0db8a15cee"
+# Frozen by `preprocess.py pins` at the first full bind:
+expected_p_hit_fraction = 0.01707798782374354
+expected_c_geom_in = 27.374155998942737
+expected_v1_placements = 34811
+expected_p_hit = 0.017077983026671737  # exact polygon-area ratio from stage_geometry.py
+geometry_fingerprint = "5bc08537cad8fc054d3f4d09b698eeaefa4204b5a9db8c73ed177f021842950e"
+
+[paths]
+data_root_env = "STOCHASTICS_TRINITY_DIR"
+data_root_default = "~/stochastics-data"
+blob = "trinity/trinity.catalog"
+work_dir = "trinity-dallas"
+gis = "gis"
+catalog_ranking = "trinity/ranked-storms.csv"
+
+[calibration]
+anchors_t = [2.0, 5.0, 10.0]
+diagnostic_anchors_t = [20.0]
+
+[apriori]
+top_rungs = 400
+shallow_nodes = 220
+s_limit = 0.5
+
+[seeds]
+# child_seed(20260917, "dal01", "trinity-dallas", <name>) & 0x7FFFFFFF
+master = 20260917
+scope = "dal01"
+seed_verify = 1892654710
+seed_uniform = 1391008850
+seed_bootstrap = 1327418310
+seed_importance = 1719604588

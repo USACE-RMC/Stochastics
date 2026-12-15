@@ -1,0 +1,63 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Persisted data contracts carry their own
+identifiers and versions ([Data contracts](docs/contracts.md)); a package release never changes the bytes
+of an existing contract version.
+
+## 0.1.0 - 2026-12-16 (alpha)
+
+The first public release of Stochastics (distribution `hydrostochastics`, import package and command `stochastics`).
+It is an **alpha**: the methods are verified and documented, but the Python interface, the command line and the study
+file may still change between 0.x releases ([Stability and deprecation](docs/development/stability.md)). Persisted data
+contracts are versioned on their own and are not changed in place.
+
+Stochastics makes every stochastic sampling decision of a flood-frequency simulation and emits event recipes that any
+routing model applies; it never routes a basin itself. Its numerical primitives come from
+[RMC.Numerics](https://github.com/USACE-RMC/Numerics) through `pynumerics`, on the .NET 10 runtime.
+
+### Added
+
+- **Storm catalogs and forcing data.** Storm catalogs from the NOAA AORC archive (fetch, decode, accumulation and the
+  FFT placement scan), stormhub, GeoPackage and GeoJSON catalog readers, basin forcing, isopercentile normalization
+  against precipitation-frequency grids, automatic selection of historic storms, records for date-index chains, and
+  the catalog blob format with its fingerprints.
+- **Transposition domains.** SLAM transposition domains (`stochastics.domain`, ported with their licences) and the
+  valid-centroid region of the transposition domain.
+- **Storm transposition.** Exact basin-average depths of every storm at every valid placement, uniform,
+  enumerated-depth and parametric transposition designs, extrapolation limits, arrival-rate calibration, importance
+  sampling over water-year cells and site mixtures, and the depth-frequency analyzer.
+- **SST studies.** The study runner from a study file to its products and report page, and the commands that run a
+  study and build its curves.
+- **Precipitation frequency.** NOAA Atlas 14 extraction, areal reduction, GEV fitting, record-length matching,
+  expected curves, regional precipitation frequency from GHCN-Daily, dam screening and standard design storms.
+- **Event recipes.** Rainfall-frequency (Mode 2) and volume-frequency (Mode 1) recipes with fixed sampling plans,
+  nonparametric drivers, secondary sources and materialized forcing, and the interchange files the cloud-compute model
+  runners read.
+- **Frequency curves from routed responses.** The post-processor that turns any model's per-event responses into
+  weighted frequency curves, with their uncertainty products, importance-versus-naive comparisons, per-realization
+  curves and observed annual maxima overlays.
+- **Forcing uncertainty.** Exact rainfall curves, the complete-year bootstrap and Beta intervals.
+- **Reproducibility.** Named random streams and a fixed reduction order make results bitwise reproducible
+  ([Determinism](docs/determinism.md)).
+- **Migration notes** from the cloud-compute plugins this package replaces, from RMC-RFA and from RRFT
+  ([Migration](docs/migration/index.md)).
+
+### Experimental
+
+These methods are refused unless the caller opts in (`experimental=True`, or `experimental: true` in a study file;
+the smaller sample has the keyword only), and every product they make is labelled `"experimental": true`:
+
+- **GROW transposition domains** (`domain: {method: grow}`), and the regional parent read on a grown domain. GROW
+  ships experimental: its verification ([GROW domains](docs/technical-reference/grow-domains.md)) did not qualify it
+  for general use. The opt-in applies to studies; the direct interface, `stochastics.domain.grow`, runs without it.
+- The fixed-threshold fitted parent (`parent: {kind: catalog-poisson-gpd}`).
+- The circular year jackknife and the complete-year smaller sample.
+
+### Known issues
+
+- RMC.Numerics maps a uniform draw of exactly zero (about once in 2^32 draws) to a standard normal value of about
+  -38.47 in its multivariate normal and Student-t samplers. Every use of those samplers in Stochastics detects a seed
+  that would draw a zero uniform and takes another derived seed, so no Stochastics result holds such a value.
+  Code that calls the RMC.Numerics samplers directly is not protected.

@@ -1,0 +1,14 @@
+2D Connection Name, Levee1
+NLD System ID,12345678
+NLD Segment ID,87654321
+NIDID,12345
+Failure Mode, combined
+Source, LST 2.0
+Stage, Probability
+1,0.001
+2,0.002
+5,0.01
+9,0.5
+13,0.8
+28,0.99
+28.1,1

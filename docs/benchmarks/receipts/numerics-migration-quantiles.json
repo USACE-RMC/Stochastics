@@ -1,0 +1,64 @@
+{
+  "task": "numerics-migration",
+  "side": "quantiles",
+  "utc": "20261112T071456Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+      "logical_cpus": 22
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.1",
+      "pynumerics": "2.3.0",
+      "hydrostochastics": "0.2.0"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "fcd2e3eef5cbd02bbac2107258574b88fc2798fa"
+      }
+    }
+  },
+  "site": "numpy median/quantile in src/stochastics/archive/products.py (lines 864, 866, 898: the stormstats comparison median and 95th percentile and the ranked offset median, written as fixed text), src/stochastics/recipe/ic_diagnostics.py (lines 234, 236, 245: np.median of block weights and calibrations); src/stochastics/archive/scan.py holds no quantile",
+  "conventions": {
+    "products.py": "numpy method='linear' (Hyndman-Fan type 7)",
+    "ic_diagnostics.py": "np.median, type 7 (the average of the two middle values for even n); its null band at line 419 already calls pynumerics.statistics.percentile",
+    "pynumerics": "pynumerics.statistics.percentile (Statistics.Percentile, Type 7, position (n-1)k)"
+  },
+  "pynumerics_function": "pynumerics.statistics.percentile",
+  "random_inputs": {
+    "note": "40 samples at each of 10 sizes (1 to 1000), 30 % rounded to one decimal for ties",
+    "median": {
+      "count": 400,
+      "bit_identical": false,
+      "mismatches": 26,
+      "max_abs": 1.1368683772161603e-13,
+      "max_rel": 2.0337470653530576e-15,
+      "max_ulps": 16
+    },
+    "quantile_0.95": {
+      "count": 400,
+      "bit_identical": false,
+      "mismatches": 64,
+      "max_abs": 2.2737367544323206e-13,
+      "max_rel": 2.529993803583589e-14,
+      "max_ulps": 128
+    }
+  },
+  "timing_median_s": {
+    "numpy_median_100": 1.0400006431154907e-05,
+    "pynumerics_median_100": 1.4199991710484028e-05,
+    "numpy_quantile95_10000": 6.9500005338341e-05,
+    "pynumerics_quantile95_10000": 0.0006270000012591481
+  },
+  "decision": "not swapped",
+  "reason": "The plotting-position convention matches (type 7) but the interpolation arithmetic does not: up to 16 ulps at the median and 128 ulps at 0.95 (numpy's lerp and middle-pair mean against Numerics' position formula), so text the product pins could move; and slower (1.4 times on 100 values, 9 times on 10,000)."
+}

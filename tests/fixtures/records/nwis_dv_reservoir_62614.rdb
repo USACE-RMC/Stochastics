@@ -1,0 +1,17 @@
+# ---------------------------------- WARNING ----------------------------------------
+# Provisional data are subject to revision (shortened header, NWIS RDB layout).
+#
+# Data provided for site 07331500
+#            TS   parameter     statistic     Description
+#        151200       62614     00003     Lake or reservoir water surface elevation above NGVD 1929, feet (Mean)
+#
+# Data-value qualification codes included in this output:
+#        A  Approved for publication -- Processed and reviewed.
+#        P  Provisional data subject to revision.
+#
+agency_cd	site_no	datetime	151200_62614_00003	151200_62614_00003_cd
+5s	15s	20d	14n	10s
+USGS	07331500	2020-05-01	915.32	A
+USGS	07331500	2020-05-02	915.40	A
+USGS	07331500	2020-05-03		Eqp
+USGS	07331500	2020-05-04	915.71	P

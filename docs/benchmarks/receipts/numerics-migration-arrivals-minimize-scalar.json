@@ -1,0 +1,83 @@
+{
+  "task": "numerics-migration",
+  "side": "arrivals-minimize-scalar",
+  "utc": "20261112T071456Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+      "logical_cpus": 22
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.1",
+      "pynumerics": "2.3.0",
+      "hydrostochastics": "0.2.0"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "fcd2e3eef5cbd02bbac2107258574b88fc2798fa"
+      }
+    }
+  },
+  "site": "src/stochastics/transposition/arrivals.py: negative-binomial shape profiles and the bounded searches (scipy.optimize.minimize_scalar, method='bounded')",
+  "pynumerics_function": "pynumerics.optimization.BrentSearch with relative_tolerance=sqrt(2.2e-16), absolute_tolerance=xatol, max_function_evaluations=500 (SciPy's bounded settings)",
+  "site_tests": {
+    "tests": [
+      "tests/transposition/test_arrivals.py",
+      "tests/transposition/test_arrival_calibration.py",
+      "tests/recipe/test_arrival_years.py"
+    ],
+    "note": "Site tests run with every call shadowed: the SciPy result is returned and the pynumerics counterpart is computed beside it on the same arguments; differences and summed run times over all calls of the site tests (benchmarks/suite/numerics_migration/shadow_arrivals_plugin.py).",
+    "calls": 3536,
+    "values": 7072,
+    "bit_identical": true,
+    "max_abs": 0.0,
+    "max_rel": 0.0,
+    "nonfinite_mismatch": 0,
+    "total_time_s": {
+      "scipy": 7.996779500201228,
+      "pynumerics": 10.735008800125797
+    }
+  },
+  "random_inputs": {
+    "note": "300 minima of s (z - c)^2 + cosh(z - c) on [-6, 6] at xatol 1e-12",
+    "xatol_1e-12": {
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "max_ulps": 0,
+      "bit_identical": true,
+      "same_nonfinite_pattern": true,
+      "count": 300
+    },
+    "scipy_defaults": {
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "max_ulps": 0,
+      "bit_identical": true,
+      "same_nonfinite_pattern": true,
+      "count": 300
+    }
+  },
+  "timing_median_s": {
+    "before_scipy": 7.900000491645187e-05,
+    "after_pynumerics": 0.00010849999671336263
+  },
+  "stages_seconds": {
+    "before": 7.996779500201228,
+    "after": 10.735008800125797
+  },
+  "decision": "not swapped",
+  "reason": "Bit-identical (x and objective) on every site call and random input, but slower through the per-evaluation callback (10.7 s against 8.0 s over the site tests; 1.4 times per isolated search).",
+  "raw_rng_sites_not_changed": [
+    "arrivals.py:2536 (bootstrap_arrival_model draws)",
+    "arrivals.py:2601 (iid-mark test draws)"
+  ]
+}

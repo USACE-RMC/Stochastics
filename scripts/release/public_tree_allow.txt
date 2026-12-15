@@ -1,0 +1,18 @@
+# The accepted hits of scripts/release/public_tree_gate.py: path | class | reason.
+# A path ending in "/" covers the folder. An allowance covers only its own path and class; one that no longer
+# covers a hit fails tests/test_public_tree.py, so the list cannot outlive its reasons.
+
+.gitignore | assistant name | the ignore rules keep local assistant instruction files and folders out of the tree
+.dockerignore | assistant name | the ignore rules keep local assistant instruction files and folders out of the image
+
+
+CITATION.cff | maintainer handle | the author's given name in the citation record
+codemeta.json | maintainer handle | the author's given name in the software metadata
+pyproject.toml | maintainer handle | the author's name in the distribution metadata
+
+
+src/stochastics/gridded/scan_geometry.py | private path | a generic Windows path in a docstring example of the geometry-name rule
+tests/gridded/test_aorc.py | private path | a drive-qualified key the chunk-key validator must refuse
+tests/gridded/test_cache.py | private path | generic Windows paths the cache-folder resolution and key validator are tested with
+tests/gridded/test_scan_geometry.py | private path | generic Windows paths the geometry-name rule is tested with
+tests/catalog/test_readers.py | private path | a Windows path whose read-only SQLite URI encoding is tested

@@ -1,0 +1,74 @@
+name: Feature request
+description: Suggest a new feature or improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement. Please focus on the user need, workflow, or method you want to support.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the user need, workflow problem, or methodological gap.
+      placeholder: "Example: I need transposition placements restricted by an elevation band without preparing a custom domain mask."
+    validations:
+      required: true
+
+  - type: textarea
+    id: desired-behavior
+    attributes:
+      label: What would you like to happen?
+      description: Describe the feature, API, method, or improvement.
+      placeholder: "Example: Add an optional elevation-band filter to the valid placement region."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: importance
+    attributes:
+      label: How important is this to your work?
+      options:
+        - Nice to have
+        - Helpful
+        - Important
+        - Blocking my work
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: References or validation sources
+      description: Add published methods, software references, or example implementations if relevant.
+      placeholder: "Example: a peer-reviewed paper, a NOAA or USACE guidance document, or another storm transposition package."
+    validations:
+      required: false
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Current workaround
+      description: How are you handling this now, if at all?
+    validations:
+      required: false
+
+  - type: input
+    id: affected-area
+    attributes:
+      label: Affected module, class, or function
+      description: Name the stochastics area if you know it.
+      placeholder: "Example: storm catalogs, transposition designs, precipitation frequency, uncertainty products"
+    validations:
+      required: false
+
+  - type: upload
+    id: examples
+    attributes:
+      label: Examples, screenshots, data, or files
+      description: Upload anything that helps explain the request.
+    validations:
+      required: false
+      accept: ".png,.jpg,.jpeg,.gif,.webp,.svg,.log,.txt,.csv,.json,.geojson,.zip,.pdf"

@@ -1,0 +1,9 @@
+# generator: verification/r/chains/knn_weathergenr.R
+# R version 4.4.3 (2025-02-28 ucrt); weathergenr 2.0.1 (github Deltares/weathergenr@ee752a080357ff4f29cdb1f1ab037988a26d6b34, MIT); RNG Mersenne-Twister/Inversion/Rejection
+# record seed 20261018; uniforms seed 424242 (runif, one stream across the cases in order)
+case,window,width,anchor,features,weights,k,ties,start,length
+none_f1,none,0,position,f1,1,0,index,1997-06-01,400
+doy15_f1f2,day_of_year,15,position,f1;f2,1;1,0,index,2001-03-10,730
+month1_event_f1f2f3_k7,month,1,event,f1;f2;f3,1;1;1,7,index,2000-07-15,200
+doy10_rain_ties,day_of_year,10,position,p0,1,0,index,1996-02-20,500
+doy15_weighted,day_of_year,15,position,f1;f2;f3,2;1;0.5,0,index,1995-12-25,365

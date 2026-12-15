@@ -1,0 +1,21 @@
+Gage Manager: Trinity_River_Abv_Dallas
+     Gage Manager: Trinity_River_Abv_Dallas
+     Version: 4.13
+     Filepath Separator: \
+End: 
+
+Gage: Clear Fk nr Aledo TX
+     Gage: Clear Fk nr Aledo TX
+     Gage Type: Flow
+     Last Modified Date: 27 March 2018
+     Last Modified Time: 12:44:41
+     Reference Height Units: Feet
+     Reference Height: 32.808
+     Data Source Type: External DSS
+     Filename: data\Observed.dss
+     Pathname: /CLEAR FK TRINITY RV/ALEDO TX/FLOW/01OCT2010 - 01JAN2017/1HOUR/USGS/
+     Variant: Variant-1
+       Start Time: 1 January 2000, 00:00
+       End Time: 2 January 2000, 00:00
+     End Variant: Variant-1
+End: 

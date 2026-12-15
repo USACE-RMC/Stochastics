@@ -1,0 +1,8 @@
+# generator: verification/r/chains/knn_npred.R
+# R version 4.4.3 (2025-02-28 ucrt); NPRED 1.1.0 (CRAN, GPL-3, run only); RNG Mersenne-Twister/Inversion/Rejection
+# knn(x = y[t+1], z = y[t], zout = y[state], k, pw = 1, reg = FALSE, nensemble = 2, tailcorrection = FALSE, extrap = FALSE); member 1 kept
+# k = 0 is NPRED's Lall-Sharma default neighbour count
+case,series,k,length,seed
+ar1_p06_default_k,ar1_p06_n500,0,400,31
+ar1_p06_k5,ar1_p06_n500,5,400,32
+ma3_default_k,ma3_n1000,0,400,33

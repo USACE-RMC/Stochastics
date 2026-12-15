@@ -1,0 +1,50 @@
+{
+  "arrays_sha256": "7ad870ee45c7f19fda834199fd614018be795efc29b194c6f5b4a89c4508789c",
+  "band_count": 6,
+  "contract": "stochastics.forcing.shg-sampling-map",
+  "coordinates_sha256": "689b173b6808482ffbcc4e14f43438c62933ff4526204104512511590b0487fb",
+  "domain": {
+    "name": "domain.geojson",
+    "sha256": "10b8aa9109099dabebbd026e3c91ccf05f9321a7036f06f9ed03d2dc6eafafe7"
+  },
+  "environment": {
+    "gdal": "3.12.2",
+    "numpy": "2.5.4",
+    "proj": "9.7.1",
+    "python": "3.14.3",
+    "rasterio": "1.5.2",
+    "rioxarray": "0.23.0",
+    "shapely": "2.2.0",
+    "xarray": "2026.9.0"
+  },
+  "fingerprint": "aa7d772fbfe6dc36812c81b41d2e48eb7f36dcc5bbd73a32bd718830c80282c3",
+  "geometry_fingerprint": "0750ad75b611b85024380602c033d01ff0d8b107e82dce33127f4eb198b89fd7",
+  "grid": {
+    "columns": 46,
+    "crs": "EPSG:4326",
+    "lat_first": 38.22083333333333,
+    "lat_index0": 2,
+    "lon_first": -96.07916666666667,
+    "lon_index0": 2,
+    "resolution_x": 0.008333333333333333,
+    "resolution_y": 0.008333333333333333,
+    "rows": 37
+  },
+  "shg_grid": {
+    "cell_size": 4000.0,
+    "columns": 9,
+    "lower_left_x": -2,
+    "lower_left_y": 421,
+    "rows": 9,
+    "sampled_cells": 66,
+    "transform": [
+      4000.0,
+      0.0,
+      -7227.146467172583,
+      0.0,
+      -4000.0,
+      1721710.5377638026
+    ]
+  },
+  "version": "1.0"
+}

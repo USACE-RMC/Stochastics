@@ -1,0 +1,18 @@
+# scan_crosscheck_trinity-dallas: stormhub identification cross-checks (see FINDINGS for interpretation)
+# conventions: stormhub 0.5.0 mirror; all-touched binary masks; window (S, S+72h]; missing stamps zero-filled and counted; binary watershed mean; mm->in x 0.03937007874015748
+# grid: 1084x2109 cells clipped to the transposition domain; watershed kernel 160x245, |J|=22388 cells; valid placements: 776849 (every shift), 48563 (stormhub stride-4 lattice)
+# source: s3://noaa-nws-aorc-v1-1-1km (anonymous); window starts 1979-02-01T00..2024-12-31T23 hourly
+check,value,detail
+dmax_star_in,28.422106,"global hourly best-placement max, window 2017-08-26T10"
+n_declustered_peaks,3237,"pool >= 1.0 in, declustered 72 h"
+stormstats_windows_matched,16771,"of 16771 candidate windows (24 h stride)"
+stormstats_median_absdiff_in,0.002557,"strided-lattice P* vs storm-stats mean (theirs rounded to 0.01)"
+stormstats_p95_absdiff_in,0.004751,""
+stormstats_max_absdiff_in,0.005000,"max relative 0.004985 over windows >= 1.0 in"
+rank1_stormhub_mean_in,27.150000,"2017-08-26T00"
+rank1_p_star_strided_in,27.153456,"same window, same lattice (expect ~equal)"
+rank1_p_star_full_in,27.162270,"every-shift lattice at the same window"
+ranked1378_match_24h,0.922351,"fraction of stormhub top-1378 with a declustered peak within 24 h"
+ranked1378_match_48h,0.998549,""
+ranked1378_median_offset_h,8.000000,""
+reference_c_geom_in,27.374156,"4-km area-fraction sweep (trinity-dallas pins)"

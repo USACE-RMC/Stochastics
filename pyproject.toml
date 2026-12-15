@@ -1,0 +1,105 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hydrostochastics"
+dynamic = ["version"]
+description = "Stochastic rainfall forcing for flood simulation: storm catalogs, storm transposition, precipitation frequency, and frequency-curve assembly."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "0BSD"
+license-files = ["LICENSE"]
+authors = [{ name = "C. Haden Smith", email = "cole.h.smith@usace.army.mil" }]
+maintainers = [{ name = "USACE Risk Management Center" }]
+keywords = [
+    "hydrology",
+    "stochastic storm transposition",
+    "precipitation frequency",
+    "flood frequency",
+    "AORC",
+    "Atlas 14",
+    "importance sampling",
+    "uncertainty quantification",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Atmospheric Science",
+    "Topic :: Scientific/Engineering :: Hydrology",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11.2",
+    # The compiled hot loops (stochastics._kernels). 0.63 is the first release with CPython 3.14 wheels.
+    "numba>=0.63",
+    # RMC.Numerics itself (Numerics.dll, the CoreCLR loader and typed wrappers), pinned exactly because
+    # its bits are part of every result; it needs the .NET 10 runtime installed beside Python.
+    "pynumerics==2.3.0",
+]
+
+[project.optional-dependencies]
+# AORC archive access and the FFT placement scan (stochastics.gridded); zstandard also reads and writes compressed
+# (version 3.0) catalog blobs (stochastics.catalog.blob).
+gridded = ["zstandard>=0.25", "pyarrow>=16", "psutil>=5.9.5", "pyproj>=3.6"]
+# stormhub DSS trees and GeoPackage/GeoJSON readers (stochastics.catalog.readers).
+catalogs = ["hecdss>=0.1.33", "pyproj>=3.6"]
+# GDAL-backed geometry: stormhub-compatible masks, warps, centroids (stochastics.gridded.mirror).
+geo = ["rasterio>=1.4.4", "rioxarray>=0.15", "xarray>=2024.1", "shapely>=2.1.2", "pyogrio>=0.7.2"]
+# SLAM transposition domains (stochastics.domain): GDAL rasterize and vectorize, GEOS smoothing, EPSG:6933 areas.
+domain = ["rasterio>=1.4.4", "shapely>=2.1.2", "pyproj>=3.6"]
+# Precipitation-frequency data plane (stochastics.frequency) and the BestFit interchange reader.
+frequency = ["pyarrow>=16", "shapely>=2.1.2", "pyproj>=3.6", "openpyxl>=3.1"]
+plots = ["matplotlib>=3.8"]
+# The RainyDay2 rainfall archive writer and reader (stochastics.exports.rainyday): the reference netCDF-C
+# library with HDF5, bundled in its Windows and Linux wheels.
+netcdf = ["netCDF4>=1.7.3"]
+test = ["pytest>=8.1.1", "pytest-xdist>=3.6", "numpydoc>=1.9", "hypothesis>=6", "duckdb==1.4.4", "h5netcdf==1.6.4",
+        "pystac==1.14.1", "arch==8.0.0"]
+# The micro-benchmarks under benchmarks/ (pytest benchmarks --benchmark-only).
+bench = ["pytest>=8.1.1", "pytest-benchmark>=5.1"]
+# pymdown-extensions carries pymdownx.arithmatex (the math blocks); MathJax itself is pinned in mkdocs.yml.
+docs = ["mkdocs>=1.6", "mkdocs-material>=9.5", "pymdown-extensions>=10.2", "mkdocstrings[python]>=0.29", "ruff>=0.17.1"]
+
+[project.scripts]
+stochastics = "stochastics.cli.main:main"
+
+[project.urls]
+Homepage = "https://github.com/USACE-RMC/Stochastics"
+Documentation = "https://usace-rmc.github.io/Stochastics/"
+Repository = "https://github.com/USACE-RMC/Stochastics"
+Issues = "https://github.com/USACE-RMC/Stochastics/issues"
+Changelog = "https://github.com/USACE-RMC/Stochastics/blob/main/CHANGELOG.md"
+
+[tool.setuptools.dynamic]
+version = { attr = "stochastics._version.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+stochastics = ["py.typed", "frequency/data/*.geojson", "frequency/data/*.json", "domain/LICENSES/*.txt", "gridded/mirror/LICENSES/*.txt",
+               "_dotnet/LICENSES/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+# The lint gate is the default rule set at the house line length, pinned here so `ruff check src tests`
+# reads the same rules on every machine (a user-level ruff configuration must not change the gate).
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

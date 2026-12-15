@@ -1,0 +1,574 @@
+{
+ "contract": "stochastics.frequency.arf-table",
+ "version": "1.0",
+ "source": "NUREG/CR-7271 (Kao and DeNeale 2021), M5 De Michele areal-reduction fits, PRISM daily, by HUC-2 region; digitized from Figures 4-33 and 4-34 (bin midpoints, resolution +/-0.02)",
+ "derived_from": "nureg_cr7271_arf.csv (a byte-identical copy is tests/fixtures/inputs/frequency/nureg_cr7271_arf.csv)",
+ "notes": [
+  "NUREG/CR-7271 (Kao & DeNeale 2021) M5 De Michele ARF fits, PRISM-daily, by HUC02 region",
+  "Digitized 2026-09-24 from Figure 4-33 (p. 4-44) and Figure 4-34 (p. 4-46) legend color bins (0.02-wide); value = bin midpoint, resolution +/-0.02",
+  "Reconciliation: the Mid-Atlantic 10,000 mi2 1-day 100-yr cell straddles the 0.79/0.81 bin edge between figures; 0.79 adopted (Figure 4-34's duration-consistent reading), within the stated resolution",
+  "Validation: 54 shared 1-day/100-yr values cross-figure consistent; 270/270 monotone in area/return period/duration; report's stated 0.85 New England 10,000 mi2 100-yr anchor reproduced"
+ ],
+ "point_anchor_square_miles": 10.0,
+ "areas_square_miles": [
+  400.0,
+  2000.0,
+  10000.0
+ ],
+ "regions": [
+  {
+   "code": "01",
+   "name": "NewEngland"
+  },
+  {
+   "code": "02",
+   "name": "MidAtlantic"
+  },
+  {
+   "code": "03",
+   "name": "SouthAtlanticGulf"
+  },
+  {
+   "code": "04",
+   "name": "GreatLakes"
+  },
+  {
+   "code": "05",
+   "name": "Ohio"
+  },
+  {
+   "code": "06",
+   "name": "Tennessee"
+  },
+  {
+   "code": "07",
+   "name": "UpperMississippi"
+  },
+  {
+   "code": "08",
+   "name": "LowerMississippi"
+  },
+  {
+   "code": "09",
+   "name": "SourisRedRainy"
+  },
+  {
+   "code": "10",
+   "name": "Missouri"
+  },
+  {
+   "code": "11",
+   "name": "ArkansasWhiteRed"
+  },
+  {
+   "code": "12",
+   "name": "TexasGulf"
+  },
+  {
+   "code": "13",
+   "name": "RioGrande"
+  },
+  {
+   "code": "14",
+   "name": "UpperColorado"
+  },
+  {
+   "code": "15",
+   "name": "LowerColorado"
+  },
+  {
+   "code": "16",
+   "name": "GreatBasin"
+  },
+  {
+   "code": "17",
+   "name": "PacificNorthwest"
+  },
+  {
+   "code": "18",
+   "name": "California"
+  }
+ ],
+ "tables": {
+  "average_ams_one_day": {
+   "duration_hours": 24.0,
+   "return_period": "avg_ams",
+   "factors": [
+    [
+     0.95,
+     0.95,
+     0.93
+    ],
+    [
+     0.93,
+     0.93,
+     0.89
+    ],
+    [
+     0.93,
+     0.93,
+     0.91
+    ],
+    [
+     0.93,
+     0.93,
+     0.87
+    ],
+    [
+     0.93,
+     0.93,
+     0.91
+    ],
+    [
+     0.93,
+     0.93,
+     0.91
+    ],
+    [
+     0.93,
+     0.93,
+     0.89
+    ],
+    [
+     0.93,
+     0.93,
+     0.91
+    ],
+    [
+     0.93,
+     0.91,
+     0.87
+    ],
+    [
+     0.93,
+     0.93,
+     0.87
+    ],
+    [
+     0.93,
+     0.91,
+     0.87
+    ],
+    [
+     0.91,
+     0.91,
+     0.87
+    ],
+    [
+     0.93,
+     0.91,
+     0.85
+    ],
+    [
+     0.93,
+     0.93,
+     0.93
+    ],
+    [
+     0.95,
+     0.95,
+     0.93
+    ],
+    [
+     0.93,
+     0.93,
+     0.91
+    ],
+    [
+     0.95,
+     0.95,
+     0.93
+    ],
+    [
+     0.95,
+     0.95,
+     0.93
+    ]
+   ]
+  },
+  "ten_year_one_day": {
+   "duration_hours": 24.0,
+   "return_period": "10yr",
+   "factors": [
+    [
+     0.93,
+     0.93,
+     0.89
+    ],
+    [
+     0.89,
+     0.89,
+     0.85
+    ],
+    [
+     0.89,
+     0.87,
+     0.85
+    ],
+    [
+     0.87,
+     0.85,
+     0.79
+    ],
+    [
+     0.89,
+     0.87,
+     0.83
+    ],
+    [
+     0.89,
+     0.87,
+     0.83
+    ],
+    [
+     0.87,
+     0.83,
+     0.79
+    ],
+    [
+     0.89,
+     0.89,
+     0.83
+    ],
+    [
+     0.85,
+     0.81,
+     0.73
+    ],
+    [
+     0.87,
+     0.85,
+     0.77
+    ],
+    [
+     0.85,
+     0.83,
+     0.77
+    ],
+    [
+     0.83,
+     0.81,
+     0.77
+    ],
+    [
+     0.85,
+     0.83,
+     0.77
+    ],
+    [
+     0.87,
+     0.87,
+     0.87
+    ],
+    [
+     0.89,
+     0.89,
+     0.85
+    ],
+    [
+     0.89,
+     0.87,
+     0.85
+    ],
+    [
+     0.89,
+     0.89,
+     0.85
+    ],
+    [
+     0.91,
+     0.89,
+     0.87
+    ]
+   ]
+  },
+  "hundred_year_one_day": {
+   "duration_hours": 24.0,
+   "return_period": "100yr",
+   "factors": [
+    [
+     0.87,
+     0.85,
+     0.85
+    ],
+    [
+     0.81,
+     0.81,
+     0.79
+    ],
+    [
+     0.79,
+     0.79,
+     0.73
+    ],
+    [
+     0.79,
+     0.77,
+     0.67
+    ],
+    [
+     0.79,
+     0.77,
+     0.71
+    ],
+    [
+     0.79,
+     0.77,
+     0.71
+    ],
+    [
+     0.75,
+     0.69,
+     0.59
+    ],
+    [
+     0.79,
+     0.79,
+     0.73
+    ],
+    [
+     0.73,
+     0.67,
+     0.59
+    ],
+    [
+     0.77,
+     0.73,
+     0.65
+    ],
+    [
+     0.71,
+     0.69,
+     0.61
+    ],
+    [
+     0.69,
+     0.65,
+     0.55
+    ],
+    [
+     0.75,
+     0.69,
+     0.61
+    ],
+    [
+     0.77,
+     0.77,
+     0.75
+    ],
+    [
+     0.81,
+     0.81,
+     0.77
+    ],
+    [
+     0.79,
+     0.77,
+     0.77
+    ],
+    [
+     0.81,
+     0.79,
+     0.75
+    ],
+    [
+     0.83,
+     0.81,
+     0.77
+    ]
+   ]
+  },
+  "hundred_year_two_day": {
+   "duration_hours": 48.0,
+   "return_period": "100yr",
+   "factors": [
+    [
+     0.95,
+     0.89,
+     0.85
+    ],
+    [
+     0.91,
+     0.87,
+     0.79
+    ],
+    [
+     0.91,
+     0.85,
+     0.77
+    ],
+    [
+     0.89,
+     0.81,
+     0.71
+    ],
+    [
+     0.91,
+     0.85,
+     0.73
+    ],
+    [
+     0.91,
+     0.85,
+     0.73
+    ],
+    [
+     0.91,
+     0.81,
+     0.63
+    ],
+    [
+     0.91,
+     0.87,
+     0.73
+    ],
+    [
+     0.87,
+     0.75,
+     0.59
+    ],
+    [
+     0.87,
+     0.81,
+     0.69
+    ],
+    [
+     0.87,
+     0.81,
+     0.69
+    ],
+    [
+     0.87,
+     0.79,
+     0.59
+    ],
+    [
+     0.89,
+     0.77,
+     0.67
+    ],
+    [
+     0.93,
+     0.87,
+     0.75
+    ],
+    [
+     0.93,
+     0.87,
+     0.77
+    ],
+    [
+     0.91,
+     0.89,
+     0.79
+    ],
+    [
+     0.93,
+     0.87,
+     0.77
+    ],
+    [
+     0.93,
+     0.89,
+     0.77
+    ]
+   ]
+  },
+  "hundred_year_three_day": {
+   "duration_hours": 72.0,
+   "return_period": "100yr",
+   "factors": [
+    [
+     0.95,
+     0.91,
+     0.85
+    ],
+    [
+     0.91,
+     0.87,
+     0.81
+    ],
+    [
+     0.91,
+     0.85,
+     0.77
+    ],
+    [
+     0.89,
+     0.81,
+     0.73
+    ],
+    [
+     0.91,
+     0.85,
+     0.73
+    ],
+    [
+     0.91,
+     0.85,
+     0.73
+    ],
+    [
+     0.91,
+     0.81,
+     0.65
+    ],
+    [
+     0.91,
+     0.89,
+     0.75
+    ],
+    [
+     0.87,
+     0.77,
+     0.61
+    ],
+    [
+     0.87,
+     0.83,
+     0.71
+    ],
+    [
+     0.87,
+     0.85,
+     0.71
+    ],
+    [
+     0.89,
+     0.81,
+     0.61
+    ],
+    [
+     0.89,
+     0.77,
+     0.73
+    ],
+    [
+     0.93,
+     0.87,
+     0.75
+    ],
+    [
+     0.93,
+     0.89,
+     0.77
+    ],
+    [
+     0.91,
+     0.89,
+     0.81
+    ],
+    [
+     0.93,
+     0.87,
+     0.79
+    ],
+    [
+     0.93,
+     0.89,
+     0.77
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "world": "trinity",
+  "events": 100000,
+  "runtime": ".NET 10.0.11",
+  "seconds_before_main": 1.688541200000003,
+  "stages_seconds": {
+    "load": 7.6581275,
+    "region": 0.1424806,
+    "kernels": 1.7727506,
+    "enumerate_cold": 3.8276967,
+    "enumerate_warm": 3.8176963,
+    "table_whole_cold": 58.53474,
+    "table_whole_warm": 70.4070547,
+    "design_uniform_loop_cold": 3.4669883,
+    "design_uniform_loop_warm0": 1.7403132,
+    "design_uniform_loop_warm1": 2.1385366,
+    "design_uniform_loop_warm2": 2.4790625,
+    "design_enumerated_loop_cold": 3.1678141,
+    "design_enumerated_loop_warm0": 2.99658,
+    "design_enumerated_loop_warm1": 2.4916433,
+    "design_enumerated_loop_warm2": 2.3215615,
+    "process_total": 173.5867837
+  },
+  "design_uniform_sha256": "1bb38e3168161a73b0116f7d805094ca996e75498c861f39fe76ed1194d9b69c",
+  "design_enumerated_sha256": "0d8b6d419fda9ecbccb9c62ef1645e86ba64713390c15263a50d6e7496bf3da8"
+}

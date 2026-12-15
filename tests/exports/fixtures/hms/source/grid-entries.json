@@ -1,0 +1,49 @@
+{
+  "manager_name": "trinity-catalog",
+  "modified_date": "22 October 2026",
+  "modified_time": "09:15:00",
+  "entries": [
+    {
+      "name": "19790222_72hr_st1_r001",
+      "grid_type": "Precipitation",
+      "dss_filename": "data/19790222_72hr_st1_r001.dss",
+      "dss_pathname": "/SHG4K/TRINITY/PRECIPITATION/22FEB1979:0000/22FEB1979:0100/AORC/",
+      "storm_center_lonlat": [-97.25, 33.05]
+    },
+    {
+      "name": "19790222_72hr_st1_r001",
+      "grid_type": "Temperature",
+      "dss_filename": "data/19790222_72hr_st1_r001.dss",
+      "dss_pathname": "/SHG4K/TRINITY/TEMPERATURE/22FEB1979:0100//AORC/",
+      "storm_center_lonlat": [-97.25, 33.05]
+    },
+    {
+      "name": "19810612_72hr_st1_r002",
+      "grid_type": "Precipitation",
+      "dss_filename": "data/19810612_72hr_st1_r002.dss",
+      "dss_pathname": "/SHG4K/TRINITY/PRECIPITATION/12JUN1981:0600/12JUN1981:0700/AORC/",
+      "storm_center_lonlat": [-96.8013, 32.6047]
+    },
+    {
+      "name": "19900503_72hr_st1_r003",
+      "grid_type": "Precipitation",
+      "dss_filename": "data/19900503_72hr_st1_r003.dss",
+      "dss_pathname": "/SHG4K/TRINITY/PRECIPITATION/03MAY1990:1200/03MAY1990:1300/AORC/",
+      "storm_center_lonlat": null
+    },
+    {
+      "name": "20150524_72hr_st1_r004",
+      "grid_type": "Precipitation",
+      "dss_filename": "data/20150524_72hr_st1_r004.dss",
+      "dss_pathname": "/SHG4K/TRINITY/PRECIPITATION/24MAY2015:0000/24MAY2015:0100/AORC/",
+      "storm_center_lonlat": [-98.1234567, 33.4012345]
+    },
+    {
+      "name": "20150524_72hr_st1_r004",
+      "grid_type": "Temperature",
+      "dss_filename": "data/20150524_72hr_st1_r004.dss",
+      "dss_pathname": "/SHG4K/TRINITY/TEMPERATURE/24MAY2015:0100//AORC/",
+      "storm_center_lonlat": [-98.1234567, 33.4012345]
+    }
+  ]
+}

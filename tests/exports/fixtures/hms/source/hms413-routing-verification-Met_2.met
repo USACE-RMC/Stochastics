@@ -1,0 +1,65 @@
+Meteorology: Met 2
+     Last Modified Date: 14 July 2026
+     Last Modified Time: 18:34:43
+     Version: 4.13
+     Unit System: English
+     Set Missing Data to Default: No
+     Precipitation Method: Specified Average
+     Air Temperature Method: None
+     Atmospheric Pressure Method: None
+     Dew Point Method: None
+     Wind Speed Method: None
+     Shortwave Radiation Method: None
+     Longwave Radiation Method: None
+     Snowmelt Method: None
+     Evapotranspiration Method: Monthly Evaporation
+     Use Basin Model: D&C + Clark + LR
+     Use Basin Model: D&C + Clark + Rec
+     Use Basin Model: I&C + Clark + Rec
+     Use Basin Model: G&A+ Clark + Rec
+     Use Basin Model: I&C + SCS + Rec
+End:
+
+Precip Method Parameters: Specified Average
+     Last Modified Date: 27 March 2024
+     Last Modified Time: 19:09:26
+     Allow Depth Override: No
+End:
+
+Evapotranspiration Method Parameters: Monthly Evaporation
+     Last Modified Date: 27 March 2024
+     Last Modified Time: 19:22:42
+End:
+
+Subbasin: Subbasin-1
+     Last Modified Date: 14 July 2026
+     Last Modified Time: 17:49:54
+     Gage: Gage 1
+
+     Begin Et: Monthly Evaporation
+     Pan Evaporation: 2.65
+     Pan Evaporation: 2.9
+     Pan Evaporation: 2.55
+     Pan Evaporation: 3.8
+     Pan Evaporation: 4.7
+     Pan Evaporation: 6.25
+     Pan Evaporation: 7.3
+     Pan Evaporation: 7.9
+     Pan Evaporation: 6.55
+     Pan Evaporation: 5.8
+     Pan Evaporation: 3.0
+     Pan Evaporation: 2.65
+     Evapotranspiration Coefficient: 1.0
+     Evapotranspiration Coefficient: 1.0
+     Evapotranspiration Coefficient: 1.0
+     Evapotranspiration Coefficient: 1.0
+     Evapotranspiration Coefficient: 1.0
+     Evapotranspiration Coefficient: 1.0
+     Evapotranspiration Coefficient: 1.0
+     Evapotranspiration Coefficient: 1.0
+     Evapotranspiration Coefficient: 1.0
+     Evapotranspiration Coefficient: 1.0
+     Evapotranspiration Coefficient: 1.0
+     Evapotranspiration Coefficient: 1.0
+     End Et:
+End:

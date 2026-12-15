@@ -1,0 +1,65 @@
+{
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    -95.78300438596494,
+                    38.418640350877176
+                ]
+            },
+            "properties": {
+                "id": "1",
+                "storm_start_date": "2015-12-29T00:00:00Z",
+                "aorc:statistics": {
+                    "min": 27.99,
+                    "mean": 34.06,
+                    "max": 37.76,
+                    "units": "inches"
+                }
+            }
+        },
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    -95.88300438596491,
+                    38.35197368421053
+                ]
+            },
+            "properties": {
+                "id": "2",
+                "storm_start_date": "2016-01-02T00:00:00Z",
+                "aorc:statistics": {
+                    "min": 12.48,
+                    "mean": 22.21,
+                    "max": 27.76,
+                    "units": "inches"
+                }
+            }
+        },
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    -96.08300438596491,
+                    38.285307017543865
+                ]
+            },
+            "properties": {
+                "id": "3",
+                "storm_start_date": "2015-12-24T00:00:00Z",
+                "aorc:statistics": {
+                    "min": 10.84,
+                    "mean": 14.84,
+                    "max": 17.61,
+                    "units": "inches"
+                }
+            }
+        }
+    ]
+}

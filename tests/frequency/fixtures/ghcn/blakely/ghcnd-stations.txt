@@ -1,0 +1,48 @@
+US1ARGL0001  34.5119  -93.2011  141.7 AR HOT SPRINGS 8.4 WNW                         
+US1ARGL0009  34.4402  -93.2332  185.3 AR PEARCY 3.3 ENE                              
+US1ARGL0031  34.5489  -93.1620  169.5 AR MOUNTAIN PINE 1.7 SSE                       
+US1ARGL0034  34.4968  -93.1283  124.1 AR HOT SPRINGS 4.4 W                           
+US1ARGL0040  34.4824  -93.2314  139.3 AR ROYAL 2.1 SSE                               
+US1ARGL0041  34.4962  -93.1476  141.1 AR HOT SPRINGS 5.4 W                           
+US1ARMT0002  34.4590  -93.6820  235.0 AR NORMAN 0.3 WNW                              
+US1ARMT0003  34.5352  -93.6753  223.4 AR MOUNT IDA 2.8 WSW                           
+US1ARMT0004  34.4938  -93.9080  307.2 AR NORMAN 13.4 W                               
+US1ARMT0005  34.5664  -93.6225  198.1 AR MOUNT IDA 1.1 NNE                           
+US1ARMT0008  34.5261  -93.4070  292.9 AR MOUNT IDA 12.9 E                            
+US1ARMT0010  34.5266  -93.4193  269.7 AR MOUNT IDA 12.2 E                            
+US1ARMT0011  34.5331  -93.5595  205.7 AR MOUNT IDA 4.3 ESE                           
+US1ARMT0012  34.5720  -93.4304  199.0 AR MOUNT IDA 11.5 E                            
+US1ARPL0006  34.5966  -94.2296  356.9 AR MENA 1.2 NNE                                
+US1ARYL0004  35.0759  -93.7178  152.4 AR HAVANA 11.0 WSW                             
+US1ARYL0006  34.9443  -93.4238  118.6 AR ROVER 1.1 W                                 
+US1ARYL0010  34.8844  -93.6402  133.8 AR BLUFFTON 2.6 WSW                            
+US1ARYL0011  34.8958  -93.5971  136.9 AR BLUFFTON 0.7 SSE                            
+US1ARYL0012  35.0249  -93.4202  117.0 AR DANVILLE 2.5 SW                             
+USC00030136  34.8000  -93.4667  274.0 AR ALY                                         
+USC00030150  34.2686  -93.4697  158.5 AR AMITY                                       
+USC00030300  34.3253  -93.9811  292.6 AR ATHENS                                      
+USC00030664  34.4619  -93.9983  365.8 AR BIG FK 1 SSE                                
+USC00030764  34.5703  -93.1944  129.8 AR BLAKELY MTN DAM                             
+USC00030820  34.3897  -93.2822  181.1 AR BONNERDALE 5 E                              
+USC00031520  34.9667  -93.9000  381.0 AR COLD SPRINGS GRD STN                        
+USC00031814  34.2500  -93.7333  192.0 AR DAISY                                       
+USC00032556  34.7833  -93.8833  200.9 AR FORESTER 4 WNW                              
+USC00032842  34.3856  -93.5108  179.8 AR GLENWOOD 4 NNE                              
+USC00032922  34.8869  -93.6847  143.0 AR GRAVELLY                                    
+USC00033438  34.3608  -93.6817  219.5 AR HOPPER                                      
+USC00034060  34.3119  -93.8439  231.6 AR LANGLEY                                     
+USC00034988  34.5408  -93.5878  212.4 AR MT IDA 3 SE                                 
+USC00034989  34.5061  -93.6256  269.1 AR MT IDA 4S                                   
+USC00035174  34.2333  -93.8333  259.1 AR NEWHOPE 3 E                                 
+USC00035358  34.6008  -93.7667  243.8 AR ODEN 1 SE                                   
+USC00035591  34.8442  -93.8653  271.3 AR PARKS 6 ENE                                 
+USC00035760  34.5833  -93.9028  256.3 AR PINE RIDGE                                  
+USC00036856  34.8833  -93.3167  207.0 AR STEVE                                       
+USC00036890  34.7000  -93.5167  198.1 AR STORY                                       
+USC00036940  35.0667  -93.8000  153.0 AR SUGAR GROVE                                 
+USC00037488  34.9228  -94.0944  218.2 AR WALDRON                                     
+USC00037592  34.6250  -93.5439  181.4 AR WASHITA                                     
+USC00037950  34.9500  -93.4667  107.0 AR WING                                        
+USR0000AODE  34.6242  -93.8061  273.1 AR ODEN ARKANSAS                               
+USW00053921  34.5467  -93.5781  214.0 AR MT IDA                                      
+USW00053996  34.5453  -94.2025  328.9 AR MENA INTERMOUNTAIN AP                       

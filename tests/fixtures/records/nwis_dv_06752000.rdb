@@ -1,0 +1,19 @@
+# ---------------------------------- WARNING ----------------------------------------
+# Provisional data are subject to revision (shortened header, NWIS RDB layout).
+#
+# Data provided for site 06752000
+#            TS   parameter     statistic     Description
+#        150379       00060     00003     Discharge, cubic feet per second (Mean)
+#
+# Data-value qualification codes included in this output:
+#        A  Approved for publication -- Processed and reviewed.
+#        P  Provisional data subject to revision.
+#        e  Value has been estimated.
+#
+agency_cd	site_no	datetime	150379_00060_00003	150379_00060_00003_cd
+5s	15s	20d	14n	10s
+USGS	06752000	2020-02-27	45.2	A
+USGS	06752000	2020-02-28	46	A
+USGS	06752000	2020-02-29	47.5	A:e
+USGS	06752000	2020-03-01		Ice
+USGS	06752000	2020-03-03	50	P

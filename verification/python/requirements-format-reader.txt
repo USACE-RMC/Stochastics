@@ -1,0 +1,2 @@
+# Independent format reader; test only, never a runtime dependency.
+duckdb==1.4.4

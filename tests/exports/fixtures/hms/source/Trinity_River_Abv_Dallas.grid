@@ -1,0 +1,17 @@
+Grid Manager: Trinity_River_Abv_Dallas
+     Grid Manager: Trinity_River_Abv_Dallas
+     Version: 4.13
+     Filepath Separator: \
+End: 
+
+Grid: CWMS Grid Rain
+     Grid: CWMS Grid Rain
+     Grid Type: Precipitation
+     Last Modified Date: 26 April 2016
+     Last Modified Time: 15:41:21
+     Storm Center X: 0.0
+     Storm Center Y: 0.0
+     Data Source Type: External DSS
+     Filename: forecast.dss
+     Pathname: /SHG/WGRFC/PRECIP/16APR2016:0100/16APR2016:0200/QPE/
+End: 

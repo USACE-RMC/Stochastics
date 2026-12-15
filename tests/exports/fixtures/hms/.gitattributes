@@ -1,0 +1,2 @@
+# The HEC-HMS fixtures and the reference outputs are compared byte for byte (CRLF and LF both occur); never normalize them.
+* -text

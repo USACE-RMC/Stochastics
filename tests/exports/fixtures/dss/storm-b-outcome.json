@@ -1,0 +1,5 @@
+{
+ "returned": false,
+ "error": "ValueError: cannot convert float NaN to integer",
+ "start": "2015-12-31T22:00:00"
+}

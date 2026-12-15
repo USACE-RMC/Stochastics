@@ -1,0 +1,20 @@
+Hydraulic Model Unit,upper-trinity
+Location,Levee1
+Breach FID,17
+NLD System ID,12345678
+NLD System Name,Example System
+NLD Segment ID,87654321
+NIDID,
+NID Dam Name,
+Failure Mode,combined
+Source,LST 2.0
+Top Elev,431.5
+Toe Elev,412
+Stage,Probability
+412,0
+415.5,0.001
+420,0.02
+424.25,0.2
+428,0.2
+431.5,0.85
+434,1

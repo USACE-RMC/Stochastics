@@ -1,0 +1,55 @@
+{
+  "type": "Feature",
+  "stac_version": "1.0.0",
+  "id": "test-watershed",
+  "properties": {
+    "title": "Watershed",
+    "description": "Test watershed for the STAC reference tree",
+    "hydro_domain:type": "watershed",
+    "datetime_info": "Creation date of the item",
+    "proj:epsg": 4326,
+    "datetime": "2026-10-22T19:50:51.613971Z"
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -95.99333333333334,
+          38.3225
+        ],
+        [
+          -95.89833333333333,
+          38.31583333333333
+        ],
+        [
+          -95.88,
+          38.384166666666665
+        ],
+        [
+          -95.945,
+          38.41083333333333
+        ],
+        [
+          -96.0025,
+          38.37833333333333
+        ],
+        [
+          -95.99333333333334,
+          38.3225
+        ]
+      ]
+    ]
+  },
+  "links": [],
+  "assets": {},
+  "bbox": [
+    -96.0025,
+    38.31583333333333,
+    -95.88,
+    38.41083333333333
+  ],
+  "stac_extensions": [
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json"
+  ]
+}

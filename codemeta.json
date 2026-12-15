@@ -1,0 +1,55 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "Stochastics: Stochastic Hydrologic Forcing and Frequency Analysis",
+  "alternateName": "stochastics",
+  "description": "A free and open-source Python package for stochastic rainfall forcing in flood simulation: storm catalogs from the AORC archive, stochastic storm transposition designs with exact placement depths and importance weights, arrival-rate calibration, precipitation-frequency inputs, and forcing uncertainty products.",
+  "version": "0.1.0",
+  "dateModified": "2026-12-16",
+  "license": "https://spdx.org/licenses/0BSD",
+  "codeRepository": "https://github.com/USACE-RMC/Stochastics",
+  "issueTracker": "https://github.com/USACE-RMC/Stochastics/issues",
+  "programmingLanguage": {
+    "@type": "ComputerLanguage",
+    "name": "Python",
+    "url": "https://www.python.org/"
+  },
+  "runtimePlatform": "Python 3.11, 3.12, 3.13, 3.14",
+  "operatingSystem": "Windows, Linux",
+  "softwareRequirements": [
+    "numpy>=1.26",
+    "scipy>=1.11.2",
+    "numba>=0.63",
+    "pynumerics==2.3.0"
+  ],
+  "keywords": [
+    "hydrology",
+    "stochastic storm transposition",
+    "precipitation frequency",
+    "flood frequency analysis",
+    "AORC",
+    "NOAA Atlas 14",
+    "importance sampling",
+    "uncertainty quantification",
+    "risk assessment",
+    "Python"
+  ],
+  "author": [
+    {
+      "@type": "Person",
+      "givenName": "C. Haden",
+      "familyName": "Smith",
+      "email": "cole.h.smith@usace.army.mil",
+      "@id": "https://orcid.org/0000-0002-4651-9890",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "U.S. Army Corps of Engineers, Risk Management Center, Lakewood, Colorado, USA"
+      }
+    }
+  ],
+  "funder": {
+    "@type": "Organization",
+    "name": "U.S. Army Corps of Engineers"
+  },
+  "developmentStatus": "active"
+}

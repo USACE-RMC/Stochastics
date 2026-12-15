@@ -1,0 +1,120 @@
+{
+  "task": "t8",
+  "side": "mode1",
+  "utc": "20261024T184711Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+      "logical_cpus": 22,
+      "memory_bytes": 68129243136,
+      "cpu_load_percent_at_receipt": 26.0
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.0",
+      "llvmlite": "0.50.0",
+      "hydrostochastics": "0.2.0",
+      "pythonnet": "3.1.0",
+      "pynumerics": "2.3.0.dev3",
+      "pytest-benchmark": "5.3.0"
+    },
+    "numerics": {
+      "version": "2.3.0-dev.3",
+      "assembly_version": "2.2.0.0",
+      "sha256": "fb1a02dbd108dd8c135735253a66f60573cc6ad0914c31158550e6197ac9b91c",
+      "source_commit": "ab0983a93e97a920379fdfdac4705713c90c374c",
+      "build_command": "dotnet build Numerics/Numerics.csproj -c Release -f net10.0 -p:Version=2.3.0-dev.3 -p:ContinuousIntegrationBuild=true (Windows, .NET SDK 10.0.400 on its bundled runtime 10.0.11)",
+      "loaded": {
+        "assembly_version": "2.2.0.0",
+        "informational_version": "2.3.0-dev.3+ab0983a93e97a920379fdfdac4705713c90c374c",
+        "sha256": "fb1a02dbd108dd8c135735253a66f60573cc6ad0914c31158550e6197ac9b91c"
+      }
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "f1cc314dc4106dc4266a491253677a9c1cc20d7d",
+        "dirty": true
+      }
+    }
+  },
+  "describe": "Mode 1 volume-frequency recipes: Stochastics generate_volume_frequency, Gumbel average-flow curve, 20 Gumbel bins 0.9 to 1e-6 uniform in variate, two prepared hydrographs, 72 one-hour steps, 24-hour critical duration",
+  "inputs": {
+    "repeats": 4,
+    "master_seed": 20261024
+  },
+  "sizes": [
+    {
+      "events_per_bin": 1000,
+      "events": 20000,
+      "stages": {
+        "generate": {
+          "first_seconds": 0.07317939994391054,
+          "warm_median_seconds": 0.03157620003912598,
+          "warm_events_per_second": 633388.4373426206
+        }
+      },
+      "all_repeats_seconds": {
+        "generate": [
+          0.07317939994391054,
+          0.03276430000551045,
+          0.03157620003912598,
+          0.030594500014558434
+        ]
+      },
+      "recipe_events_sha256": "b726390e61062f0b5520652d90d80a492e48392e740c0929fbef41cb15272cda"
+    },
+    {
+      "events_per_bin": 10000,
+      "events": 200000,
+      "stages": {
+        "generate": {
+          "first_seconds": 0.2589717999799177,
+          "warm_median_seconds": 0.29462709999643266,
+          "warm_events_per_second": 678824.1814905065
+        }
+      },
+      "all_repeats_seconds": {
+        "generate": [
+          0.2589717999799177,
+          0.29462709999643266,
+          0.2500269999727607,
+          0.3271972000366077
+        ]
+      },
+      "recipe_events_sha256": "faad9f3c4a2e99667697040bd56a5218e0268a6601e5989c07adb691ec95fb4c"
+    },
+    {
+      "events_per_bin": 100000,
+      "events": 2000000,
+      "stages": {
+        "generate": {
+          "first_seconds": 3.4741951999021694,
+          "warm_median_seconds": 3.4428033999865875,
+          "warm_events_per_second": 580921.9312400445
+        }
+      },
+      "all_repeats_seconds": {
+        "generate": [
+          3.4741951999021694,
+          3.4423047000309452,
+          3.531305899959989,
+          3.4428033999865875
+        ]
+      },
+      "recipe_events_sha256": "bc7361444695737d9c4d104adf95f9a1ed8a83508811a08075709c91d5fe1c8d"
+    }
+  ],
+  "stages_seconds": {
+    "generate_20000": 0.03157620003912598,
+    "generate_200000": 0.29462709999643266,
+    "generate_2000000": 3.4428033999865875
+  }
+}

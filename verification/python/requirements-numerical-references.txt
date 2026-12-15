@@ -1,0 +1,4 @@
+# Independent test oracles only; do not change runtime dependency floors.
+scipy==1.17.1
+arch==8.0.0
+duckdb==1.4.4

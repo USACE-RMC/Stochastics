@@ -1,0 +1,76 @@
+{
+  "task": "numerics-migration",
+  "side": "compensated-means",
+  "utc": "20261112T082457Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+      "logical_cpus": 22
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.1",
+      "pynumerics": "2.3.0",
+      "hydrostochastics": "0.2.0"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "1fc45eec72d2574530875f0f31c40db340c883aa"
+      }
+    }
+  },
+  "site": "src/stochastics/uncertainty/jackknife.py (the circular-jackknife log mean and squared deviations, the depth-influence mean), src/stochastics/uncertainty/fitted_parent.py (FittedRainfallParentRefit.mean_annual_cdf) and src/stochastics/postprocess/uncertainty/jackknife.py (the delete-one influence mean): scalar add_compensated loops, one per ordinate",
+  "pynumerics_function": "pynumerics.mathematics.compensated_sum(kahan=True) (Tools.CompensatedSum with the classic Kahan steps) over the list of the same terms",
+  "algorithm": "The sites' add_compensated is the classic Kahan step a = v - c; f = t + a; c = (f - t) - a; t = f, which kahan=True reproduces; the default (Neumaier) is a different algorithm and would move values.",
+  "random_inputs": {
+    "note": "m terms (1 to 5,000) over 12 decades, the plain and the log mean",
+    "cases": 3280,
+    "mismatches": 0,
+    "bit_identical": true,
+    "max_abs": 0.0
+  },
+  "timing_median_s_by_terms": {
+    "5": {
+      "before": 9.00006853044033e-07,
+      "after": 1.0400006431154907e-05
+    },
+    "20": {
+      "before": 4.9000082071870565e-06,
+      "after": 1.1999989510513842e-05
+    },
+    "50": {
+      "before": 7.700000423938036e-06,
+      "after": 1.5600002370774746e-05
+    },
+    "100": {
+      "before": 2.4900000425986946e-05,
+      "after": 2.609999501146376e-05
+    },
+    "200": {
+      "before": 4.679999256040901e-05,
+      "after": 4.1099992813542485e-05
+    },
+    "500": {
+      "before": 0.00014260000170907006,
+      "after": 0.00011649999942164868
+    },
+    "1000": {
+      "before": 0.00024839999969117343,
+      "after": 0.00021314999321475625
+    },
+    "5000": {
+      "before": 0.001451550007914193,
+      "after": 0.0007898499970906414
+    }
+  },
+  "decision": "not swapped",
+  "reason": "Bit-identical, but slower below about 150 terms (11.6 times at 5 terms, 2.0 times at 50) because each ordinate crosses into .NET once; the jackknife sums run over the deletions (one per complete year, tens of terms) and the fitted-parent and influence means over worlds or years, where the term evaluations (annual_cdf, log) cost far more than the sum. A length threshold as in exact_curve would save microseconds per ordinate for a second code path."
+}

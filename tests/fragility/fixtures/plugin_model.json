@@ -1,0 +1,12 @@
+{"name":"conformance","locations":[
+{"hydraulic_model_unit":"upper-trinity","location":"Levee1","breach_fid":"17","nld_system_id":"12345678","nld_system_name":"Example System","nld_segment_id":"87654321","nidid":"","nid_dam_name":"","failure_mode":"combined","source":"LST 2.0","top_elev":"431.5","toe_elev":"412",
+ "probability-stage":{"xvalues":[412,420,428,434],"ydistributions":[
+  {"type":"DeterministicDistribution","parameters":{"value":0}},
+  {"type":"DeterministicDistribution","parameters":{"value":0.02}},
+  {"type":"DeterministicDistribution","parameters":{"value":0.2}},
+  {"type":"DeterministicDistribution","parameters":{"value":1}}]}},
+{"hydraulic_model_unit":"upper-trinity","location":"Levee2","breach_fid":"18","nld_system_id":"12345678","nld_system_name":"Example System","nld_segment_id":"87654322","nidid":"","nid_dam_name":"","failure_mode":"combined","source":"LST 2.0","top_elev":"","toe_elev":"",
+ "probability-stage":{"xvalues":[400,410],"ydistributions":[
+  {"type":"DeterministicDistribution","parameters":{"value":0.1}},
+  {"type":"DeterministicDistribution","parameters":{"value":0.9}}]}}
+]}

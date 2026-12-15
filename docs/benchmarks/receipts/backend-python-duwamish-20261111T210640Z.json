@@ -1,0 +1,95 @@
+{
+  "task": "backend",
+  "side": "python-duwamish",
+  "utc": "20261111T210640Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+      "logical_cpus": 22,
+      "memory_bytes": 68129243136,
+      "cpu_load_percent_at_receipt": 91.6
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.0",
+      "llvmlite": "0.50.0",
+      "hydrostochastics": "0.2.0",
+      "pythonnet": "3.1.0",
+      "pynumerics": "2.3.0",
+      "pytest-benchmark": "5.3.0"
+    },
+    "numerics": {
+      "version": "2.3.0",
+      "assembly_version": "2.3.0.0",
+      "sha256": "68b437e7541a3a2cbaa629ecbc3b074941ef37da58919c97cdc6654b1e63b992",
+      "source_commit": "",
+      "build_command": "",
+      "loaded": {
+        "assembly_version": "2.3.0.0",
+        "informational_version": "2.3.0+f97fb00975d9f766eaca7c0446631baf1996fff8",
+        "sha256": "68b437e7541a3a2cbaa629ecbc3b074941ef37da58919c97cdc6654b1e63b992"
+      }
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "b7698bc56fa7f7128d25a55230be2356aea36097",
+        "dirty": false
+      }
+    }
+  },
+  "label": "workqueue",
+  "world": "duwamish",
+  "inputs": {
+    "events": 2000,
+    "large": 100000,
+    "replicates": 200,
+    "design_events": 100000
+  },
+  "stages_seconds": {
+    "load": 1.2441562000021804,
+    "region": 0.002500599999621045,
+    "kernels": 1.3959245000005467,
+    "enumerate": 0.4503215000004275,
+    "table_whole": 3.899325999998837,
+    "analyzer_cold": 5.865905399994517,
+    "analyzer_warm": 2.6904864000025555,
+    "analyzer_large": 7.249060599999211,
+    "history_curve": 3.5035206000029575,
+    "bootstrap": 2.3909308000002056,
+    "smaller_sample": 0.8641569999963394,
+    "design_uniform_prepare": 0.002932900002633687,
+    "design_enumerated_prepare": 4.301601200000732,
+    "design_uniform_loop": 0.9362097999983234,
+    "design_enumerated_loop": 0.9262690999967162,
+    "design_uniform_numpy": 0.01504170000407612,
+    "jackknife_numpy": 3.075430299999425,
+    "bootstrap_numpy": 14.365410999998858,
+    "jackknife_numba": 0.32002490000013495,
+    "bootstrap_numba": 1.347603899994283,
+    "total": 66.9138316000026
+  },
+  "checks": {
+    "pairs": 4712760,
+    "enumeration_pairs": 4712760,
+    "analyzer_depths_sha256": "d771e9c94ac5f0c8c44453a5998080b5dc1c854827e5923cfdfb040f15f104ec",
+    "analyzer_large_sha256": "970590c01b8c3e31a8ff2e682057cf2ee78a81e4d3f53287f1233b83c581574d",
+    "table_depths_sha256": "a67ae0bff2b36c6da0350801c81fc1e00a60047b6f7166ad99c98fdf0ce7123a",
+    "curve_fingerprint": "1104b1c3f1cda545e09c238b861296b604386e7a4db8e57cd5a390d02ad64de9",
+    "bootstrap_sha256": "f6f149d8f32caa6a30dc9ff31a86cbb0f1d3f629aa091ca452709e567a84da80",
+    "jackknife_sha256": null,
+    "smaller_sha256": "7253b680ea6aa730375f008cfd45f5881c80399914ed131a741a5a9afafb2754",
+    "numba_threading_layer": "workqueue",
+    "design_uniform_sha256": "eebdab3eb367087107325f121153e48515aa9e47e1cfa6542647d59298cd96f0",
+    "design_enumerated_sha256": "509e37283c3f2326d684be5a22a95584967897ee244de46b5f1fa4b712d46150",
+    "design_uniform_numpy_equal_loop": true,
+    "jackknife_numpy_vs_twin_note": "prototype; not the twin's arithmetic"
+  }
+}

@@ -1,0 +1,10 @@
+# Constructed in the NWIS instantaneous-values RDB layout across the fall-back transition of
+# 2015-11-01: 01:00 and 01:30 are reported twice, once in CDT and once in CST.
+agency_cd	site_no	datetime	tz_cd	139964_00060	139964_00060_cd
+5s	15s	20d	6s	14n	10s
+USGS	08055500	2015-11-01 00:30	CDT	10	A
+USGS	08055500	2015-11-01 01:00	CDT	20	A
+USGS	08055500	2015-11-01 01:30	CDT	30	A
+USGS	08055500	2015-11-01 01:00	CST	40	A
+USGS	08055500	2015-11-01 01:30	CST		A
+USGS	08055500	2015-11-01 03:15	CST	60	A

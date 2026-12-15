@@ -1,0 +1,69 @@
+{
+  "task": "numerics-migration",
+  "side": "region-lmoments",
+  "utc": "20261112T082457Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+      "logical_cpus": 22
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.1",
+      "pynumerics": "2.3.0",
+      "hydrostochastics": "0.2.0"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "1fc45eec72d2574530875f0f31c40db340c883aa"
+      }
+    }
+  },
+  "site": "src/stochastics/region/exceedances.py: lmoments_padded (l1, l2, l3 along the last axis of a NaN-padded array, unbiased probability-weighted moments with each row's own count), used by exceedances.py and region/build.py",
+  "pynumerics_function": "pynumerics.statistics.column_linear_moments (Statistics.ColumnLinearMoments: l1, l2, t3, t4 per column over its finite entries; l3 read as t3 * l2)",
+  "random_inputs": {
+    "note": "4 shapes (10x4 to 200x2000) x 5 gamma tables with 30 % NaN, one row with three values",
+    "l1": {
+      "count": 1700,
+      "mismatches": 1376,
+      "bit_identical": false,
+      "nan_pattern_disagreements": 54,
+      "max_abs": 3.1086244689504383e-15,
+      "max_rel": 1.854468076889066e-15,
+      "max_ulps": 14
+    },
+    "l2": {
+      "count": 1700,
+      "mismatches": 1506,
+      "bit_identical": false,
+      "nan_pattern_disagreements": 48,
+      "max_abs": 5.551115123125783e-15,
+      "max_rel": 6.2112490946682795e-15,
+      "max_ulps": 50
+    },
+    "l3": {
+      "count": 1700,
+      "mismatches": 1670,
+      "bit_identical": false,
+      "nan_pattern_disagreements": 30,
+      "max_abs": 1.8762769116165146e-14,
+      "max_rel": 5.941667726474244e-14,
+      "max_ulps": 338
+    },
+    "rows_with_fewer_than_four_values": 54
+  },
+  "timing_median_s": {
+    "lmoments_padded_200x2000": 0.03109174999553943,
+    "column_linear_moments_200x2000": 0.017113899994001258
+  },
+  "decision": "not swapped",
+  "reason": "Not bit-identical (up to 14 ulps in l1, 50 in l2 and 338 in l3 read through t3), and the semantics differ: Numerics returns NaN for a column with fewer than four finite values where the site keeps l1 and l2 from one and two values, and returns t3 rather than l3. Numerics is 1.8 times faster on a 200 x 2000 table, which does not outweigh moving the region attributes."
+}

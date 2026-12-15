@@ -1,0 +1,65 @@
+{
+  "task": "numerics-migration",
+  "side": "region-quantiles",
+  "utc": "20261112T082457Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+      "logical_cpus": 22
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.1",
+      "pynumerics": "2.3.0",
+      "hydrostochastics": "0.2.0"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "1fc45eec72d2574530875f0f31c40db340c883aa"
+      }
+    }
+  },
+  "site": "src/stochastics/region/build.py (np.nanmedian line 333, np.quantile lines 397, 473, 474), src/stochastics/region/crossing.py (_quantiles: np.nanquantile along axis 0, line 121), src/stochastics/region/scan.py (np.nanmedian lines 371, 373, np.quantile lines 414, 419)",
+  "conventions": {
+    "numpy": "method='linear' (Hyndman-Fan type 7), NaN-ignoring forms drop non-finite entries",
+    "pynumerics": "percentile (Statistics.Percentile, type 7, position (n-1)k) and column_percentiles (finite entries per column)"
+  },
+  "pynumerics_function": "pynumerics.statistics.percentile, pynumerics.statistics.column_percentiles",
+  "random_inputs": {
+    "note": "one-sample: 9 sizes (1 to 5,000) x 40 gamma samples at k 0.05/0.5/0.95/0.99 and the NaN-dropped median; columns: 4 shapes (5x3 to 1000x25) x 10 lognormal tables with 10 % NaN at 0.05/0.5/0.95",
+    "one_sample": {
+      "count": 1794,
+      "mismatches": 51,
+      "bit_identical": false,
+      "nan_pattern_disagreements": 0,
+      "max_abs": 1.1368683772161603e-13,
+      "max_rel": 2.1822565594597675e-16,
+      "max_ulps": 1
+    },
+    "columns": {
+      "count": 2640,
+      "mismatches": 18,
+      "bit_identical": false,
+      "nan_pattern_disagreements": 0,
+      "max_abs": 1.7763568394002505e-15,
+      "max_rel": 2.215273571457089e-16,
+      "max_ulps": 1
+    }
+  },
+  "timing_median_s": {
+    "numpy_quantile95_2000": 5.994999810354784e-05,
+    "pynumerics_percentile95_2000": 9.875000978354365e-05,
+    "numpy_nanquantile_500x40": 0.003005699996720068,
+    "pynumerics_column_percentiles_500x40": 0.0004364500055089593
+  },
+  "decision": "not swapped",
+  "reason": "The convention matches (type 7) but the arithmetic does not: 1 ulp at 51 of 1,794 one-sample and 18 of 2,640 column values. The crossing band edges are reported in every BandTest and decide joins at their edges, and the build quantiles are the reported sector edges (sampling_km, envelope_km) and parent bands (pot_90, ams_90) of a domain build, so the swap would move reported GROW results. The one-sample percentile is also 1.6 times slower; the column form is 6.9 times faster, but the call is milliseconds per band beside the null worlds it summarizes."
+}

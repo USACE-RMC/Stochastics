@@ -1,0 +1,95 @@
+{
+  "task": "backend",
+  "side": "python-trinity",
+  "utc": "20261111T204944Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+      "logical_cpus": 22,
+      "memory_bytes": 68129243136,
+      "cpu_load_percent_at_receipt": 90.9
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.0",
+      "llvmlite": "0.50.0",
+      "hydrostochastics": "0.2.0",
+      "pythonnet": "3.1.0",
+      "pynumerics": "2.3.0",
+      "pytest-benchmark": "5.3.0"
+    },
+    "numerics": {
+      "version": "2.3.0",
+      "assembly_version": "2.3.0.0",
+      "sha256": "68b437e7541a3a2cbaa629ecbc3b074941ef37da58919c97cdc6654b1e63b992",
+      "source_commit": "",
+      "build_command": "",
+      "loaded": {
+        "assembly_version": "2.3.0.0",
+        "informational_version": "2.3.0+f97fb00975d9f766eaca7c0446631baf1996fff8",
+        "sha256": "68b437e7541a3a2cbaa629ecbc3b074941ef37da58919c97cdc6654b1e63b992"
+      }
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "b7698bc56fa7f7128d25a55230be2356aea36097",
+        "dirty": false
+      }
+    }
+  },
+  "label": "",
+  "world": "trinity",
+  "inputs": {
+    "events": 2000,
+    "large": 100000,
+    "replicates": 200,
+    "design_events": 100000
+  },
+  "stages_seconds": {
+    "load": 9.119116699999722,
+    "region": 0.09801440000592265,
+    "kernels": 105.67207570000028,
+    "enumerate": 7.3358348999972804,
+    "table_whole": 157.7930522999959,
+    "analyzer_cold": 453.7458321000013,
+    "analyzer_warm": 79.4752376999968,
+    "analyzer_large": 91.45015440000134,
+    "history_curve": 12.601485999999568,
+    "bootstrap": 9.275901499997417,
+    "jackknife": 1216.1637749000001,
+    "smaller_sample": 1.6170398000031128,
+    "design_uniform_prepare": 0.0027810999963548966,
+    "design_enumerated_prepare": 9.227262400003383,
+    "design_uniform_loop": 4.716021699998237,
+    "design_enumerated_loop": 5.028406099998392,
+    "design_uniform_numpy": 0.03106609999667853,
+    "jackknife_numpy": 12.180545299997902,
+    "bootstrap_numpy": 58.736285800005135,
+    "jackknife_numba": 1.0531604000061634,
+    "bootstrap_numba": 3.697365299994999,
+    "total": 2325.2200457
+  },
+  "checks": {
+    "pairs": 8543600,
+    "enumeration_pairs": 8543600,
+    "analyzer_depths_sha256": "488723e020404fb1ea9bccc91339636684c18fa51e0f15bd97e41fce009c0b5d",
+    "analyzer_large_sha256": "2ded3493ed73be7c6e7ed744790e3bab66567abb2fd52aa70dd9e811f71fb1e8",
+    "table_depths_sha256": "7b48118edc1a2c647b089eb15d5a09a0461610b77772ce09c97b9210d385c9c3",
+    "curve_fingerprint": "35538e71c9e89e8aaf3c8310600aa2b49d569c3b826bcca087d228cded95e550",
+    "bootstrap_sha256": "5a532110d8a4335ef007f1ee7c265c2a18091b1e667f2bb1c7fb04c4d3b69c15",
+    "jackknife_sha256": "cb21dd23907c1bd253bc70af4ff9e0f64b7430d6933236b8b5980b157031992f",
+    "smaller_sha256": "4a36f12edd3f9ee267787a2d0b6d10877ce027251f1def428037c75b50a106e1",
+    "design_uniform_sha256": "1bb38e3168161a73b0116f7d805094ca996e75498c861f39fe76ed1194d9b69c",
+    "design_enumerated_sha256": "0d8b6d419fda9ecbccb9c62ef1645e86ba64713390c15263a50d6e7496bf3da8",
+    "design_uniform_numpy_equal_loop": true,
+    "jackknife_numpy_vs_twin_note": "prototype; not the twin's arithmetic"
+  }
+}

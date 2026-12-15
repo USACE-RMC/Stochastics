@@ -1,0 +1,39 @@
+{
+  "task": "numerics-migration",
+  "side": "uq-survey",
+  "utc": "20261112T082457Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+      "logical_cpus": 22
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.1",
+      "pynumerics": "2.3.0",
+      "hydrostochastics": "0.2.0"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "1fc45eec72d2574530875f0f31c40db340c883aa"
+      }
+    }
+  },
+  "site": "src/stochastics/uncertainty/uq.py",
+  "survey": {
+    "already_numerics": "column_percentiles and column_means (bootstrap summaries, line 465-466), effective_sample_size (Kish ESS, line 213)",
+    "remaining_numpy": "np.unique/np.isin/np.bincount (year bookkeeping and multiplicities), np.sum of rates and weighted rates (lines 314, 323, 335, 345, 350), np.dot as the all-zero guard before the ESS (line 211), np.divide of stratum sums",
+    "random_draws": "the year-block draws already take the PCG64 stream UQPreview:YearBlocks (line 183), registered in stochastics.streams"
+  },
+  "pynumerics_function": "none applicable",
+  "decision": "not swapped",
+  "reason": "The bookkeeping calls have no Numerics counterpart. The np.sum reductions are NumPy's pairwise sums; Numerics sum_values and compensated_sum add in a different order and would move the event weights and rates the routed-response preview reports. The zero guard decides only whether every weight is zero."
+}

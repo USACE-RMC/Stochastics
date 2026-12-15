@@ -1,0 +1,27 @@
+{
+ "name": "flat-keys",
+ "basin": {
+  "basin": "Example River",
+  "short_name": "Example",
+  "record": "AORC",
+  "record_period": "1980-2024",
+  "record_years": 45,
+  "cell_km": 4.0,
+  "lattice_stride": 12
+ },
+ "watershed": "${STUDY_DATA}/basin/WatershedBoundary.gpkg",
+ "domain": "${STUDY_DATA}/basin/TranspositionDomain.gpkg",
+ "atlas14": "${ATLAS14_FILE}",
+ "data_dir": "${STUDY_DATA}/basin/runs/groups10",
+ "aorc_cache": "${STUDY_DATA}/cache",
+ "sampling_map": "${STUDY_DATA}/basin/basin.shg4k",
+ "subbasins": "${STUDY_DATA}/basin/subbasins",
+ "pot_dir": "${STUDY_DATA}/basin",
+ "out_dir": "${STUDY_DATA}/basin/runs/groups10/out",
+ "gage_reference": {
+  "ghcn_dir": "${STUDY_DATA}",
+  "prism_normal": "${STUDY_DATA}/prism_ppt_us_25m_2020_avg_30y.tif",
+  "prism_dem": "${STUDY_DATA}/PRISM_us_dem_800m_bil.bil"
+ },
+ "catalog": "${STUDY_DATA}/basin/runs/groups10/catalog/groups10.catalog"
+}

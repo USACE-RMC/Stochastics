@@ -1,0 +1,8 @@
+{
+  "source_url": "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer/1/query",
+  "retrieved_utc": "2026-10-01T19:41:59Z",
+  "layer": "USGS Watershed Boundary Dataset, layer 1 (2-digit HU Region), regions 01-18; server maxAllowableOffset 0.001 degrees; public domain",
+  "tolerance_degrees": 0.01,
+  "feature_count": 18,
+  "sha256": "47019ab6dd815cb0cab77b6f7519c7d33fd89562a08cd01165ab5aef7f5659ce"
+}

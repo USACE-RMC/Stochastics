@@ -1,0 +1,25 @@
+{
+  "grid_source": "source/catalog-precipitation-only.grid",
+  "grid_event_index": 2,
+  "met_source": "source/SST.met",
+  "storm_center_x": "-0x1.f4566b731e04dp+18",
+  "storm_center_y": "0x1.b79a940000000p+21",
+  "normalize": false,
+  "additional_minutes": 15,
+  "control_source": "source/2007_Mar_Jul.control",
+  "control_hours_offset": -6,
+  "storm_rows": [
+    {
+      "event_number": 1,
+      "storm_path": "19790222_72hr_st1_r001.dss",
+      "x": "-0x1.73b003a77716ap+18",
+      "y": "0x1.bc66b76cb7d78p+21",
+      "storm_type": "st1",
+      "storm_date": "19840605",
+      "basin_path": "basins/1984-06-05_Trinity_cal1"
+    }
+  ],
+  "float_corpus": [
+    "0x0.0p+0"
+  ]
+}

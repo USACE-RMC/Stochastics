@@ -1,0 +1,104 @@
+{
+  "task": "t7",
+  "side": "stochastics",
+  "utc": "20261024T184643Z",
+  "environment": {
+    "machine": {
+      "system": "Linux",
+      "release": "5.15.153.1-microsoft-standard-WSL2",
+      "machine": "x86_64",
+      "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+      "logical_cpus": 22,
+      "memory_bytes": 33365618688,
+      "cpu_load_percent_at_receipt": 4.5
+    },
+    "python": {
+      "version": "3.11.17",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "numba": "0.68.0",
+      "llvmlite": "0.50.0",
+      "hydrostochastics": "0.2.0",
+      "pythonnet": "3.1.0",
+      "pynumerics": "2.3.0.dev3"
+    },
+    "numerics": {
+      "version": "2.3.0-dev.3",
+      "assembly_version": "2.2.0.0",
+      "sha256": "fb1a02dbd108dd8c135735253a66f60573cc6ad0914c31158550e6197ac9b91c",
+      "source_commit": "ab0983a93e97a920379fdfdac4705713c90c374c",
+      "build_command": "dotnet build Numerics/Numerics.csproj -c Release -f net10.0 -p:Version=2.3.0-dev.3 -p:ContinuousIntegrationBuild=true (Windows, .NET SDK 10.0.400 on its bundled runtime 10.0.11)",
+      "loaded": {
+        "assembly_version": "2.2.0.0",
+        "informational_version": "2.3.0-dev.3+ab0983a93e97a920379fdfdac4705713c90c374c",
+        "sha256": "fb1a02dbd108dd8c135735253a66f60573cc6ad0914c31158550e6197ac9b91c"
+      }
+    },
+    "revisions": {
+      "stochastics": null,
+      "stochastics_worktree": null
+    }
+  },
+  "describe": "stochastics.domain.pipeline.build_transposition_domains on the domain fixture: mean SIM {2,4}, mean SIG {0.05,0.25}, median SIM {3}; every call runs PP2WAP, AMC, LMC and CLMPV",
+  "inputs": {
+    "fixture_digest": "9904023cdff81c29dcaf48c0e8080a19e2f3ebb8a704ba368616880d4db83689",
+    "reference_fixture_digest": "9904023cdff81c29dcaf48c0e8080a19e2f3ebb8a704ba368616880d4db83689",
+    "repeats": 3,
+    "bootstrap_seed_corrected": 20261022
+  },
+  "stages_seconds": {
+    "slam-compatible_mean_SIM": 0.7432333470060257,
+    "slam-compatible_mean_SIG": 0.6435627250029938,
+    "slam-compatible_median_SIM": 0.7610991600085981,
+    "corrected_mean_SIM": 0.7994006119988626,
+    "corrected_mean_SIG": 0.6559987679938786,
+    "corrected_median_SIM": 0.6192754890071228,
+    "slam-compatible_total": 2.1478952320176177,
+    "corrected_total": 2.074674868999864
+  },
+  "all_repeats_seconds": {
+    "slam-compatible_mean_SIM": [
+      15.702832427996327,
+      0.6078731339948718,
+      0.7432333470060257
+    ],
+    "slam-compatible_mean_SIG": [
+      0.5134840109967627,
+      0.7074314329947811,
+      0.6435627250029938
+    ],
+    "slam-compatible_median_SIM": [
+      0.5763258060032967,
+      0.7610991600085981,
+      0.799211239995202
+    ],
+    "corrected_mean_SIM": [
+      0.6358407929947134,
+      0.8677505269879475,
+      0.7994006119988626
+    ],
+    "corrected_mean_SIG": [
+      0.5543374289991334,
+      0.6559987679938786,
+      0.6655213920021197
+    ],
+    "corrected_median_SIM": [
+      0.6192754890071228,
+      0.5812035630078753,
+      0.7482008029910503
+    ]
+  },
+  "checks": {
+    "domains": {
+      "slam-compatible_mean_SIM": 2,
+      "slam-compatible_mean_SIG": 2,
+      "slam-compatible_median_SIM": 1,
+      "corrected_mean_SIM": 2,
+      "corrected_mean_SIG": 2,
+      "corrected_median_SIM": 1
+    }
+  }
+}

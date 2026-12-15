@@ -1,0 +1,29 @@
+[
+  {
+    "file": "usgs-daily.rdb",
+    "url": "https://waterservices.usgs.gov/nwis/dv/?format=rdb&sites=08057000&startDT=2020-02-27&endDT=2020-03-02&parameterCd=00060&statCd=00003",
+    "retrieved_at_utc": "2026-10-26T23:56:44.908303+00:00",
+    "attempts": [],
+    "bytes": 1804,
+    "sha256": "b215a069679d43014664f1a4e40cda148a474bec304e047147316b064f07036f",
+    "status": "downloaded"
+  },
+  {
+    "file": "usgs-instantaneous.rdb",
+    "url": "https://waterservices.usgs.gov/nwis/iv/?format=rdb&sites=08057000&startDT=2020-03-08&endDT=2020-03-08&parameterCd=00060",
+    "retrieved_at_utc": "2026-10-26T23:56:45.235582+00:00",
+    "attempts": [],
+    "bytes": 5301,
+    "sha256": "fd607d189ab1e2b219b1e6f6d374bcbf7bff33e2c50a273cbadd5fd89db787a6",
+    "status": "downloaded"
+  },
+  {
+    "file": "USW00003927.dly",
+    "url": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00003927.dly",
+    "retrieved_at_utc": "2026-10-26T23:56:45.693594+00:00",
+    "attempts": [],
+    "bytes": 4396140,
+    "sha256": "0c51bc230693793e223befd33b3d70e58726d0c7a35968647007306ba4eec4eb",
+    "status": "downloaded"
+  }
+]

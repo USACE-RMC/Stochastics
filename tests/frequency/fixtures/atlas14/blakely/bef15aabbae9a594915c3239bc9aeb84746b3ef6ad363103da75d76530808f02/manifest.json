@@ -1,0 +1,23 @@
+{
+  "contract": "stochastics.frequency.atlas14-cache",
+  "dataset": {
+    "data_type": "Precipitation depth",
+    "project_area": "Southeastern States",
+    "time_series_type": "Annual maximum",
+    "volume_version": "NOAA Atlas 14 Volume 9 Version 2"
+  },
+  "fingerprint": "bef15aabbae9a594915c3239bc9aeb84746b3ef6ad363103da75d76530808f02",
+  "inputs": {
+    "data": "depth",
+    "latitude": "34.5250",
+    "longitude": "-94.0750",
+    "series": "ams",
+    "units": "english"
+  },
+  "payloads": {
+    "lwr": "ab1f27270829ae122323653ae6e4bcd514a9b93564ad1650f4a8121308a55e7b",
+    "mean": "8e64a7748247af2dc7bff517aa231cd99f8a054f957f95a48b550ca35040bea3",
+    "uppr": "0bf36a1d460af126daf526ffcee9a3717619aabb6180446c08614be194d0597b"
+  },
+  "version": "1.0"
+}

@@ -1,0 +1,34 @@
+# ---------------------------------- WARNING ----------------------------------------
+# Some of the data that you have obtained from this U.S. Geological Survey database may not 
+# have received Director's approval.  Any such data values are qualified as provisional and 
+# are subject to revision.  Provisional data are released on the condition that neither the 
+# USGS nor the United States Government may be held liable for any damages resulting from its use.
+#  Go to http://help.waterdata.usgs.gov/policies/provisional-data-statement for more information.
+#
+# File-format description:  http://help.waterdata.usgs.gov/faq/about-tab-delimited-output
+# Automated-retrieval info: http://help.waterdata.usgs.gov/faq/automated-retrievals
+#
+# Contact:   gs-w_support_nwisweb@usgs.gov
+# retrieved: 2026-10-26 19:56:45 -04:00	(natwebvaas01)
+#
+# Data for the following 1 site(s) are contained in this file
+#    USGS 08057000 Trinity Rv at Dallas, TX
+# -----------------------------------------------------------------------------------
+#
+# TS_ID - An internal number representing a time series.
+# IV_TS_ID - An internal number representing the Instantaneous Value time series from which the daily statistic is calculated.
+#
+# Data provided for site 08057000
+#    TS_ID       Parameter    Statistic  IV_TS_ID       Description
+#    133519      00060        00003      139976         Discharge, cubic feet per second (Mean), Radar
+#
+# Data-value qualification codes included in this output:
+#     A  Approved for publication -- Processing and review completed.
+#
+agency_cd	site_no	datetime	133519_00060_00003	133519_00060_00003_cd
+5s	15s	20d	14n	10s
+USGS	08057000	2020-02-27	4950	A
+USGS	08057000	2020-02-28	4660	A
+USGS	08057000	2020-02-29	3370	A
+USGS	08057000	2020-03-01	2060	A
+USGS	08057000	2020-03-02	1820	A

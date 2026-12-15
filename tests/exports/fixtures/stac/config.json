@@ -1,0 +1,12 @@
+{
+ "watershed": {
+  "id": "test-watershed",
+  "geometry_file": "/work/watershed.geojson",
+  "description": "Test watershed for the STAC reference tree"
+ },
+ "transposition_region": {
+  "id": "test-transposition",
+  "geometry_file": "/work/transposition.geojson",
+  "description": "Test transposition domain for the STAC reference tree"
+ }
+}

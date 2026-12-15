@@ -1,0 +1,84 @@
+name: Bug report
+description: Report something that is not working correctly.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Please do not report security vulnerabilities here; contact the RMC team directly through official USACE-RMC channels.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Briefly describe the problem.
+      placeholder: "Example: TranspositionDepthTable raises ValueError for a storm whose footprint touches the domain edge."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: What did you expect to happen?
+      description: Tell us what result or behavior you expected instead.
+      placeholder: "Example: I expected the storm to be enumerated over its valid placements, as the documentation describes."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the steps, code, inputs, or data that caused the problem, if you know them. A minimal script is most helpful.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: false
+
+  - type: input
+    id: affected-area
+    attributes:
+      label: Affected module, class, or function
+      description: Name the stochastics area if you know it.
+      placeholder: "Example: stochastics.transposition.depth_table, stochastics.frequency.atlas14, stochastics gridded scan"
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: stochastics version, branch, or commit
+      description: The output of "stochastics --version", or the branch or commit.
+      placeholder: "Example: stochastics 0.1.0 or commit abc1234"
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and Python details
+      description: Add the OS, Python version, and the versions of NumPy, SciPy, and any optional dependency involved.
+      placeholder: "Example: Ubuntu 24.04, Python 3.12.7, NumPy 2.1.3, SciPy 1.14.1, pyproj 3.7.0"
+    validations:
+      required: false
+
+  - type: input
+    id: input-data
+    attributes:
+      label: Input data or parameters
+      description: Include the key catalog, grid, basin, seed, or file-format details involved.
+      placeholder: "Example: 40-storm catalog on a 4-km grid, 72-hour duration, seed 12345"
+    validations:
+      required: false
+
+  - type: upload
+    id: files
+    attributes:
+      label: Screenshots, logs, data, or sample files
+      description: Upload anything that helps reproduce or explain the problem.
+    validations:
+      required: false
+      accept: ".png,.jpg,.jpeg,.gif,.webp,.svg,.log,.txt,.csv,.json,.geojson,.zip,.pdf"

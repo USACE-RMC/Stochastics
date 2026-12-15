@@ -1,0 +1,107 @@
+{
+ "description": "Wall times of the parametric storm-transposition recipe generators before and after the batched exact-depth evaluation, on one catalog; a faster run reproduces the slower run's recipe bit for bit (equal manifest fingerprint and event-table SHA-256).",
+ "script": "verification/python/sst_parametric_recipe_benchmark.py",
+ "catalog": {
+  "storms": 459,
+  "pairs": 15991560,
+  "critical_duration_hours": 72.0,
+  "depth_units": "in",
+  "description": "storm groups of an AORC catalog over a 6,000-square-mile basin, read on demand from a zstd-compressed blob, with an FFT pair table"
+ },
+ "design": {
+  "parent": "annual GEV (Atlas 14 72-hour point quantiles times an areal reduction factor)",
+  "pattern_pairing": "knn",
+  "pattern_neighbours": 50,
+  "annual_strata": "40 normal-scale bins, AEP 0.99 to 1e-5",
+  "poisson_years": "the annual law as an event law at the catalog rate, empirical below-threshold events",
+  "master_seed": 20261113
+ },
+ "machine": "Windows 11, 22 logical processors, 64 GB, CPython 3.14",
+ "before_and_after": [
+  {
+   "run": "annual strata, 10,000 events",
+   "before": {
+    "events": 10000,
+    "generation_seconds": 489.6,
+    "manifest_fingerprint": "e97927e2ff07b511e8589d71e8a10349ea252c738f624ff70dc4f29e89e6ecc4",
+    "events_sha256": "ee1debb13ae23d86f40facfb79de0edaefc896dc57c8c5ef8d1493e511a5a280"
+   },
+   "after": {
+    "events": 10000,
+    "generation_seconds": 15.0,
+    "manifest_fingerprint": "e97927e2ff07b511e8589d71e8a10349ea252c738f624ff70dc4f29e89e6ecc4",
+    "events_sha256": "ee1debb13ae23d86f40facfb79de0edaefc896dc57c8c5ef8d1493e511a5a280"
+   },
+   "identical": true,
+   "speedup": 32.6
+  },
+  {
+   "run": "Poisson years, about 10,000 events",
+   "before": {
+    "events": 9898,
+    "generation_seconds": 88.9,
+    "manifest_fingerprint": "ccc52a6e55608548caf1b9fdd149c4188f751cb092cb3d4ecdc3eb7232bde71e",
+    "events_sha256": "0c877d16ac367224582a82bff3f2f9967c8ea03c3b3d871a62ffcf536e867865"
+   },
+   "after": {
+    "events": 9898,
+    "generation_seconds": 15.0,
+    "manifest_fingerprint": "ccc52a6e55608548caf1b9fdd149c4188f751cb092cb3d4ecdc3eb7232bde71e",
+    "events_sha256": "0c877d16ac367224582a82bff3f2f9967c8ea03c3b3d871a62ffcf536e867865"
+   },
+   "identical": true,
+   "speedup": 5.9
+  }
+ ],
+ "at_scale": [
+  {
+   "run": "annual strata, 100,000 events",
+   "events": 100000,
+   "generation_seconds": 23.9,
+   "manifest_fingerprint": "2bd1740157d6f5b53f1a4dd8a7166cedb072a20c0aa24b698908b65a2fd6aacb",
+   "events_sha256": "f0d316fd6bdfacafba54d0d0dfcaa3872b75626bddf0767e9b63b6ade2978efd"
+  },
+  {
+   "run": "annual strata, 1,000,000 events",
+   "events": 1000000,
+   "generation_seconds": 53.1,
+   "manifest_fingerprint": "6b1a5a3c5e11188d6eb6cce05ba981511e08cdb3f01108a99157762a210e1544",
+   "events_sha256": "17503400c5ff14311e5007c30564ee37519fe7882559700024f4640d212ee295"
+  },
+  {
+   "run": "annual strata, 10,000,000 events",
+   "events": 10000000,
+   "generation_seconds": 390.8,
+   "manifest_fingerprint": "ab3664d9b4d3152ac5a40d847162a6d429a640472eed6b3878555c4cfca08e7d",
+   "events_sha256": "c608435c7dc0415c986dc9865db779c9717ca05e8f63c6eeafff52ac97f9e964"
+  },
+  {
+   "run": "Poisson years, about 100,000 events",
+   "events": 100122,
+   "generation_seconds": 20.9,
+   "manifest_fingerprint": "3d083ca87e2dcee17e5930f4406a49f26f4541ef01dfc8d933390290af4e3aaa",
+   "events_sha256": "2c31b122271a2482197bce4cf52187a9f268d9e5c92a2e94637910635a7742bb"
+  },
+  {
+   "run": "Poisson years, about 1,000,000 events",
+   "events": 1000649,
+   "generation_seconds": 84.2,
+   "manifest_fingerprint": "dcba7ffc7025e2ed9572d8c763eb0a13cef9a7703684d91d66d22654f40de0d8",
+   "events_sha256": "102f460c28d2a0e7ca76257a3d4b5d4d5ce267dec5b95bfe260cbf53e199042a"
+  }
+ ],
+ "site_mixture_build": {
+  "axes": 43,
+  "pairs": 15991560,
+  "before_seconds": 243.0,
+  "after_seconds": 51.6,
+  "identical": true,
+  "note": "SiteMixture.build over one sub-basin share-ratio axis per sub-basin; the same fingerprint and ratio bytes before and after"
+ },
+ "notes": [
+  "Times exclude loading the catalog, the prepared kernels and the pair table (about 30 s, from the study's caches) and include the design's preparation (about 7 s).",
+  "Each run decodes each drawn storm's catalog block once (cold); with the exact-pair cache (TranspositionDepthTable.save_exact_pairs) a later run decodes none of them.",
+  "The after runs bind the catalog's verified rainfall fingerprint; without it the first run in a process makes one pass over every block (about 32 s on this catalog).",
+  "A 4.7-million-pair table is smaller than this 16-million-pair one, so it needs no separate measurement."
+ ]
+}

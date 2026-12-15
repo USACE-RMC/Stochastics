@@ -1,0 +1,32 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.npy binary
+*.npz binary
+*.catalog binary
+*.stormcat binary
+*.dss binary
+*.zst binary
+*.png binary
+*.pdf binary
+# Fixtures are compared byte for byte; never normalize them.
+examples/** text eol=lf
+# Run artifacts under examples are binary; the examples text rule above must never normalize them (last match wins).
+*.parquet binary
+# NetCDF files (the RainyDay archive, the CF exports) are binary wherever they are staged.
+*.nc binary
+# Recorded Atlas 14 payloads are pinned by SHA-256 in their manifests; keep their bytes.
+tests/frequency/fixtures/** -text
+# The staged Trinity geometry is pinned by SHA-256 in its MANIFEST.json (copied byte for byte from the HEC-HMS model tree); keep its bytes.
+examples/trinity_above_dallas/gis/** -text
+
+# Frozen Mode 2 captures use raw-byte SHA pins; preserve their original bytes.
+tests/recipe/data/mode2-capture-oracle.json -text whitespace=cr-at-eol
+tests/recipe/data/mode2-slots-oracle.json -text whitespace=cr-at-eol
+tests/recipe/data/mode2_knowledge_captures.json -text
+tests/recipe/data/secondary-captures.json -text
+tests/recipe/data/mode2-tabular-knowledge-captures.json -text
+tests/recipe/data/mode1-tabular-knowledge-captures.json -text
+# Original provider bytes: never normalize line endings or fixed-width trailing spaces.
+tests/fixtures/records/real/*.rdb -text -diff
+tests/fixtures/records/real/*.dly -text -diff

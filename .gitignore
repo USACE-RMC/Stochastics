@@ -1,0 +1,52 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+site/
+.venv/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+.vs/
+# .NET build output
+bin/
+obj/
+.vscode/
+*.slnx
+.mypy_cache/
+# Local run products; never committed.
+out/
+# Local maintainer files, not part of the distribution.
+BACKLOG.md
+CLAUDE.md
+AGENTS.md
+.claude/
+docs/PROGRESS.md
+docs/plans/
+docs/archive/
+docs/reviews/
+PUBLIC-RELEASE-TODO.md
+verification/r/.library/
+verification/python/.venv-bench/
+
+# Local AI tooling, instructions and session artifacts
+[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]
+[Cc][Ll][Aa][Uu][Dd][Ee].[Mm][Dd]
+[Gg][Ee][Mm][Ii][Nn][Ii].[Mm][Dd]
+.codex/
+.claude/
+.agents/
+.cursor/
+.windsurf/
+.gemini/
+.continue/
+.roo/
+.clinerules/
+.aider*
+.cursorrules
+.windsurfrules
+.superpowers/
+graphify-out/
+.github/copilot-instructions.md
+scripts/sync-agents-md.py

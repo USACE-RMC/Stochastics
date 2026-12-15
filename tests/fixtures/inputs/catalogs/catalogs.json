@@ -1,0 +1,27 @@
+{
+ "contract": "stochastics.tests.catalog-fixtures",
+ "version": 1,
+ "catalogs": [
+  {
+   "name": "interop-two-storm",
+   "file": "interop-two-storm.stormcat",
+   "content_fingerprint": "74b611c39e4217f36e2d419b891bf8743d69c8df9bc93bb654b14749f40a08ed",
+   "storms": 2,
+   "bytes": 1432
+  },
+  {
+   "name": "synthetic-six-storm",
+   "file": "synthetic-six-storm.stormcat",
+   "content_fingerprint": "cfe6538a4242462d0b28d73afbda91993cb33d7d49a14790e66fb0d4247b5797",
+   "storms": 6,
+   "bytes": 2960
+  },
+  {
+   "name": "synthetic-forty-storm",
+   "file": "synthetic-forty-storm.stormcat",
+   "content_fingerprint": "087eefd3ed2eb74335bd3791e4a408cf57adf37e9f15d36f4ed3acedb66142cb",
+   "storms": 40,
+   "bytes": 171780
+  }
+ ]
+}

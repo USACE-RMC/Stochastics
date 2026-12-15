@@ -1,0 +1,58 @@
+{
+  "arrays_sha256": "5c54d0001efae7da540ce44f55a76d124dff4ac60deaf2da6a3aa4550fbb54e8",
+  "contract": "stochastics.forcing.scan-geometry",
+  "domain": {
+    "name": "transposition.geojson",
+    "sha256": "9319bc5b60bb0f3bd67900a3fd1771e0e00a9955f4deb95490704b45e3bc45b6"
+  },
+  "fingerprint": "3b5cacc587e9d04eca1279adbefd99c6413faae64ab4bed2368cbe9aa9c11d15",
+  "grid": {
+    "columns": 93,
+    "crs": "EPSG:4326",
+    "lat_first": 38.10416666666667,
+    "lat_index0": 2,
+    "lon_first": -96.3125,
+    "lon_index0": 2,
+    "resolution_x": 0.008333333333333323,
+    "resolution_y": 0.008333333333333333,
+    "rows": 61
+  },
+  "kernels": {
+    "area-fraction": {
+      "col0": 37,
+      "columns": 16,
+      "home_col": 37,
+      "home_row": 25,
+      "row0": 25,
+      "rows": 13,
+      "valid_full": 3635,
+      "weight_sum": 123.50000000000625
+    },
+    "stormhub-binary": {
+      "cell_count": 152,
+      "col0": 37,
+      "columns": 16,
+      "home_col": 37,
+      "home_row": 25,
+      "row0": 25,
+      "rows": 13,
+      "valid_full": 3659,
+      "valid_stride4": 236
+    }
+  },
+  "probe": {
+    "first_stamp": "1980-05-01T00:00:00",
+    "last_stamp": "1980-05-04T00:00:00",
+    "stamp_count": 73,
+    "year": 1980
+  },
+  "version": "1.0",
+  "watershed": {
+    "name": "watershed.geojson",
+    "sha256": "d99d6aad13c23d04631bda6a044b0ac2ba6207362125a5eaab1825bea49fb544"
+  },
+  "watershed_centroid": {
+    "lat": 38.35989203778677,
+    "lon": -95.94179824561402
+  }
+}

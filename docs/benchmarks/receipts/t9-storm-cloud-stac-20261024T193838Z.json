@@ -1,0 +1,136 @@
+{
+  "task": "t9",
+  "side": "storm-cloud-stac",
+  "utc": "20261024T193838Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+      "logical_cpus": 22,
+      "memory_bytes": 68129243136,
+      "cpu_load_percent_at_receipt": 27.7
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.0",
+      "llvmlite": "0.50.0",
+      "hydrostochastics": "0.2.0",
+      "pythonnet": "3.1.0",
+      "pynumerics": "2.3.0.dev3",
+      "pytest-benchmark": "5.3.0"
+    },
+    "numerics": {
+      "version": "2.3.0-dev.3",
+      "assembly_version": "2.2.0.0",
+      "sha256": "fb1a02dbd108dd8c135735253a66f60573cc6ad0914c31158550e6197ac9b91c",
+      "source_commit": "ab0983a93e97a920379fdfdac4705713c90c374c",
+      "build_command": "dotnet build Numerics/Numerics.csproj -c Release -f net10.0 -p:Version=2.3.0-dev.3 -p:ContinuousIntegrationBuild=true (Windows, .NET SDK 10.0.400 on its bundled runtime 10.0.11)"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "f5b1fc6a666e32f9fdb42f5ccd63df724402a0cc",
+        "dirty": false
+      },
+      "storm_cloud_plugin": {
+        "commit": "d75441961745f97782ec259a76d5012e5b0655b7",
+        "dirty": false
+      }
+    }
+  },
+  "describe": "storm-cloud-plugin d754419, all five actions (download-inputs, process-storms with its rolling scan, convert-to-dss, create-grid-file, upload-outputs), one worker, against a local motoserver object store holding an AORC mirror of the committed STAC parity inputs (tests/exports/fixtures/stac/inputs.npz)",
+  "license": "storm-cloud-plugin d754419 has no LICENSE file; its code was run from a read-only mount and is not vendored or copied into this repository.",
+  "container": {
+    "python": "3.12.15",
+    "platform": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+    "packages": {
+      "numpy": "1.26.4",
+      "pandas": "2.2.3",
+      "xarray": "2024.11.0",
+      "zarr": "2.18.3",
+      "dask": "2025.1.0",
+      "s3fs": "2024.12.0",
+      "boto3": "1.41.5",
+      "botocore": "1.41.5",
+      "cc_py_sdk": "1.1.0",
+      "hecdss": "0.1.29",
+      "rasterio": "1.3.10",
+      "shapely": "2.0.5",
+      "pystac": "1.10.0",
+      "dataclasses-json": "0.5.14"
+    }
+  },
+  "inputs": {
+    "inputs.npz": {
+      "name": "inputs.npz",
+      "bytes": 7672788,
+      "sha256": "c03aa650f9225216af708a93b9637e2f2616ff6fd0282830ecb4d710ca18aec8"
+    },
+    "transposition.geojson": {
+      "name": "transposition.geojson",
+      "bytes": 632,
+      "sha256": "9319bc5b60bb0f3bd67900a3fd1771e0e00a9955f4deb95490704b45e3bc45b6"
+    },
+    "watershed.geojson": {
+      "name": "watershed.geojson",
+      "bytes": 600,
+      "sha256": "d99d6aad13c23d04631bda6a044b0ac2ba6207362125a5eaab1825bea49fb544"
+    },
+    "image": "v1-b1-stormcloud",
+    "server_image": "motoserver/moto:5.0.28",
+    "case": "stac",
+    "attributes": {
+      "catalog_id": "t9-catalog",
+      "catalog_description": "T9 benchmark catalog",
+      "start_date": "2015-12-24",
+      "end_date": "2016-01-03",
+      "storm_duration": "72",
+      "top_n_events": "3",
+      "min_precip_threshold": "0.1",
+      "check_every_n_hours": "24",
+      "num_workers": "1"
+    },
+    "stores": {
+      "1980": 73,
+      "2015": 191,
+      "2016": 121
+    }
+  },
+  "stages_seconds": {
+    "seed_aorc_mirror": 2.7895541909965687,
+    "plugin_run": 14.165354178010602,
+    "action_download-inputs": 0.0,
+    "action_process-storms": 7.2,
+    "action_convert-to-dss": 3.8,
+    "action_create-grid-file": 0.0,
+    "action_upload-outputs": 0.1
+  },
+  "container_wall_seconds": 21.019484600052238,
+  "outputs": {
+    "72hr-events/1/1.json": "6a0721df6c871725d474ece1b84c68668e78381c0e697154c91ff0dcfec15beb",
+    "72hr-events/1/1.thumbnail.png": "5029a83b3b32d0cab536aab6da8f9094cf6644c902b6a09cd967bb90517886c9",
+    "72hr-events/2/2.json": "268eeb555e77bc32f8320cc4d4046461084fc72ba8e1dc3ea98d6e58e73a6775",
+    "72hr-events/2/2.thumbnail.png": "ce7966b23f328b05bf7789d4a7f0c86b2b8bc37d9c2f6b9c0195b1fceab3f449",
+    "72hr-events/3/3.json": "4af4d891535b0e56180f8c0b9ebedba4ffb4929d2891479076411266fd3860c6",
+    "72hr-events/3/3.thumbnail.png": "2f1427d7181da1d2ab771cdee4ce9b426b5dac899a362f654f20be5bc848b2ef",
+    "72hr-events/collection.json": "65e9442cf4c33f74ff98f1c2ee098d38d562ac2b39866b25d5a844785a263324",
+    "72hr-events/max_precip_locations.geojson": "de8057a5ae92623126e49ab0633b60d6e74bb94a1d7d56d50eb82a1a6fe3b555",
+    "72hr-events/ranked-storms.csv": "b8f410120b9609b69ff600c2f2a36ffbaad2f8c9a1b81fb06bef3f04764ea891",
+    "72hr-events/storm-stats.csv": "ba51c65a011f17c3760905a51d533537b99f79ea5d94a856c5575d8969113462",
+    "72hr-events/transposed_watershed_centroids.geojson": "afbc58efad9d570b599830d1230d913e0152dc838b3f39470c0e7f3ae38d4597",
+    "catalog.grid": "a489a0b53308cbbff0c28ef416abd3ff6c22907943521473d0d974dc005b3974",
+    "catalog.json": "6b0b1b7673292aaa3ac6226141031809becd4c890853ee2019676ef2b2f93eb7",
+    "data/20151224_72hr_st1_r003.dss": "1d46e3a963bb150899c5a3ab976ff0afe022cbbd8e1ca07502181aa48f4b7f09",
+    "data/20151229_72hr_st1_r001.dss": "d650b2272ed0a5748ad83f656b29e55641c7a772669962ac90448581f980f98d",
+    "data/20160102_72hr_st1_r002.dss": "b21aae3df6cd8d0127c2e12d64a3180c9cc05640ce962767f0ff7502885505b0",
+    "hydro_domains/t9-catalog-transposition.json": "81fc423c130ee3bae3cb32897c43fa5e42475646736a199b593850e01301ed67",
+    "hydro_domains/t9-catalog-transposition_valid.json": "db01976a23bb8030ea6f04b5155dee7163d482131aef365fb397940630087727",
+    "hydro_domains/t9-catalog-watershed.json": "13c576a244963ecea300ca37126ecde99aa8b9fd93f2dae674e44baa46e168c7"
+  }
+}

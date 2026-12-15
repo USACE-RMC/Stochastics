@@ -1,0 +1,2 @@
+# HEC-HMS writes these files with CRLF line endings and the tests compare them byte for byte; never normalize them.
+* -text

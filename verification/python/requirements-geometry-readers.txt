@@ -1,0 +1,8 @@
+# Test-only independent format and geometry readers. Production dependencies are unchanged.
+duckdb==1.4.4
+h5netcdf==1.6.4
+pystac==1.14.1
+shapely==2.1.2
+# The independent qualification dependencies the full suite also runs.
+arch==8.0.0
+scipy==1.17.1

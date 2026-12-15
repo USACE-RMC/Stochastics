@@ -1,0 +1,10 @@
+# Provenance: independent numpy implementation of the total-probability estimator (policy mass accounting)
+# Generator: verification/python/simulation/generate_tpt_assembler_benchmark.py
+# Packages: numpy 2.4.2, scipy 1.17.1
+# Generated: 2026-07-09; seed = 20260709
+# Config: bin weights [0.48, 0.25, 0.13, 0.07, 0.04, 0.01], skip mass 0.02, 40 events/bin; bin 5 unequal weights, bin 2 partly missing, bin 4 fully missing, exact tie at 350 in bin 1
+Name,Value
+SkipMass,0.02
+UnaccountedMassRenormalize,0.04
+NonExceedingMassRenormalize,0.02
+NonExceedingMassTreatAsNonExceeding,0.06975

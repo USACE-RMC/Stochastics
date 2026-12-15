@@ -1,0 +1,158 @@
+{
+  "task": "t9",
+  "side": "storm-cloud-t6",
+  "utc": "20261024T194024Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+      "logical_cpus": 22,
+      "memory_bytes": 68129243136,
+      "cpu_load_percent_at_receipt": 57.8
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.0",
+      "llvmlite": "0.50.0",
+      "hydrostochastics": "0.2.0",
+      "pythonnet": "3.1.0",
+      "pynumerics": "2.3.0.dev3",
+      "pytest-benchmark": "5.3.0"
+    },
+    "numerics": {
+      "version": "2.3.0-dev.3",
+      "assembly_version": "2.2.0.0",
+      "sha256": "fb1a02dbd108dd8c135735253a66f60573cc6ad0914c31158550e6197ac9b91c",
+      "source_commit": "ab0983a93e97a920379fdfdac4705713c90c374c",
+      "build_command": "dotnet build Numerics/Numerics.csproj -c Release -f net10.0 -p:Version=2.3.0-dev.3 -p:ContinuousIntegrationBuild=true (Windows, .NET SDK 10.0.400 on its bundled runtime 10.0.11)"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "f5b1fc6a666e32f9fdb42f5ccd63df724402a0cc",
+        "dirty": false
+      },
+      "storm_cloud_plugin": {
+        "commit": "d75441961745f97782ec259a76d5012e5b0655b7",
+        "dirty": false
+      }
+    }
+  },
+  "describe": "storm-cloud-plugin d754419, all five actions (download-inputs, process-storms with its rolling scan, convert-to-dss, create-grid-file, upload-outputs), one worker, against a local motoserver object store holding an AORC mirror of the T6 store (benchmarks/suite/t6_stormhub_search.py make)",
+  "license": "storm-cloud-plugin d754419 has no LICENSE file; its code was run from a read-only mount and is not vendored or copied into this repository.",
+  "container": {
+    "python": "3.12.15",
+    "platform": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+    "packages": {
+      "numpy": "1.26.4",
+      "pandas": "2.2.3",
+      "xarray": "2024.11.0",
+      "zarr": "2.18.3",
+      "dask": "2025.1.0",
+      "s3fs": "2024.12.0",
+      "boto3": "1.41.5",
+      "botocore": "1.41.5",
+      "cc_py_sdk": "1.1.0",
+      "hecdss": "0.1.29",
+      "rasterio": "1.3.10",
+      "shapely": "2.0.5",
+      "pystac": "1.10.0",
+      "dataclasses-json": "0.5.14"
+    }
+  },
+  "inputs": {
+    "inputs.npz": {
+      "name": "inputs.npz",
+      "bytes": 1724789588,
+      "sha256": "3dea09aea5c9f4a488f7aff67ad027534956e420ee4eb06599324552f0ac04ea"
+    },
+    "transposition.geojson": {
+      "name": "transposition.geojson",
+      "bytes": 633,
+      "sha256": "641b57683122b35ecd2e83d2c2ab082e98ab3958e25e14325e0664cbc6adfb56"
+    },
+    "watershed.geojson": {
+      "name": "watershed.geojson",
+      "bytes": 659,
+      "sha256": "1465f14b60b3e69c8228d95a0811ed14d22749270fabc234ea3da36d9dd6c620"
+    },
+    "image": "v1-b1-stormcloud",
+    "server_image": "motoserver/moto:5.0.28",
+    "case": "t6",
+    "attributes": {
+      "catalog_id": "t9-catalog",
+      "catalog_description": "T9 benchmark catalog",
+      "start_date": "2015-01-01",
+      "end_date": "2016-12-29",
+      "storm_duration": "72",
+      "top_n_events": "10",
+      "min_precip_threshold": "0.1",
+      "check_every_n_hours": "24",
+      "num_workers": "1"
+    },
+    "stores": {
+      "1980": 73,
+      "2015": 8759,
+      "2016": 8784,
+      "2017": 1
+    }
+  },
+  "stages_seconds": {
+    "seed_aorc_mirror": 39.94986205799796,
+    "plugin_run": 44.639561817995855,
+    "action_download-inputs": 0.0,
+    "action_process-storms": 31.2,
+    "action_convert-to-dss": 9.2,
+    "action_create-grid-file": 0.1,
+    "action_upload-outputs": 0.4
+  },
+  "container_wall_seconds": 89.16102580004372,
+  "outputs": {
+    "72hr-events/1/1.json": "82ae3d5ca682ba2e38962f1b51bf5cedd9429e1ba70f1517cb09d7153371b608",
+    "72hr-events/1/1.thumbnail.png": "f00becd358c71ec6dffb8aee0e212ea2ed7563ccd7da676312eb1ad953278b44",
+    "72hr-events/10/10.json": "758aae0766f8428f26f1a754d9f2869517677983b1ab0283492d55f41fc1cff1",
+    "72hr-events/10/10.thumbnail.png": "55906e5a8a2ba7448652dfd65cd5002acdd41edac46f8f9f2ddd3d444ad6c1b9",
+    "72hr-events/2/2.json": "0c3f4aabbd619f8686ab5200b993079ba3abb62c21a6089b1fd59b7e39e48dc9",
+    "72hr-events/2/2.thumbnail.png": "561a27fafb9ac33424a5ab5fdd279ebd308436729e7b8a30b8ebb87e1657d9c7",
+    "72hr-events/3/3.json": "2538f386b7d350d1cbcb7954e918cd0d08363033e044c7b36a1d704ff5dfdfbd",
+    "72hr-events/3/3.thumbnail.png": "ee1b5c2a8d40b1e98d240c545af1de5b602fdfd9438ddfa9c6d56201ec41c74c",
+    "72hr-events/4/4.json": "312b5a8d22c2a2ef42e2d8755028d41745ee430df036ad929c164542c6c4de30",
+    "72hr-events/4/4.thumbnail.png": "c20825a90235376a251c61514589ed6aa61cacaae42bef74db704a6794e293b2",
+    "72hr-events/5/5.json": "b7eaad7ed0f41fe8495c718efa698ae15a2305a566563cbeb8bc7a2b05db7d47",
+    "72hr-events/5/5.thumbnail.png": "c5feae3b2c17f0a6d7b3daea5a8cd075065a1bda2cee13fa645f3a85ddb0b0ac",
+    "72hr-events/6/6.json": "5b99998d1c95e3c7428113bbdbc64156140d6eefae5dee186d92855ce40c5743",
+    "72hr-events/6/6.thumbnail.png": "e4e067591988e339aea30ba4064885f50671f47ca7d2fb34409b02fc4b74ad51",
+    "72hr-events/7/7.json": "55acd4c06dd8058ae22f9390970cc2464068ead945b3f4b441cf32f4c2a04ed1",
+    "72hr-events/7/7.thumbnail.png": "d107cb7e3b1bbe6b5cf20ff47b2eedd636d0f28673d81fed6b637e857dadbbfd",
+    "72hr-events/8/8.json": "dfa668dd4214c4c0052ab64ddf2e4b0ad6ee719ffcefe6d42355194a7f599b6c",
+    "72hr-events/8/8.thumbnail.png": "9a1d0887a04ef6f25a5b999aa779803d5d4883eab6e628d0785fba644823e9e7",
+    "72hr-events/9/9.json": "bf83b3fe14c5548fd5f43f193b297eb348f60445d0ff95109b76b4552fe9b505",
+    "72hr-events/9/9.thumbnail.png": "ba6c9caa704e50d103a961a80bfc90b49105e75694eac19abe506e9e9ae6693a",
+    "72hr-events/collection.json": "67ee90bd685af525f5a333f50eb47ba624cf186e2db2416916e9dd3b19f49745",
+    "72hr-events/max_precip_locations.geojson": "2ca714a4f55f0d05161939ac58b3eb941394f2757842606227db57c3fc18eb9d",
+    "72hr-events/ranked-storms.csv": "b41e04939d6e4beac72fc80e9b654333ba54de725604a2b95751fc445d212881",
+    "72hr-events/storm-stats.csv": "ab775771499c262eebf0a2f5ed88f452e8c638a51cac0458f9b44664b2959cb6",
+    "72hr-events/transposed_watershed_centroids.geojson": "1de192208a4e7aaff65dd06a40b34728bd8521273a3acda0073af247f4ac2fd0",
+    "catalog.grid": "159d62dea52e139adaca32225f88632f86c3018d6c1362ab62c58d2f49698f62",
+    "catalog.json": "6b0b1b7673292aaa3ac6226141031809becd4c890853ee2019676ef2b2f93eb7",
+    "data/20150102_72hr_st1_r004.dss": "06b08d9f9602c88f9281cf1aa936b2deebf2ad702032818b72245e390e13c8c2",
+    "data/20150520_72hr_st1_r006.dss": "ac4d48531a6e291f121bf658e8c6ca93137d2e8a38e545548345ad27356bca49",
+    "data/20150621_72hr_st1_r002.dss": "0a846889148f0f564b31645365b0320732a049e57965cc2f4a5903c330221fff",
+    "data/20150713_72hr_st1_r005.dss": "c793fbb927623dda6b5a81d0109c31fb391176be3ba898fd96b0aa535f9650f8",
+    "data/20150911_72hr_st1_r008.dss": "e52f8ac86a9a823db66787a701e769da59b2056efffb803f00956693f32b2f2d",
+    "data/20150924_72hr_st1_r001.dss": "a75e97b23396a3c5d2113821fa07833fef45cd2e39b4f8842accef3ba557c053",
+    "data/20160324_72hr_st1_r007.dss": "0d2ea8187a57cc680b094d5d3750f86bc826ffe5c779236902f600c5d4afa71e",
+    "data/20160807_72hr_st1_r003.dss": "551caaf7604cd09b97568ebe1de19c1bf0aead2876e28319bccdbc6438eddac0",
+    "data/20160816_72hr_st1_r009.dss": "afa3fd6c2d5bf5692725b7c539229201a5b044ef2ae1ee4048930f5f6877f724",
+    "data/20161022_72hr_st1_r010.dss": "fdb470b2fd1263e1088d2f79f34e06ad612072f298c9ad8ab057757d243552d7",
+    "hydro_domains/t9-catalog-transposition.json": "afe588bbfa41779d2ff39dedd3d44678d7bc0d4135604afecf254aac2453f478",
+    "hydro_domains/t9-catalog-transposition_valid.json": "289bc28737fa28c6af4ac0251f1c00e168ebe343f8160b4698cd943e14919bf9",
+    "hydro_domains/t9-catalog-watershed.json": "405046fb68d710349065a955a591a6c52ebb2e03b0a0c1212ef6daa026f004b0"
+  }
+}

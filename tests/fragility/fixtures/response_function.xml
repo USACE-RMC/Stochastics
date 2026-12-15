@@ -1,0 +1,13 @@
+<SystemResponseFunction>
+  <Curve>
+    <OrderedPairedData StrictX="True" StrictY="False" OrderX="Ascending" OrderY="Ascending">
+      <Ordinates>
+        <Ordinate X="50" Y="0.10000000000000001" />
+        <Ordinate X="55" Y="0.29999999999999999" />
+        <Ordinate X="60" Y="0.29999999999999999" />
+        <Ordinate X="65" Y="0.59999999999999998" />
+        <Ordinate X="70.700000000000003" Y="0.84999999999999998" />
+      </Ordinates>
+    </OrderedPairedData>
+  </Curve>
+</SystemResponseFunction>

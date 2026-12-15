@@ -1,0 +1,5 @@
+# A second constructed file overlapping the first at 03:15 CST.
+agency_cd	site_no	datetime	tz_cd	139964_00060	139964_00060_cd
+5s	15s	20d	6s	14n	10s
+USGS	08055500	2015-11-01 03:15	CST	70	P
+USGS	08055500	2015-11-01 03:45	CST	90	P

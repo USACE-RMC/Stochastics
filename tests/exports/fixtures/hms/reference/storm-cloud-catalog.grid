@@ -1,0 +1,117 @@
+Grid Manager: trinity-catalog
+     Version: 4.11
+     Filepath Separator: /
+End:
+
+Grid: 19790222_72hr_st1_r001
+     Grid Type: Precipitation
+     Last Modified Date: 22 October 2026
+     Last Modified Time: 09:15:00
+     Reference Height Units: Meters
+     Reference Height: 10.0
+     Data Source Type: External DSS
+     Variant: Variant-1
+       Last Variant Modified Date: 22 October 2026
+       Last Variant Modified Time: 09:15:00
+       Default Variant: Yes
+       DSS File Name: data/19790222_72hr_st1_r001.dss
+       DSS Pathname: /SHG4K/TRINITY/PRECIPITATION/22FEB1979:0000/22FEB1979:0100/AORC/
+     End Variant: Variant-1
+     Use Lookup Table: No
+     Storm Center X: -380608.057096264
+     Storm Center Y: 3640534.9280850254
+End:
+
+Grid: 19790222_72hr_st1_r001
+     Grid Type: Temperature
+     Last Modified Date: 22 October 2026
+     Last Modified Time: 09:15:00
+     Reference Height Units: Meters
+     Reference Height: 10.0
+     Data Source Type: External DSS
+     Variant: Variant-1
+       Last Variant Modified Date: 22 October 2026
+       Last Variant Modified Time: 09:15:00
+       Default Variant: Yes
+       DSS File Name: data/19790222_72hr_st1_r001.dss
+       DSS Pathname: /SHG4K/TRINITY/TEMPERATURE/22FEB1979:0100//AORC/
+     End Variant: Variant-1
+     Use Lookup Table: No
+     Storm Center X: -380608.057096264
+     Storm Center Y: 3640534.9280850254
+End:
+
+Grid: 19810612_72hr_st1_r002
+     Grid Type: Precipitation
+     Last Modified Date: 22 October 2026
+     Last Modified Time: 09:15:00
+     Reference Height Units: Meters
+     Reference Height: 10.0
+     Data Source Type: External DSS
+     Variant: Variant-1
+       Last Variant Modified Date: 22 October 2026
+       Last Variant Modified Time: 09:15:00
+       Default Variant: Yes
+       DSS File Name: data/19810612_72hr_st1_r002.dss
+       DSS Pathname: /SHG4K/TRINITY/PRECIPITATION/12JUN1981:0600/12JUN1981:0700/AORC/
+     End Variant: Variant-1
+     Use Lookup Table: No
+     Storm Center X: -245363.51352103165
+     Storm Center Y: 3476064.4477532613
+End:
+
+Grid: 19900503_72hr_st1_r003
+     Grid Type: Precipitation
+     Last Modified Date: 22 October 2026
+     Last Modified Time: 09:15:00
+     Reference Height Units: Meters
+     Reference Height: 10.0
+     Data Source Type: External DSS
+     Variant: Variant-1
+       Last Variant Modified Date: 22 October 2026
+       Last Variant Modified Time: 09:15:00
+       Default Variant: Yes
+       DSS File Name: data/19900503_72hr_st1_r003.dss
+       DSS Pathname: /SHG4K/TRINITY/PRECIPITATION/03MAY1990:1200/03MAY1990:1300/AORC/
+     End Variant: Variant-1
+     Use Lookup Table: No
+End:
+
+Grid: 20150524_72hr_st1_r004
+     Grid Type: Precipitation
+     Last Modified Date: 22 October 2026
+     Last Modified Time: 09:15:00
+     Reference Height Units: Meters
+     Reference Height: 10.0
+     Data Source Type: External DSS
+     Variant: Variant-1
+       Last Variant Modified Date: 22 October 2026
+       Last Variant Modified Time: 09:15:00
+       Default Variant: Yes
+       DSS File Name: data/20150524_72hr_st1_r004.dss
+       DSS Pathname: /SHG4K/TRINITY/PRECIPITATION/24MAY2015:0000/24MAY2015:0100/AORC/
+     End Variant: Variant-1
+     Use Lookup Table: No
+     Storm Center X: -643654.3286476098
+     Storm Center Y: 3773870.086195796
+End:
+
+Grid: 20150524_72hr_st1_r004
+     Grid Type: Temperature
+     Last Modified Date: 22 October 2026
+     Last Modified Time: 09:15:00
+     Reference Height Units: Meters
+     Reference Height: 10.0
+     Data Source Type: External DSS
+     Variant: Variant-1
+       Last Variant Modified Date: 22 October 2026
+       Last Variant Modified Time: 09:15:00
+       Default Variant: Yes
+       DSS File Name: data/20150524_72hr_st1_r004.dss
+       DSS Pathname: /SHG4K/TRINITY/TEMPERATURE/24MAY2015:0100//AORC/
+     End Variant: Variant-1
+     Use Lookup Table: No
+     Storm Center X: -643654.3286476098
+     Storm Center Y: 3773870.086195796
+End:
+

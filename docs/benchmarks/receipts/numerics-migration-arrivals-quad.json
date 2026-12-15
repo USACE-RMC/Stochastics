@@ -1,0 +1,69 @@
+{
+  "task": "numerics-migration",
+  "side": "arrivals-quad",
+  "utc": "20261112T071456Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+      "logical_cpus": 22
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.1",
+      "pynumerics": "2.3.0",
+      "hydrostochastics": "0.2.0"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "fcd2e3eef5cbd02bbac2107258574b88fc2798fa"
+      }
+    }
+  },
+  "site": "src/stochastics/transposition/arrivals.py: expected_ceiling and beta_ceiling_mean (scipy.integrate.quad)",
+  "pynumerics_function": "pynumerics.integration.integrate_adaptive_gauss_kronrod (Numerics AdaptiveGaussKronrod, G10K21); relative_tolerance = epsrel, absolute_tolerance = max(epsabs, 1e-15) because Numerics refuses an absolute tolerance below 1e-15 and the site passes epsabs=0",
+  "site_tests": {
+    "tests": [
+      "tests/transposition/test_arrivals.py",
+      "tests/transposition/test_arrival_calibration.py",
+      "tests/recipe/test_arrival_years.py"
+    ],
+    "note": "Site tests run with every call shadowed: the SciPy result is returned and the pynumerics counterpart is computed beside it on the same arguments; differences and summed run times over all calls of the site tests (benchmarks/suite/numerics_migration/shadow_arrivals_plugin.py).",
+    "calls": 5,
+    "values": 5,
+    "bit_identical": false,
+    "max_abs": 1.5265566588595902e-15,
+    "max_rel": 7.121037480360246e-14,
+    "nonfinite_mismatch": 0,
+    "total_time_s": {
+      "scipy": 0.018982100024004467,
+      "pynumerics": 0.08191680001618806
+    }
+  },
+  "random_inputs": {
+    "note": "300 integrals on [0, 1] of exp(y log1p(-c t / (1 + c))), y in [0.1, 20], c in [0.1, 3]",
+    "max_abs": 2.220446049250313e-16,
+    "max_rel": 4.158446372478275e-16,
+    "max_ulps": 2,
+    "bit_identical": false,
+    "same_nonfinite_pattern": true,
+    "count": 300
+  },
+  "timing_median_s": {
+    "before_scipy": 5.599998985417187e-06,
+    "after_pynumerics": 8.519999391864985e-05
+  },
+  "stages_seconds": {
+    "before": 0.018982100024004467,
+    "after": 0.08191680001618806
+  },
+  "decision": "not swapped",
+  "reason": "Not bit-identical (relative 7e-14 on the site tests, a different rule and partition), the site's epsabs=0 is refused by Numerics, and 4 to 15 times slower through the per-point callback."
+}

@@ -1,0 +1,181 @@
+{
+  "objects": [
+    {
+      "file": "metadata.json",
+      "key": ".zmetadata",
+      "url": "https://noaa-nws-aorc-v1-1-1km.s3.amazonaws.com/2015.zarr/.zmetadata",
+      "bytes": 11890,
+      "sha256": "5e4d88ae3bc987b8ae07708975e76dc6f1d6b27af1dfb89618da0a540114ee62",
+      "headers": {
+        "x-amz-id-2": "noP/jVBRo5x4MkQmV2AfJ83zIjX2pOk8nK2Vqw+75yWG68SOwde7YMAMI9ueVcGhVxfMtY/VPQ4=",
+        "x-amz-request-id": "G1FT6CKSQYH4FJ30",
+        "Server": "AmazonS3",
+        "Date": "Tue, 27 Oct 2026 09:28:08 GMT",
+        "Last-Modified": "Wed, 11 Mar 2026 16:49:05 GMT",
+        "ETag": "\"76b306457c8648e81b06532c5651af78\"",
+        "x-amz-server-side-encryption": "AES256",
+        "x-amz-meta-mtime": "1772873405.906719465",
+        "Accept-Ranges": "bytes",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "11890",
+        "Connection": "close"
+      },
+      "retrieved_utc": "2026-10-27T09:28:07.632496+00:00"
+    },
+    {
+      "file": "precipitation.zst",
+      "key": "APCP_surface/28.12.12",
+      "url": "https://noaa-nws-aorc-v1-1-1km.s3.amazonaws.com/2015.zarr/APCP_surface/28.12.12",
+      "bytes": 81336,
+      "sha256": "4485d052cd3f8708d1b8ee6eac573a732637ddd8de5cf4bacfeb01db1dc9c6fe",
+      "headers": {
+        "x-amz-id-2": "U78NW+3SzGMELBUBCTbFOju0p/GlVOo9PBdeNFnRB/HqGKXY2I14Zq4UAs6A5LzvaZ7MKbHSdSk=",
+        "x-amz-request-id": "G1FRMPEB1D1V489R",
+        "Server": "AmazonS3",
+        "Date": "Tue, 27 Oct 2026 09:28:08 GMT",
+        "Last-Modified": "Thu, 12 Mar 2026 06:15:19 GMT",
+        "ETag": "\"67fab61e4d8dccbf6d3c3f827e4101b7\"",
+        "x-amz-server-side-encryption": "AES256",
+        "x-amz-meta-mtime": "1772864750.917285455",
+        "Accept-Ranges": "bytes",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "81336",
+        "Connection": "close"
+      },
+      "retrieved_utc": "2026-10-27T09:28:07.944889+00:00"
+    },
+    {
+      "file": "latitude.zst",
+      "key": "latitude/0",
+      "url": "https://noaa-nws-aorc-v1-1-1km.s3.amazonaws.com/2015.zarr/latitude/0",
+      "bytes": 963,
+      "sha256": "826d70436625026d664c8cccda62b36ab74c9922ebe3cf01be4865e73adc722b",
+      "headers": {
+        "x-amz-request-id": "2CFEPD4V6KQ860R8",
+        "x-amz-id-2": "JUorqINLz5H3FRc12tvAZh375x/KIpPyw45IePAFF5W1XM2GauOGL1T2ZDc6aUBvexLxEYQnbBU=",
+        "Content-Length": "963",
+        "Accept-Ranges": "bytes",
+        "Date": "Tue, 27 Oct 2026 09:28:08 GMT",
+        "Server": "AmazonS3",
+        "Last-Modified": "Wed, 11 Mar 2026 19:25:38 GMT",
+        "ETag": "\"4f435bbfb6a89e9431718619619ad4dc\"",
+        "x-amz-meta-mtime": "1772871482.135180726",
+        "Content-Type": "application/octet-stream",
+        "x-amz-server-side-encryption": "AES256",
+        "Connection": "close"
+      },
+      "retrieved_utc": "2026-10-27T09:28:08.156282+00:00"
+    },
+    {
+      "file": "longitude.zst",
+      "key": "longitude/0",
+      "url": "https://noaa-nws-aorc-v1-1-1km.s3.amazonaws.com/2015.zarr/longitude/0",
+      "bytes": 1827,
+      "sha256": "8d8ad2e33037c4f9f15dce41d08c82ce8c5a09391259e012f45c94ff9b353fd9",
+      "headers": {
+        "x-amz-id-2": "W19rEkeh+L2HmNFMMbwBaTQbOiOQ26ukHrWwSLHuujuSmD/32QHivqYLJTQBnSvgchLQCOIJHww=",
+        "x-amz-request-id": "2CF2VRP4BHGPXZCW",
+        "Server": "AmazonS3",
+        "Date": "Tue, 27 Oct 2026 09:28:09 GMT",
+        "Last-Modified": "Wed, 11 Mar 2026 19:25:39 GMT",
+        "ETag": "\"2157e0c1cadc2759dd3834f49375d84d\"",
+        "x-amz-server-side-encryption": "AES256",
+        "x-amz-meta-mtime": "1772871482.144180682",
+        "Accept-Ranges": "bytes",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "1827",
+        "Connection": "close"
+      },
+      "retrieved_utc": "2026-10-27T09:28:08.373619+00:00"
+    },
+    {
+      "file": "time.zst",
+      "key": "time/0",
+      "url": "https://noaa-nws-aorc-v1-1-1km.s3.amazonaws.com/2015.zarr/time/0",
+      "bytes": 336,
+      "sha256": "926558e9f0164089c730a2610f382b492d1ae41878c42b0beaae5edfbfa2269c",
+      "headers": {
+        "x-amz-id-2": "dF/bPZDAV/+CigB5dPSiHmRwF5Z/mr7O0IpM5Qe0CSBn+ydijsJyj9N7hqD2bimbBzo73x9de/Y=",
+        "x-amz-request-id": "2CFAAT5C2MRXJXYE",
+        "Server": "AmazonS3",
+        "Date": "Tue, 27 Oct 2026 09:28:09 GMT",
+        "Last-Modified": "Wed, 11 Mar 2026 19:25:39 GMT",
+        "ETag": "\"72cbe97767818614d8f5b0a5e2dfb4cd\"",
+        "x-amz-server-side-encryption": "AES256",
+        "x-amz-meta-mtime": "1770778159.564771796",
+        "Accept-Ranges": "bytes",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "336",
+        "Connection": "close"
+      },
+      "retrieved_utc": "2026-10-27T09:28:08.609953+00:00"
+    },
+    {
+      "file": "latitude12.zst",
+      "key": "latitude/12",
+      "url": "https://noaa-nws-aorc-v1-1-1km.s3.amazonaws.com/2015.zarr/latitude/12",
+      "bytes": 925,
+      "sha256": "83cc834417573d26a22bc3d738ad2a6e5b1b7e78b00275a94cdaf32c76e3abd3",
+      "headers": {
+        "x-amz-id-2": "0OVfh58pg6vWExoGbt6QulFkuWWGMqob76N3fsqcsCufhSUV7yIcMewhYsdpnuyT3gK08ug6aMNSQqQ95VhUkd9ZCUcnYOBv",
+        "x-amz-request-id": "XKA82M2T31RWRCAF",
+        "Server": "AmazonS3",
+        "Date": "Tue, 27 Oct 2026 09:30:24 GMT",
+        "Last-Modified": "Wed, 11 Mar 2026 17:16:12 GMT",
+        "ETag": "\"ec54f1fc46eb8d26675af82bf6e7639c\"",
+        "x-amz-server-side-encryption": "AES256",
+        "x-amz-meta-mtime": "1772871482.138180712",
+        "Accept-Ranges": "bytes",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "925",
+        "Connection": "close"
+      },
+      "retrieved_utc": "2026-10-27T09:30:23.366882+00:00"
+    },
+    {
+      "file": "longitude12.zst",
+      "key": "longitude/12",
+      "url": "https://noaa-nws-aorc-v1-1-1km.s3.amazonaws.com/2015.zarr/longitude/12",
+      "bytes": 1820,
+      "sha256": "1ede4def893f2fe12c4b5e0783bffdb5537e53a95cf06c437544de462b78151d",
+      "headers": {
+        "x-amz-request-id": "XKACW3N21TH8QXRG",
+        "x-amz-id-2": "ucE4FpA43aksWgqFMh8Eb7XnFFPHKDucO5P1d9UcXBzLmLpO95xHDvaDzfe0Oy0X2J1J+8WuW2fxJK+qOu3qStYQB6lDz/Tu",
+        "Content-Length": "1820",
+        "Accept-Ranges": "bytes",
+        "Date": "Tue, 27 Oct 2026 09:30:23 GMT",
+        "Server": "AmazonS3",
+        "Last-Modified": "Wed, 11 Mar 2026 17:29:56 GMT",
+        "ETag": "\"ba91dbc451c4bcd8825f89813e9ae44b\"",
+        "x-amz-meta-mtime": "1772871482.147180667",
+        "Content-Type": "application/octet-stream",
+        "x-amz-server-side-encryption": "AES256",
+        "Connection": "close"
+      },
+      "retrieved_utc": "2026-10-27T09:30:23.571076+00:00"
+    },
+    {
+      "file": "time28.zst",
+      "key": "time/28",
+      "url": "https://noaa-nws-aorc-v1-1-1km.s3.amazonaws.com/2015.zarr/time/28",
+      "bytes": 336,
+      "sha256": "e5283c8aff31791b6f139c4c6b05fed122c8cbd730a0879c042f2d177ba932b5",
+      "headers": {
+        "x-amz-id-2": "DtYjvtuyQcFtQSt4jiJ67rKeFGkoqP3m/GyC0SExsJcIpoazOeicLdZuGYHobq5p5VG0O9Qu7ZXhzecJtrEKocrfzN+TK4Zi",
+        "x-amz-request-id": "XKA489VYMM8TM6V1",
+        "Server": "AmazonS3",
+        "Date": "Tue, 27 Oct 2026 09:30:24 GMT",
+        "Last-Modified": "Wed, 11 Mar 2026 17:36:22 GMT",
+        "ETag": "\"f5cb8f40a11886ebdba9ff980f001101\"",
+        "x-amz-server-side-encryption": "AES256",
+        "x-amz-meta-mtime": "1772864107.554449566",
+        "Accept-Ranges": "bytes",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "336",
+        "Connection": "close"
+      },
+      "retrieved_utc": "2026-10-27T09:30:23.767763+00:00"
+    }
+  ],
+  "total_bytes": 99433
+}

@@ -1,0 +1,4 @@
+event_number,storm_path,x,y,storm_type,storm_date,basin_path
+1,19790222_72hr_st1_r001.dss,-380608.057096264,3.6405349280850254e+06,st1,19840605,basins/1984-06-05_Trinity_cal1
+2,20150524_72hr_st1_r004.dss,123456,2.01699025e+06,st1,20010101,basins/2001-01-01_Trinity_cal2
+17,19810612_72hr_st1_r002.dss,-4000,0.5,st2,19991231,basins/1999-12-31_Trinity_cal1

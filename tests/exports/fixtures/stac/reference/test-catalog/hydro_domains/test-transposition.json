@@ -1,0 +1,55 @@
+{
+  "type": "Feature",
+  "stac_version": "1.0.0",
+  "id": "test-transposition",
+  "properties": {
+    "title": "Transposition Region",
+    "description": "Test transposition domain for the STAC reference tree",
+    "hydro_domain:type": "transposition_region",
+    "datetime_info": "Creation date of the item",
+    "proj:epsg": 4326,
+    "datetime": "2026-10-22T19:50:50.689653Z"
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -96.3175,
+          38.10166666666667
+        ],
+        [
+          -95.54916666666666,
+          38.111666666666665
+        ],
+        [
+          -95.54416666666667,
+          38.594166666666666
+        ],
+        [
+          -95.92666666666666,
+          38.605
+        ],
+        [
+          -96.31083333333333,
+          38.549166666666665
+        ],
+        [
+          -96.3175,
+          38.10166666666667
+        ]
+      ]
+    ]
+  },
+  "links": [],
+  "assets": {},
+  "bbox": [
+    -96.3175,
+    38.10166666666667,
+    -95.54416666666667,
+    38.605
+  ],
+  "stac_extensions": [
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json"
+  ]
+}

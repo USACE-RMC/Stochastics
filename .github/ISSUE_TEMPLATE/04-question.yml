@@ -1,0 +1,59 @@
+name: Question
+description: Ask a specific question about using the project.
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use this form for specific usage questions about stochastics.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: What is your question?
+      description: Ask the question as clearly as possible.
+      placeholder: "Example: How do I calibrate the storm arrival rate to an Atlas 14 depth at a chosen return period?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Briefly describe your workflow or goal.
+    validations:
+      required: false
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you already tried?
+      description: Optional. Tell us what documentation, examples, or tests you checked.
+    validations:
+      required: false
+
+  - type: input
+    id: affected-area
+    attributes:
+      label: Affected module, class, or function
+      description: Name the stochastics area if you know it.
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and Python details
+      description: Add any OS, Python, or dependency version details that may matter.
+    validations:
+      required: false
+
+  - type: upload
+    id: files
+    attributes:
+      label: Screenshots, logs, data, or files
+      description: Upload files or screenshots if they help explain the question.
+    validations:
+      required: false
+      accept: ".png,.jpg,.jpeg,.gif,.webp,.svg,.log,.txt,.csv,.json,.geojson,.zip,.pdf"

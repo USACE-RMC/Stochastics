@@ -1,0 +1,14 @@
+{
+  "control_start": "2007-03-14T18:00",
+  "float_text_v_and_f": [
+    [
+      "0x0.0p+0",
+      "0",
+      "0.000000"
+    ]
+  ],
+  "go": "go1.23.12",
+  "original_dss_file": "data/19790302_72hr_st1_r002.dss",
+  "selected_grid": "19790302_72hr_st1_r002",
+  "selected_start": "02MAR1979:2300"
+}

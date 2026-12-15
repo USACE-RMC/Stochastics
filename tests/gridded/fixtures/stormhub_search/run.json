@@ -1,0 +1,80 @@
+{
+ "stormhub_commit": "6819c653b4c7b270d98c3c8e628a34636b1470e4",
+ "storm_cloud_commit": "d754419",
+ "python": "3.12.15",
+ "platform": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+ "packages": {
+  "shapely": "2.0.5",
+  "geopandas": "1.0.1",
+  "rasterio": "1.3.10",
+  "rioxarray": "0.18.1",
+  "xarray": "2024.11.0",
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "scipy": "1.15.2",
+  "zarr": "2.18.3",
+  "dask": "2025.1.0",
+  "pystac": "1.10.0"
+ },
+ "inputs_sha256": "5445d98c8267584d8cd7d31fee30515a01f8317d3c63f22ffe432131e691a71b",
+ "cases": [
+  {
+   "name": "d72-every24",
+   "storm_duration": 72,
+   "check_every_n_hours": 24,
+   "start_date": "2015-12-24",
+   "end_date": "2016-01-03",
+   "min_precip_threshold": 0.1,
+   "buffer_hours": 24,
+   "first_start": "2015-12-24T00",
+   "last_start": "2016-01-03T00",
+   "windows": 11
+  },
+  {
+   "name": "d48-every12",
+   "storm_duration": 48,
+   "check_every_n_hours": 12,
+   "start_date": "2015-12-24",
+   "end_date": "2016-01-04",
+   "min_precip_threshold": 0.1,
+   "buffer_hours": 24,
+   "first_start": "2015-12-24T00",
+   "last_start": "2016-01-04T00",
+   "windows": 23
+  },
+  {
+   "name": "d24-every6",
+   "storm_duration": 24,
+   "check_every_n_hours": 6,
+   "start_date": "2015-12-24",
+   "end_date": "2016-01-05",
+   "min_precip_threshold": 0.1,
+   "buffer_hours": 24,
+   "first_start": "2015-12-24T00",
+   "last_start": "2016-01-05T00",
+   "windows": 49
+  },
+  {
+   "name": "d6-every3",
+   "storm_duration": 6,
+   "check_every_n_hours": 3,
+   "start_date": "2015-12-24",
+   "end_date": "2016-01-05",
+   "min_precip_threshold": 0.1,
+   "buffer_hours": 24,
+   "first_start": "2015-12-24T00",
+   "last_start": "2016-01-05T00",
+   "windows": 97
+  }
+ ],
+ "files": {
+  "d72-every24/storm-stats.csv": "ba51c65a011f17c3760905a51d533537b99f79ea5d94a856c5575d8969113462",
+  "d72-every24/ranked-storms.csv": "b8f410120b9609b69ff600c2f2a36ffbaad2f8c9a1b81fb06bef3f04764ea891",
+  "d48-every12/storm-stats.csv": "b9cbc5c489e871ba1f357d1dfddd0a9e4db7dc4668c691d9bb8f4704b2f8d483",
+  "d48-every12/ranked-storms.csv": "1e526a6742e851d162051280de544fd9418a2dbebaa5defc44578e33ec0d3a23",
+  "d24-every6/storm-stats.csv": "a858475ddace2c4a15d2c72075128bf50dfbf5b322e474c011823a6c49b8f265",
+  "d24-every6/ranked-storms.csv": "8a642928c50a0d5ab8fdf5b9295a92e5c23c4ed7f5b6a5c9f3b92a4068739e82",
+  "d6-every3/storm-stats.csv": "2c2f40615ded7bb8e7412732d1c92fa403f5c0859b4875fe6822735038727748",
+  "d6-every3/ranked-storms.csv": "04fd9f607dd19868b5a1d6285fb82833bbbdf751519e5914bdea5087ddcd4b81"
+ }
+}

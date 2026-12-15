@@ -1,0 +1,65 @@
+# Publish the distribution to PyPI through trusted publishing (OpenID Connect; no token is stored anywhere).
+# A published GitHub release builds the source distribution and the wheel, checks their metadata and that the
+# release tag is v<version> of src/stochastics/_version.py, and uploads both from the `pypi` environment. A manual
+# dispatch runs the build and the checks only, never the upload. The PyPI project's trusted publisher names this
+# repository, this workflow file and the environment `pypi`. Actions are pinned to full commit SHAs.
+name: publish
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build and check the distribution
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: The release tag names the package version
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(python -c "import ast, pathlib; tree = ast.parse(pathlib.Path('src/stochastics/_version.py').read_text()); print(next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)))")
+          if [ "$TAG" != "v$version" ]; then
+            echo "the release tag $TAG is not v$version (src/stochastics/_version.py)"; exit 1
+          fi
+      - name: Build the source distribution and the wheel
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build --outdir dist .
+          python -m twine check --strict dist/*
+          ls -l dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
+
+  publish:
+    name: upload to PyPI
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/hydrostochastics/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

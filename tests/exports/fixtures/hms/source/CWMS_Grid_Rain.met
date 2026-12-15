@@ -1,0 +1,28 @@
+Meteorology: CWMS Grid Rain
+     Last Modified Date: 18 March 2018
+     Last Modified Time: 00:20:16
+     Version: 4.13
+     Unit System: English
+     Set Missing Data to Default: Yes
+     Precipitation Method: Gridded Precipitation
+     Air Temperature Method: None
+     Atmospheric Pressure Method: None
+     Dew Point Method: None
+     Wind Speed Method: None
+     Shortwave Radiation Method: None
+     Longwave Radiation Method: None
+     Snowmelt Method: None
+     Evapotranspiration Method: Specified ET
+End:
+
+Precip Method Parameters: Gridded Precipitation
+     Last Modified Date: 26 April 2016
+     Last Modified Time: 20:15:11
+     Precip Grid Name: CWMS Grid Rain
+     Time Shift Method: NONE
+End:
+
+Evapotranspiration Method Parameters: Specified ET
+     Last Modified Date: 15 February 2017
+     Last Modified Time: 17:08:23
+End:

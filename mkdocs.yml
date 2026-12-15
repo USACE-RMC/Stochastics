@@ -1,0 +1,247 @@
+site_name: Stochastics
+site_description: Stochastic rainfall forcing for flood simulation.
+site_url: https://usace-rmc.github.io/Stochastics/
+repo_url: https://github.com/USACE-RMC/Stochastics
+repo_name: USACE-RMC/Stochastics
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: site
+strict: true
+
+# Local maintainer files, not part of the distribution or the site.
+exclude_docs: |
+  /PROGRESS.md
+  /plans/
+  /archive/
+  /reviews/
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  # Math is written once for GitHub's file view and this site: display math in ```math fences and inline math as
+  # $`...`$. The hook below (scripts/docs/github_math.py) maps the fence to arithmatex's display block and rewrites
+  # the inline spans to $...$; MathJax typesets both (extra_javascript below).
+  - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
+
+hooks:
+  - scripts/docs/github_math.py
+
+# The MathJax configuration first, then MathJax itself at an exact version (the tex-mml-chtml component).
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: numpy
+            show_source: false
+            members_order: source
+
+nav:
+  - Home: index.md
+  - Acknowledgements and third-party code: third-party.md
+  - Migration:
+      - Overview: migration/index.md
+      - The replaced cloud-compute plugins: migration/cloud-compute-plugins.md
+      - RMC-RFA (Mode 1): migration/rmc-rfa.md
+      - RRFT (Mode 2): migration/rrft.md
+  - Design:
+    - design/README.md
+    - "Design note: Python and RMC.Numerics": design/backend-decision.md
+  - Guides:
+      - Overview: guides/index.md
+      - Storm catalogs and forcing data:
+          - stormhub catalogs: guides/stormhub-catalogs.md
+          - Forcing scans: guides/forcing-scans.md
+          - Basin forcing: guides/basin-forcing.md
+          - Isopercentile normalization: guides/normalization.md
+          - Choosing historic storms automatically: guides/historic-storm-selection.md
+          - Records for date-index chains: guides/chain-records.md
+          - Catalog and preparation qualification: guides/catalog-qualification.md
+          - Real records and contract qualification: guides/real-record-contracts.md
+      - Transposition domains:
+          - Growing a transposition domain (GROW): guides/grow-domains.md
+          - SLAM transposition domains: guides/slam-domains.md
+      - Storm transposition:
+          - Depth-frequency analysis: guides/analyzer.md
+          - SST events: guides/sst-events.md
+          - Parametric storm transposition: guides/parametric-sst.md
+          - Annual curves from water-year cells: guides/water-year-cells.md
+          - Even precision at every site: guides/site-mixture.md
+          - Importance sampling a study, end to end: guides/importance-sampling.md
+          - SST rainfall UQ workflow: guides/sst-rainfall-uq-workflow.md
+      - SST studies:
+          - Study runs, from a study file to its page: guides/study-runs.md
+          - The Nonparametric SST Report: guides/sst-report.md
+          - From a finished study to a routed recipe: guides/study-recipe.md
+          - Running studies and building curves from the command line: guides/study-and-frequency-commands.md
+      - Precipitation frequency and dam screening:
+          - Precipitation frequency: guides/precipitation-frequency.md
+          - Regional precipitation frequency from GHCN-Daily: guides/regional-precipitation-frequency.md
+          - NOAA Atlas 14 for dam screening: guides/atlas14-dam-screening.md
+          - Standard design storms: guides/standard-design-storms.md
+      - Event recipes (Modes 1 and 2):
+          - The stochastic workflow: guides/stochastic-workflow.md
+          - Rainfall-frequency recipes: guides/rainfall-recipes.md
+          - Volume-frequency recipes: guides/volume-recipes.md
+          - Fixed sampling plans: guides/sampling-plans.md
+          - Nonparametric drivers: guides/nonparametric-drivers.md
+          - Secondary sources in a recipe: guides/secondary-sources.md
+          - Materialized forcing: guides/materialized-forcing.md
+          - Reading the interchange contracts: guides/contracts.md
+          - Recipes in cloud compute: guides/cloud-compute.md
+      - Frequency curves from routed responses:
+          - Frequency curves from routed responses: guides/postprocess.md
+          - Comparing an importance run with its naive run: guides/compare-curves.md
+          - Keeping every realization of a full-uncertainty run: guides/realization-curves.md
+          - Observed annual maxima over a simulated curve: guides/empirical-overlay.md
+          - Numerical and postprocessing qualification: guides/numerical-qualification.md
+  - Technical reference:
+      - Overview and notation: technical-reference/index.md
+      - Magnitude stratification: technical-reference/magnitude-stratification.md
+      - Within-bin precision: technical-reference/within-bin-precision.md
+      - Rainfall-frequency recipes (Mode 2): technical-reference/rainfall-frequency.md
+      - Volume-frequency recipes (Mode 1): technical-reference/volume-frequency.md
+      - Regional precipitation frequency: technical-reference/regional-precipitation-frequency.md
+      - Atlas 14 for dam screening: technical-reference/atlas14-dam-screening.md
+      - Standard design storms: technical-reference/standard-design-storms.md
+      - Historic storm selection: technical-reference/historic-storm-selection.md
+      - Storm-transposition designs: technical-reference/sst-designs.md
+      - Credible range of storm transposition: technical-reference/credible-range.md
+      - Effective record length (provisional): technical-reference/effective-record-length.md
+      - Parametric storm transposition: technical-reference/parametric-sst.md
+      - kNN pattern pairing: technical-reference/knn-pattern-pairing.md
+      - Parent-bin proposal: technical-reference/parent-bin-proposal.md
+      - Initial-condition resampling window: technical-reference/initial-condition-window.md
+      - Frequency estimators: technical-reference/estimators.md
+      - Water-year cell estimator: technical-reference/water-year-cells.md
+      - Site-mixture importance sampling: technical-reference/site-mixture.md
+      - Sampling diagnostics: technical-reference/sampling-diagnostics.md
+      - Date-index chains: technical-reference/date-index-chains.md
+      - Secondary sources: technical-reference/secondary-sources.md
+      - GROW transposition domains: technical-reference/grow-domains.md
+      - References: technical-reference/references.md
+      - Determinism: determinism.md
+      - Importance sampling against plain Monte Carlo: reference/sampling-verification.md
+  - Reference:
+      - Geometry: reference/geometry.md
+      - Parent support and survival checks: reference/validation.md
+      - Numerics: reference/numerics.md
+      - Seeds and content identities: reference/seeds-and-identities.md
+      - stochastics.geometry.spatial: reference/spatial.md
+      - Storm catalogs: reference/catalog.md
+      - stochastics.catalog.readers: reference/catalogs.md
+      - stochastics.catalog.blob: reference/forcing-blob.md
+      - Storm transposition: reference/transposition.md
+      - Storm-arrival count models: reference/arrivals.md
+      - GPD threshold selection: reference/threshold-selection.md
+      - Basin-average parent of pooled pairs: reference/basin-parent.md
+      - Analyzer, rate calibration, assembler: reference/analyzer.md
+      - stochastics.sampling: reference/sst-events.md
+      - Magnitude stratification: reference/magnitude-stratification.md
+      - stochastics.chains: reference/chains.md
+      - stochastics.records: reference/records.md
+      - stochastics.uncertainty.uq: reference/uq.md
+      - stochastics.uncertainty.exact_curve: reference/exact-curve.md
+      - Rainfall uncertainty classes: reference/uncertainty.md
+      - stochastics.uncertainty.products: reference/rainfall-products.md
+      - Fitted rainfall parents: reference/fitted-rainfall-parents.md
+      - stochastics.frequency: reference/frequency.md
+      - Supplied magnitude uncertainty: supplied-magnitude.md
+      - stochastics.results: reference/results.md
+      - Event recipes and responses: reference/recipe.md
+      - Storm-transposition recipes: reference/sst-recipes.md
+      - Study resolvers and the study recipe: reference/study-recipe.md
+      - Initial conditions: reference/initial-conditions.md
+      - Nonparametric drivers: reference/nonparametric-drivers.md
+      - Secondary sources: reference/secondary-sources.md
+      - Knowledge uncertainty: reference/knowledge.md
+      - Standalone interchange contracts: reference/standalone-contracts.md
+      - Materialized forcing and export adapters: reference/materialized-forcing.md
+      - Storm-pattern preparation: reference/pattern-preparation.md
+      - Volume-frequency recipes and hydrograph preparation: reference/volume-recipes.md
+      - What the frequency recipe generators take and refuse: reference/frequency-recipe-limits.md
+      - Frequency-curve post-processor: reference/postprocess.md
+      - HEC-HMS grid, meteorologic, gage and storms files: reference/exports-hms.md
+      - Files other FFRD plugins read: reference/ffrd-files.md
+      - Fragility and system response: reference/fragility.md
+      - stochastics.cli: reference/cli.md
+      - stochastics.exports.dss: reference/exports-dss.md
+      - stochastics.exports.rainyday: reference/exports-rainyday.md
+      - RainyDay differences: reference/rainyday-differences.md
+      - stochastics.exports.stac: reference/exports-stac.md
+      - stochastics.normalization: reference/normalization.md
+      - SLAM transposition domains: reference/domain.md
+      - GROW transposition domains: reference/grow.md
+      - Study runs (stochastics.study): reference/study.md
+      - The Nonparametric SST Report (stochastics.study.report): reference/sst-report.md
+      - stochastics.gridded:
+          - Overview: reference/forcing.md
+          - aorc: reference/forcing-aorc.md
+          - cache: reference/forcing-cache.md
+          - fetch: reference/forcing-fetch.md
+          - conventions: reference/forcing-conventions.md
+          - decode: reference/forcing-decode.md
+          - stamps: reference/forcing-stamps.md
+          - accumulate: reference/forcing-accumulate.md
+          - placement: reference/forcing-placement.md
+          - decluster: reference/forcing-decluster.md
+          - candidates: reference/forcing-candidates.md
+          - scan_geometry: reference/forcing-geometry.md
+          - index_kernel: reference/forcing-index-kernel.md
+          - scan: reference/forcing-scan.md
+          - products: reference/forcing-products.md
+          - assemble: reference/forcing-assemble.md
+          - quality: reference/forcing-quality.md
+          - manifest: reference/forcing-manifest.md
+          - basin: reference/forcing-basin.md
+          - mirror: reference/forcing-mirror.md
+          - mirror.geometry: reference/forcing-mirror-geometry.md
+          - mirror.stats: reference/forcing-mirror-stats.md
+          - mirror.ranking: reference/forcing-mirror-ranking.md
+          - mirror.extract: reference/forcing-mirror-extract.md
+          - maximum: reference/forcing-maximum.md
+          - temperature: reference/forcing-temperature.md
+  - Data contracts:
+      - Data contracts: contracts.md
+      - Basin forcing contracts: basin-forcing-contracts.md
+  - Development:
+      - Contributing: development/contributing.md
+      - Testing: development/testing.md
+      - Reproducing published scans: development/reproducing-published-scans.md
+      - Dependency matrix: development/dependency-matrix.md
+      - Foundation qualification: development/foundation-qualification.md
+      - Stability and deprecation: development/stability.md
+      - Releasing: development/releasing.md
+      - Benchmarks:
+          - Performance benchmarks: benchmarks/README.md
+          - Benchmark receipts: benchmarks/receipts.md

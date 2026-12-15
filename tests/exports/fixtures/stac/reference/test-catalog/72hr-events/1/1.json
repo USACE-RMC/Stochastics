@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "stac_version": "1.0.0",
+  "id": "1",
+  "properties": {
+    "start_datetime": "2015-12-29T00:00:00Z",
+    "end_datetime": "2016-01-01T00:00:00Z",
+    "aorc:statistics": {
+      "min": 27.99,
+      "mean": 34.06,
+      "max": 37.76,
+      "units": "inches"
+    },
+    "aorc:transform": {
+      "a": 1.0,
+      "b": 0.0,
+      "c": 0.15833333333333174,
+      "d": 0.0,
+      "e": 1.0,
+      "f": 0.058333333333333334
+    },
+    "aorc:max_precip_location": {
+      "latitude": 38.4208,
+      "longitude": -95.7792
+    },
+    "datetime": "2015-12-29T00:00:00Z"
+  },
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -95.78300438596494,
+      38.418640350877176
+    ]
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "AORC": {
+      "href": "s3://noaa-nws-aorc-v1-1-1km/2016.zarr",
+      "type": "application/vnd+zarr",
+      "start_datetime": "2016-01-01T00:00:00+00:00",
+      "end_datetime": "2017-01-01T00:00:00+00:00",
+      "storage:platform": "AWS",
+      "roles": [
+        "application/vnd+zarr"
+      ]
+    },
+    "thumbnail": {
+      "href": "1.thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ]
+    }
+  },
+  "bbox": [
+    -96.31666666666666,
+    38.1,
+    -95.55,
+    38.608333333333334
+  ],
+  "stac_extensions": [
+    "https://stac-extensions.github.io/projection/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/storage/v1.0.0/schema.json"
+  ],
+  "collection": "72hr-events"
+}

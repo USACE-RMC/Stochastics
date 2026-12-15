@@ -1,0 +1,43 @@
+{
+  "type": "Catalog",
+  "id": "test-catalog",
+  "stac_version": "1.0.0",
+  "description": "Stochastics STAC parity reference catalog",
+  "links": [
+    {
+      "rel": "root",
+      "href": "./catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "item",
+      "href": "./hydro_domains/test-watershed.json",
+      "type": "application/geo+json",
+      "title": "Watershed",
+      "Name": "test-watershed",
+      "Description": "Input test-watershed used to generate this catalog"
+    },
+    {
+      "rel": "item",
+      "href": "./hydro_domains/test-transposition.json",
+      "type": "application/geo+json",
+      "title": "Transposition Region",
+      "Name": "test-transposition",
+      "Description": "Input test-transposition used to generate this catalog"
+    },
+    {
+      "rel": "item",
+      "href": "./hydro_domains/test-transposition_valid.json",
+      "type": "application/geo+json",
+      "title": "Valid Transposition Region",
+      "Name": "test-transposition_valid",
+      "Description": "Input test-transposition_valid used to generate this catalog"
+    },
+    {
+      "rel": "child",
+      "href": "./72hr-events/collection.json",
+      "type": "application/json",
+      "title": "72hr-events"
+    }
+  ]
+}

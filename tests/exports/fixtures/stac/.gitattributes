@@ -1,0 +1,2 @@
+# The STAC reference tree is compared byte for byte with the writer's output; never normalize it.
+* -text

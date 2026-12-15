@@ -1,0 +1,363 @@
+{
+ "contract": "stochastics.tests.uncertainty-fixtures",
+ "version": 1,
+ "grid": {
+  "origin_x": 0.0,
+  "origin_y": 0.0,
+  "cell_width": 1.0,
+  "cell_height": 1.0,
+  "rows": 1,
+  "columns": 3,
+  "crs": "UQ-COMPLETE-YEARS"
+ },
+ "record_years": 12.0,
+ "duration_hours": 2.0,
+ "time_separation_hours": 2.0,
+ "calibrated_rate": 2.75,
+ "storms": [
+  {
+   "block": [
+    0.75,
+    4.5,
+    2.0,
+    1.5
+   ],
+   "steps": 2,
+   "footprint_rows": 1,
+   "footprint_columns": 2,
+   "footprint_row": 0,
+   "footprint_column": 1,
+   "step_hours": 1.0,
+   "storm_date": "2000-05-07T18:00:00",
+   "source_row": 0,
+   "source_column": 0,
+   "source_basin_average_depth": 2.75,
+   "exposure_years": 12.0
+  },
+  {
+   "block": [
+    5.75,
+    2.25,
+    3.25,
+    5.25
+   ],
+   "steps": 2,
+   "footprint_rows": 1,
+   "footprint_columns": 2,
+   "footprint_row": 0,
+   "footprint_column": 1,
+   "step_hours": 1.0,
+   "storm_date": "2000-05-30T16:00:00",
+   "source_row": 0,
+   "source_column": 0,
+   "source_basin_average_depth": 9.0,
+   "exposure_years": 12.0
+  },
+  {
+   "block": [
+    3.0,
+    3.75,
+    4.0,
+    2.0
+   ],
+   "steps": 2,
+   "footprint_rows": 1,
+   "footprint_columns": 2,
+   "footprint_row": 0,
+   "footprint_column": 0,
+   "step_hours": 1.0,
+   "storm_date": "2001-10-11T07:00:00",
+   "source_row": 0,
+   "source_column": 0,
+   "source_basin_average_depth": 7.0,
+   "exposure_years": 12.0
+  },
+  {
+   "block": [
+    5.75,
+    2.25,
+    3.25,
+    5.25
+   ],
+   "steps": 2,
+   "footprint_rows": 1,
+   "footprint_columns": 2,
+   "footprint_row": 0,
+   "footprint_column": 0,
+   "step_hours": 1.0,
+   "storm_date": "2002-05-24T07:00:00",
+   "source_row": 0,
+   "source_column": 0,
+   "source_basin_average_depth": 9.0,
+   "exposure_years": 12.0
+  },
+  {
+   "block": [
+    0.75,
+    5.25,
+    11.0,
+    13.75
+   ],
+   "steps": 2,
+   "footprint_rows": 1,
+   "footprint_columns": 2,
+   "footprint_row": 0,
+   "footprint_column": 1,
+   "step_hours": 1.0,
+   "storm_date": "2004-06-08T02:00:00",
+   "source_row": 0,
+   "source_column": 0,
+   "source_basin_average_depth": 11.75,
+   "exposure_years": 12.0
+  },
+  {
+   "block": [
+    4.0,
+    5.0,
+    7.25,
+    18.5
+   ],
+   "steps": 2,
+   "footprint_rows": 1,
+   "footprint_columns": 2,
+   "footprint_row": 0,
+   "footprint_column": 0,
+   "step_hours": 1.0,
+   "storm_date": "2004-06-14T00:00:00",
+   "source_row": 0,
+   "source_column": 0,
+   "source_basin_average_depth": 11.25,
+   "exposure_years": 12.0
+  },
+  {
+   "block": [
+    5.75,
+    5.75,
+    2.75,
+    0.5
+   ],
+   "steps": 2,
+   "footprint_rows": 1,
+   "footprint_columns": 2,
+   "footprint_row": 0,
+   "footprint_column": 0,
+   "step_hours": 1.0,
+   "storm_date": "2004-07-06T08:00:00",
+   "source_row": 0,
+   "source_column": 0,
+   "source_basin_average_depth": 8.5,
+   "exposure_years": 12.0
+  },
+  {
+   "block": [
+    8.0,
+    3.5,
+    8.0,
+    2.75
+   ],
+   "steps": 2,
+   "footprint_rows": 1,
+   "footprint_columns": 2,
+   "footprint_row": 0,
+   "footprint_column": 1,
+   "step_hours": 1.0,
+   "storm_date": "2007-01-27T03:00:00",
+   "source_row": 0,
+   "source_column": 0,
+   "source_basin_average_depth": 16.0,
+   "exposure_years": 12.0
+  },
+  {
+   "block": [
+    7.0,
+    7.25,
+    2.75,
+    5.25
+   ],
+   "steps": 2,
+   "footprint_rows": 1,
+   "footprint_columns": 2,
+   "footprint_row": 0,
+   "footprint_column": 1,
+   "step_hours": 1.0,
+   "storm_date": "2007-02-24T02:00:00",
+   "source_row": 0,
+   "source_column": 0,
+   "source_basin_average_depth": 9.75,
+   "exposure_years": 12.0
+  },
+  {
+   "block": [
+    7.75,
+    4.0,
+    3.5,
+    4.5
+   ],
+   "steps": 2,
+   "footprint_rows": 1,
+   "footprint_columns": 2,
+   "footprint_row": 0,
+   "footprint_column": 1,
+   "step_hours": 1.0,
+   "storm_date": "2008-05-28T16:00:00",
+   "source_row": 0,
+   "source_column": 0,
+   "source_basin_average_depth": 11.25,
+   "exposure_years": 12.0
+  },
+  {
+   "block": [
+    13.25,
+    1.25,
+    2.5,
+    11.5
+   ],
+   "steps": 2,
+   "footprint_rows": 1,
+   "footprint_columns": 2,
+   "footprint_row": 0,
+   "footprint_column": 1,
+   "step_hours": 1.0,
+   "storm_date": "2008-06-25T07:00:00",
+   "source_row": 0,
+   "source_column": 0,
+   "source_basin_average_depth": 15.75,
+   "exposure_years": 12.0
+  },
+  {
+   "block": [
+    10.25,
+    2.25,
+    3.5,
+    2.5
+   ],
+   "steps": 2,
+   "footprint_rows": 1,
+   "footprint_columns": 2,
+   "footprint_row": 0,
+   "footprint_column": 1,
+   "step_hours": 1.0,
+   "storm_date": "2008-08-09T16:00:00",
+   "source_row": 0,
+   "source_column": 0,
+   "source_basin_average_depth": 13.75,
+   "exposure_years": 12.0
+  },
+  {
+   "block": [
+    9.0,
+    10.5,
+    5.0,
+    5.0
+   ],
+   "steps": 2,
+   "footprint_rows": 1,
+   "footprint_columns": 2,
+   "footprint_row": 0,
+   "footprint_column": 0,
+   "step_hours": 1.0,
+   "storm_date": "2012-07-29T09:00:00",
+   "source_row": 0,
+   "source_column": 0,
+   "source_basin_average_depth": 14.0,
+   "exposure_years": 12.0
+  }
+ ],
+ "years": [
+  {
+   "year": 2000,
+   "coverage": "Complete"
+  },
+  {
+   "year": 2001,
+   "coverage": "Complete"
+  },
+  {
+   "year": 2002,
+   "coverage": "Complete"
+  },
+  {
+   "year": 2003,
+   "coverage": "Complete"
+  },
+  {
+   "year": 2004,
+   "coverage": "Complete"
+  },
+  {
+   "year": 2005,
+   "coverage": "Complete"
+  },
+  {
+   "year": 2006,
+   "coverage": "Unobserved"
+  },
+  {
+   "year": 2007,
+   "coverage": "Complete"
+  },
+  {
+   "year": 2008,
+   "coverage": "Complete"
+  },
+  {
+   "year": 2009,
+   "coverage": "Complete"
+  },
+  {
+   "year": 2010,
+   "coverage": "Complete"
+  },
+  {
+   "year": 2011,
+   "coverage": "Complete"
+  },
+  {
+   "year": 2012,
+   "coverage": "Complete"
+  }
+ ],
+ "source_identity": "uq-synthetic-fields-v1",
+ "spatial_support_fingerprint": "one-by-three-footprint",
+ "validity_evidence": "complete synthetic observation record",
+ "selection_threshold": 0.0,
+ "basin": {
+  "cell_indices": [
+   0
+  ],
+  "weights": [
+   1.0
+  ],
+  "total_area": 1.0
+ },
+ "domain": {
+  "cell_indices": [
+   0,
+   1,
+   2
+  ],
+  "weights": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "total_area": 3.0
+ },
+ "critical_duration_hours": 1.0,
+ "parent_magnitudes": [
+  2.75,
+  9.0,
+  7.0,
+  9.0,
+  11.75,
+  11.25,
+  8.5,
+  16.0,
+  9.75,
+  11.25,
+  15.75,
+  13.75,
+  14.0
+ ],
+ "parent_threshold": 9.0
+}

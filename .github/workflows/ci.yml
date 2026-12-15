@@ -1,0 +1,236 @@
+# The gate on both platforms: the suite on CPython 3.11 to 3.14 (RMC.Numerics through pynumerics, which loads
+# Numerics.dll on the .NET 10 runtime with pythonnet), the lint, the strict documentation build, the Docker
+# smoke run (the Linux gate), the informational micro-benchmarks, the wheel and source-distribution build with
+# clean-environment installs on both platforms and every supported CPython, the suite at the declared minimum
+# versions, and the release grep gate. The suites run in parallel worker processes (pytest-xdist). It runs on every
+# pull request into main (a newer push to the pull request cancels the older run) and on manual dispatch, never on a
+# push or a schedule. The `ci passed` job fails unless every required job passed: it is the one check that branch
+# protection of main requires.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  public-text:
+    name: public text contracts
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest
+      # Keep editorial regressions visible without waiting for native builds.
+      - run: python -m pytest --noconftest -o pythonpath= tests/test_public_labels.py -q
+      # The release grep gate over every tracked file: working records, private paths, internal vocabulary.
+      - run: python scripts/release/public_tree_gate.py
+
+  test:
+    name: pytest (${{ matrix.os }}, py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --upgrade pip
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      # Every extra a test module imports, so the domain (rasterio), RainyDay archive (netCDF4), thumbnail
+      # (matplotlib) and stormhub-statistics (the geo extra: xarray, rioxarray) tests run on both platforms.
+      - run: python -m pip install -e ".[gridded,catalogs,domain,frequency,geo,netcdf,plots,test]"
+      - run: python -m pip install -r verification/python/requirements-materialized.txt
+      - run: stochastics --version
+      - run: pytest -q -rs -n auto
+
+  lint:
+    name: ruff
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip ruff
+      - run: ruff check src tests benchmarks
+
+  docs:
+    name: mkdocs --strict
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - run: python -m pip install -e ".[docs]"
+      - run: mkdocs build --strict
+
+  benchmarks:
+    # The hot-kernel micro-benchmarks, informational: shared GitHub runners vary by well over ten
+    # percent between runs and machines, so a stored-baseline comparison would fail on noise rather
+    # than on regressions. The job records the timings as an artifact and fails only when a
+    # benchmark's own invariant fails; the deliberate cross-tool suite (benchmarks/suite) runs on a
+    # dedicated machine and records receipts under docs/benchmarks.
+    name: micro-benchmarks (informational)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      # pytest-benchmark 5.3.0 still accesses _nodeid, removed in pytest 9.2.
+      # Keep this tooling constraint local to the benchmark job.
+      - run: python -m pip install -e ".[bench]" "pytest==9.1.1"
+      - run: pytest benchmarks -q --benchmark-only --benchmark-json=benchmark.json --benchmark-columns=min,median,rounds
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: micro-benchmarks
+          path: benchmark.json
+
+  package:
+    # Builds the source distribution and the wheel the way a release would and checks their metadata.
+    name: build wheel and sdist
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build the source distribution and the wheel
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build --outdir dist .
+          python -m twine check --strict dist/*
+          ls -l dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
+
+  install:
+    # Installs each artifact (not the checkout) into a fresh virtual environment outside the source tree, on
+    # both platforms and every supported CPython, where scripts/check_installed_package.py imports the package,
+    # checks the version, the package data and the console command, and makes a first call into RMC.Numerics.
+    # The wheel on Python 3.12 also qualifies materialized forcing. Nothing is uploaded or published.
+    name: install ${{ matrix.artifact }} (${{ matrix.os }}, py${{ matrix.python }})
+    needs: package
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+        artifact: [wheel, sdist]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - name: Install the ${{ matrix.artifact }} into a clean environment
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          if [ "$RUNNER_OS" = "Windows" ]; then bin="$RUNNER_TEMP/clean/Scripts"; else bin="$RUNNER_TEMP/clean/bin"; fi
+          echo "CLEAN_BIN=$bin" >> "$GITHUB_ENV"
+          "$bin/python" -m pip install --upgrade pip
+          # Every dependency, pynumerics included, resolves from PyPI against the artifact's own metadata.
+          if [ "${{ matrix.artifact }}" = "wheel" ]; then "$bin/python" -m pip install dist/*.whl; else "$bin/python" -m pip install dist/*.tar.gz; fi
+      - name: Import and smoke-test the installed package outside the checkout
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: >-
+          "$CLEAN_BIN/python" "$GITHUB_WORKSPACE/scripts/check_installed_package.py"
+          --version-file "$GITHUB_WORKSPACE/src/stochastics/_version.py"
+      - name: Qualify installed materialized forcing outside the checkout
+        if: matrix.artifact == 'wheel' && matrix.python == '3.12'
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          "$CLEAN_BIN/python" -m pip install "$(ls "$GITHUB_WORKSPACE"/dist/*.whl)[netcdf]" -r "$GITHUB_WORKSPACE/verification/python/requirements-materialized.txt"
+          "$CLEAN_BIN/python" "$GITHUB_WORKSPACE/verification/python/qualify_materialized.py" --output "$RUNNER_TEMP/materialized-qualification.json"
+
+  minimums:
+    # The suite at the declared minimum versions: scripts/release/min_constraints.py pins every lower bound of
+    # pyproject.toml, and the checked-in floors file must match it.
+    name: declared minimums (${{ matrix.os }}, py3.11)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - shell: bash
+        run: |
+          python scripts/release/min_constraints.py --output floors.txt
+          diff floors.txt verification/python/requirements-floors.txt
+          python -m pip install --upgrade pip
+          python -m pip install -c floors.txt -e ".[gridded,catalogs,domain,frequency,geo,netcdf,plots,test]"
+      - run: pytest -q -rs -n auto
+
+  docker:
+    name: linux image smoke
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: docker build -t stochastics -f docker/Dockerfile .
+      - run: docker run --rm stochastics
+
+  passed:
+    name: ci passed
+    if: always()
+    needs: [public-text, test, lint, docs, package, install, minimums, docker]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every required job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do [ "$result" = success ] || exit 1; done

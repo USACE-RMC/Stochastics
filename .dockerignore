@@ -1,0 +1,28 @@
+# The image's `git init && git add -A` makes every copied file tracked, so the build context must hold only
+# what a clean checkout holds: the patterns of .gitignore, kept in step with it.
+**/__pycache__/
+**/*.py[cod]
+**/*.egg-info/
+build/
+dist/
+site/
+.venv/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+.vs/
+.vscode/
+**/*.slnx
+.mypy_cache/
+out/
+
+BACKLOG.md
+CLAUDE.md
+AGENTS.md
+.claude/
+docs/PROGRESS.md
+docs/plans/
+docs/archive/
+docs/reviews/
+PUBLIC-RELEASE-TODO.md
+.git/

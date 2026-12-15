@@ -1,0 +1,169 @@
+{
+  "task": "t9",
+  "side": "stochastics-t6",
+  "utc": "20261024T194109Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+      "logical_cpus": 22,
+      "memory_bytes": 68129243136,
+      "cpu_load_percent_at_receipt": 49.5
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.0",
+      "llvmlite": "0.50.0",
+      "hydrostochastics": "0.2.0",
+      "pythonnet": "3.1.0",
+      "pynumerics": "2.3.0.dev3",
+      "pytest-benchmark": "5.3.0"
+    },
+    "numerics": {
+      "version": "2.3.0-dev.3",
+      "assembly_version": "2.2.0.0",
+      "sha256": "fb1a02dbd108dd8c135735253a66f60573cc6ad0914c31158550e6197ac9b91c",
+      "source_commit": "ab0983a93e97a920379fdfdac4705713c90c374c",
+      "build_command": "dotnet build Numerics/Numerics.csproj -c Release -f net10.0 -p:Version=2.3.0-dev.3 -p:ContinuousIntegrationBuild=true (Windows, .NET SDK 10.0.400 on its bundled runtime 10.0.11)"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "f5b1fc6a666e32f9fdb42f5ccd63df724402a0cc",
+        "dirty": false
+      }
+    }
+  },
+  "describe": "Stochastics on the T9 counts: compute_storm_stats and rank_storms (default profile stormhub-6819c65), StormExtractor/TemperatureExtractor through build_sampling_map and export_storm (storm-cloud layout), compared with storm-cloud-plugin d754419's uploaded storm-stats.csv, ranked-storms.csv and DSS files",
+  "license": "storm-cloud-plugin d754419 has no LICENSE file; its code was run from a read-only mount and is not vendored or copied into this repository.",
+  "inputs": {
+    "inputs.npz": {
+      "name": "inputs.npz",
+      "bytes": 1724789588,
+      "sha256": "3dea09aea5c9f4a488f7aff67ad027534956e420ee4eb06599324552f0ac04ea"
+    },
+    "transposition.geojson": {
+      "name": "transposition.geojson",
+      "bytes": 633,
+      "sha256": "641b57683122b35ecd2e83d2c2ab082e98ab3958e25e14325e0664cbc6adfb56"
+    },
+    "watershed.geojson": {
+      "name": "watershed.geojson",
+      "bytes": 659,
+      "sha256": "1465f14b60b3e69c8228d95a0811ed14d22749270fabc234ea3da36d9dd6c620"
+    },
+    "case": "t6",
+    "attributes": {
+      "catalog_id": "t9-catalog",
+      "catalog_description": "T9 benchmark catalog",
+      "start_date": "2015-01-01",
+      "end_date": "2016-12-29",
+      "storm_duration": "72",
+      "top_n_events": "10",
+      "min_precip_threshold": "0.1",
+      "check_every_n_hours": "24",
+      "num_workers": "1"
+    },
+    "repeats": 3,
+    "storm_cloud_receipt_outputs": {
+      "72hr-events/storm-stats.csv": "ab775771499c262eebf0a2f5ed88f452e8c638a51cac0458f9b44664b2959cb6",
+      "72hr-events/ranked-storms.csv": "b41e04939d6e4beac72fc80e9b654333ba54de725604a2b95751fc445d212881"
+    }
+  },
+  "stages_seconds": {
+    "statistics": 3.282663600053638,
+    "ranking": 0.01897650002501905,
+    "extraction_and_dss": 1.109866700018756
+  },
+  "all_repeats_seconds": {
+    "statistics": [
+      3.282663600053638,
+      3.2708857000106946,
+      3.961048800032586
+    ],
+    "ranking": [
+      0.01897650002501905,
+      0.01792449993081391,
+      0.02126399998087436
+    ],
+    "extraction_and_dss": [
+      1.109866700018756,
+      1.101246300037019,
+      1.2763260999927297
+    ]
+  },
+  "checks": {
+    "storm_stats_identical": false,
+    "ranked_storms_identical": true,
+    "statistics_rows": 729,
+    "dss_files": {
+      "20150102_72hr_st1_r004.dss": {
+        "records": 144,
+        "pathnames_identical": true,
+        "headers_identical": 144,
+        "cells_bit_identical": 144
+      },
+      "20150520_72hr_st1_r006.dss": {
+        "records": 144,
+        "pathnames_identical": true,
+        "headers_identical": 144,
+        "cells_bit_identical": 144
+      },
+      "20150621_72hr_st1_r002.dss": {
+        "records": 144,
+        "pathnames_identical": true,
+        "headers_identical": 144,
+        "cells_bit_identical": 144
+      },
+      "20150713_72hr_st1_r005.dss": {
+        "records": 144,
+        "pathnames_identical": true,
+        "headers_identical": 144,
+        "cells_bit_identical": 144
+      },
+      "20150911_72hr_st1_r008.dss": {
+        "records": 144,
+        "pathnames_identical": true,
+        "headers_identical": 144,
+        "cells_bit_identical": 144
+      },
+      "20150924_72hr_st1_r001.dss": {
+        "records": 144,
+        "pathnames_identical": true,
+        "headers_identical": 144,
+        "cells_bit_identical": 144
+      },
+      "20160324_72hr_st1_r007.dss": {
+        "records": 144,
+        "pathnames_identical": true,
+        "headers_identical": 144,
+        "cells_bit_identical": 144
+      },
+      "20160807_72hr_st1_r003.dss": {
+        "records": 144,
+        "pathnames_identical": true,
+        "headers_identical": 144,
+        "cells_bit_identical": 144
+      },
+      "20160816_72hr_st1_r009.dss": {
+        "records": 144,
+        "pathnames_identical": true,
+        "headers_identical": 144,
+        "cells_bit_identical": 144
+      },
+      "20161022_72hr_st1_r010.dss": {
+        "records": 144,
+        "pathnames_identical": true,
+        "headers_identical": 144,
+        "cells_bit_identical": 144
+      }
+    },
+    "dss_file_names_identical": true
+  }
+}

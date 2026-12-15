@@ -1,0 +1,30 @@
+{
+ "name": "aorc-normal-grid",
+ "basin": {
+  "basin": "Example River",
+  "short_name": "Example",
+  "record": "AORC",
+  "record_period": "1980-2024",
+  "record_years": 45,
+  "cell_km": 4.0,
+  "lattice_stride": 12
+ },
+ "stormhub": "${STUDY_DATA}/basin/basin/basin/72hr-events",
+ "catalog_fingerprint": "b51fce263b8badc1464848654546eff523e92392a65df8f98db641e5df7d630f",
+ "watershed": "${STUDY_DATA}/basin/WatershedBoundary.gpkg",
+ "domain": "${STUDY_DATA}/basin/TranspositionDomain.gpkg",
+ "data_dir": "${STUDY_DATA}",
+ "aorc_cache": "${STUDY_DATA}/cache",
+ "sampling_map": "${STUDY_DATA}/basin/basin.shg4k",
+ "subbasins": "${STUDY_DATA}/basin/subbasins",
+ "pot_dir": "${STUDY_DATA}/basin",
+ "out_dir": "out/sst",
+ "recipe": {
+  "normal_grid": "aorc-mean"
+ },
+ "gage_reference": {
+  "ghcn_dir": "${STUDY_DATA}",
+  "prism_normal": "${STUDY_DATA}/prism_ppt_us_25m_2020_avg_30y.tif",
+  "prism_dem": "${STUDY_DATA}/PRISM_us_dem_800m_bil.bil"
+ }
+}

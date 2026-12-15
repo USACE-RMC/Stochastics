@@ -1,0 +1,18 @@
+# Provenance: independent numpy implementation of the total-probability estimator (levels at AEPs, renormalize policy (Z-space inversion))
+# Generator: verification/python/simulation/generate_tpt_assembler_benchmark.py
+# Packages: numpy 2.4.2, scipy 1.17.1
+# Generated: 2026-11-11; seed = 20260709
+# Config: bin weights [0.48, 0.25, 0.13, 0.07, 0.04, 0.01], skip mass 0.02, 40 events/bin; bin 5 unequal weights, bin 2 partly missing, bin 4 fully missing, exact tie at 350 in bin 1
+Aep,LevelRenormalize
+1e-05,884.9438655557774
+0.001,873.4022826957504
+0.01,681.0109111409071
+0.05,583.163340739162
+0.1,490.42892816298144
+0.2,413.8379839115025
+0.3,379.8548309945305
+0.5,321.1739774102045
+0.7,259.9779879431593
+0.9,152.45153187434337
+0.93,112.40258549843625
+0.96,112.40258549843625

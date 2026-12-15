@@ -1,0 +1,91 @@
+{
+  "task": "numerics-migration",
+  "side": "arrivals-gammaln",
+  "utc": "20261112T071456Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+      "logical_cpus": 22
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.1",
+      "pynumerics": "2.3.0",
+      "hydrostochastics": "0.2.0"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "fcd2e3eef5cbd02bbac2107258574b88fc2798fa"
+      }
+    }
+  },
+  "site": "src/stochastics/transposition/arrivals.py: _negative_binomial_log_pmf and _binomial_log_pmf (scipy.special.gammaln)",
+  "pynumerics_function": "pynumerics.special.log_gamma (Numerics Gamma.LogGamma)",
+  "site_tests": {
+    "tests": [
+      "tests/transposition/test_arrivals.py",
+      "tests/transposition/test_arrival_calibration.py",
+      "tests/recipe/test_arrival_years.py"
+    ],
+    "note": "Site tests run with every call shadowed: the SciPy result is returned and the pynumerics counterpart is computed beside it on the same arguments; differences and summed run times over all calls of the site tests (benchmarks/suite/numerics_migration/shadow_arrivals_plugin.py).",
+    "calls": 169521,
+    "values": 58377383,
+    "bit_identical": false,
+    "max_abs": 2.9802322387695312e-08,
+    "max_rel": 4.440826865221841e-16,
+    "nonfinite_mismatch": 0,
+    "total_time_s": {
+      "scipy": 1.0323149976029526,
+      "pynumerics": 7.729457801615354
+    }
+  },
+  "random_inputs": {
+    "note": "n + 1 for 500 integer counts in [0, 1e5) and 300 reals in [0.01, 1e4)",
+    "max_abs": 2.3283064365386963e-10,
+    "max_rel": 4.3559735048796584e-16,
+    "max_ulps": 2,
+    "bit_identical": false,
+    "same_nonfinite_pattern": true,
+    "count": 800
+  },
+  "timing_median_s": {
+    "before_scipy": 6.400005077011883e-06,
+    "after_pynumerics": 3.375000233063474e-05,
+    "detail": {
+      "values": {
+        "max_abs": 2.3283064365386963e-10,
+        "max_rel": 4.3559735048796584e-16,
+        "max_ulps": 2,
+        "bit_identical": false,
+        "same_nonfinite_pattern": true,
+        "count": 800
+      },
+      "time_small_array_s": {
+        "scipy": 8.999923011288047e-07,
+        "pynumerics": 1.4000004739500582e-05
+      },
+      "time_500_array_s": {
+        "scipy": 6.400005077011883e-06,
+        "pynumerics": 3.375000233063474e-05
+      },
+      "time_scalar_s": {
+        "scipy": 2.00001522898674e-07,
+        "pynumerics": 3.2999960239976645e-06
+      }
+    }
+  },
+  "stages_seconds": {
+    "before": 1.0323149976029526,
+    "after": 7.729457801615354
+  },
+  "decision": "not swapped",
+  "reason": "Not bit-identical (up to 2 ulps, max relative 4.4e-16 over 58 million site values), and 5 to 15 times slower: every call crosses into .NET, where the site calls it on small arrays inside optimizer objectives (7.7 s against 1.0 s over the site tests)."
+}

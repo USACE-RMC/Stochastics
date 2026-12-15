@@ -1,0 +1,47 @@
+{
+  "task": "numerics-migration",
+  "side": "knowledge-wilson",
+  "utc": "20261112T071456Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+      "logical_cpus": 22
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.1",
+      "pynumerics": "2.3.0",
+      "hydrostochastics": "0.2.0"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "fcd2e3eef5cbd02bbac2107258574b88fc2798fa"
+      }
+    }
+  },
+  "site": "src/stochastics/knowledge/sources.py: wilson_score_interval",
+  "pynumerics_function": "pynumerics.statistics.wilson_score_interval (Statistics.WilsonScoreInterval)",
+  "status": "already swapped; this receipt checks it against the Python transcription it replaced",
+  "goldens": "tests/goldens/test_knowledge.py::test_seasonality_sources_replay compares the knowledge.seasonality.wilson.{level95,level90}.{pmf,months} goldens bit for bit and passes",
+  "random_inputs": {
+    "note": "26 month-count cases at levels 0.90 and 0.95 plus 400 random (successes, trials, level)",
+    "count": 426,
+    "bit_identical": true,
+    "max_abs": 0.0,
+    "max_rel": 0.0
+  },
+  "timing_median_s": {
+    "before_python_transcription": 4.1050006984733045e-05,
+    "after_pynumerics": 8.800008799880743e-06
+  },
+  "decision": "swapped (kept)",
+  "reason": "Bit-identical to the transcription and the engine goldens, and 4.7 times faster per interval."
+}

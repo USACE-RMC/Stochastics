@@ -1,0 +1,13 @@
+{"success":true,"errorMessage":null,"validationErrors":[],"validationWarnings":[],
+ "systemResponseCurve":[
+  {"load":0.5,"probabilityOfFailure":0.001,"lowerBound":0.0002,"upperBound":0.003,"trialCount":10000,"failureCount":10},
+  {"load":1.0,"probabilityOfFailure":0.05,"lowerBound":0.046,"upperBound":0.054,"trialCount":10000,"failureCount":500},
+  {"load":2.0,"probabilityOfFailure":0.4,"lowerBound":0.39,"upperBound":0.41,"trialCount":10000,"failureCount":4000},
+  {"load":3.0,"probabilityOfFailure":0.9,"lowerBound":0.895,"upperBound":0.905,"trialCount":10000,"failureCount":9000}],
+ "grassRemovalCurve":[
+  {"load":0.5,"probabilityOfFailure":0.01,"lowerBound":0.008,"upperBound":0.012,"trialCount":10000,"failureCount":100},
+  {"load":2.0,"probabilityOfFailure":0.6,"lowerBound":0.59,"upperBound":0.61,"trialCount":10000,"failureCount":6000},
+  {"load":3.0,"probabilityOfFailure":0.95,"lowerBound":0.946,"upperBound":0.954,"trialCount":10000,"failureCount":9500}],
+ "conditionalBreachCurve":null,
+ "durationCurve":null,"parameterSummary":null,"unitSystem":"uscustomary","degenerateIterationCount":0,
+ "computationTimeMs":1234,"timestamp":"2026-11-11T00:00:00Z","warnings":[],"nonFiniteFindings":[]}

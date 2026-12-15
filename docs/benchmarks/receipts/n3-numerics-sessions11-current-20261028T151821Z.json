@@ -1,0 +1,68 @@
+{
+  "task": "n3-numerics",
+  "side": "sessions11-current",
+  "utc": "20261028T151821Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+      "logical_cpus": 22,
+      "memory_bytes": 68129243136,
+      "cpu_load_percent_at_receipt": 35.3
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.0",
+      "llvmlite": "0.50.0",
+      "hydrostochastics": "0.2.0",
+      "pythonnet": "3.1.0",
+      "pynumerics": "2.3.0.dev3",
+      "pytest-benchmark": "5.3.0"
+    },
+    "numerics": {
+      "version": "2.3.0-dev.3",
+      "assembly_version": "2.2.0.0",
+      "sha256": "fb1a02dbd108dd8c135735253a66f60573cc6ad0914c31158550e6197ac9b91c",
+      "source_commit": "ab0983a93e97a920379fdfdac4705713c90c374c",
+      "build_command": "dotnet build Numerics/Numerics.csproj -c Release -f net10.0 -p:Version=2.3.0-dev.3 -p:ContinuousIntegrationBuild=true (Windows, .NET SDK 10.0.400 on its bundled runtime 10.0.11)",
+      "loaded": {
+        "assembly_version": "2.2.0.0",
+        "informational_version": "2.3.0-dev.3+ab0983a93e97a920379fdfdac4705713c90c374c",
+        "sha256": "fb1a02dbd108dd8c135735253a66f60573cc6ad0914c31158550e6197ac9b91c"
+      }
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "e89be3cfcc30e83cfec823fea6e46c7baaf31198",
+        "dirty": false
+      }
+    }
+  },
+  "label": "sessions11-current",
+  "repeats": 5,
+  "stages_seconds": {
+    "frequency_curve_linked_lhs": 0.1036373998504132,
+    "frequency_curve_plain": 0.07578129996545613,
+    "sampler_sets": 0.007246699882671237,
+    "record_length_solve": 0.04662799998186529,
+    "expected_curve": 0.08513090014457703,
+    "fit_gev": 0.11660900013521314,
+    "stratification": 0.06815589987672865
+  },
+  "checks": {
+    "frequency_curve_linked_lhs": "a5520ee04f8551c0ecf123bf7a6d4609131e276b84a88a956730b6e7f537a6b8",
+    "frequency_curve_plain": "141255d63780ca5b21914156ec7619be01dfd8679de53d99e013dfe04f7adc03",
+    "sampler_sets": "5c91dcc53129266d9c4164647851594d347c28cc8ffe9343dcafdb47cff98333",
+    "record_length_solve": "0af3e091673fab4ef0ab03826856aec9abdff03284ce18df51ae40968504b8ed",
+    "expected_curve": "ffef2a90615b47ceaa45c17f8bfbc072ce3c822926a5a923beb7e79fa61c9806",
+    "fit_gev": "6572664dcfeaf0191e065d4d4ef960924c6aa346ce99fd54e32eabf693cb3fb1",
+    "stratification": "7a0f23579c29966319189b745eb22ce6042156dff9febbf28c8925b323543b31"
+  }
+}

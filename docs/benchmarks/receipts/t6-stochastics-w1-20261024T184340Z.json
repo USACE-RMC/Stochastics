@@ -1,0 +1,115 @@
+{
+  "task": "t6",
+  "side": "stochastics-w1",
+  "utc": "20261024T184340Z",
+  "environment": {
+    "machine": {
+      "system": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+      "logical_cpus": 22,
+      "memory_bytes": 68129243136,
+      "cpu_load_percent_at_receipt": 44.2
+    },
+    "python": {
+      "version": "3.14.3",
+      "implementation": "CPython"
+    },
+    "libraries": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "numba": "0.68.0",
+      "llvmlite": "0.50.0",
+      "hydrostochastics": "0.2.0",
+      "pythonnet": "3.1.0",
+      "pynumerics": "2.3.0.dev3",
+      "pytest-benchmark": "5.3.0"
+    },
+    "numerics": {
+      "version": "2.3.0-dev.3",
+      "assembly_version": "2.2.0.0",
+      "sha256": "fb1a02dbd108dd8c135735253a66f60573cc6ad0914c31158550e6197ac9b91c",
+      "source_commit": "ab0983a93e97a920379fdfdac4705713c90c374c",
+      "build_command": "dotnet build Numerics/Numerics.csproj -c Release -f net10.0 -p:Version=2.3.0-dev.3 -p:ContinuousIntegrationBuild=true (Windows, .NET SDK 10.0.400 on its bundled runtime 10.0.11)"
+    },
+    "revisions": {
+      "stochastics": {
+        "commit": "f1cc314dc4106dc4266a491253677a9c1cc20d7d",
+        "dirty": true
+      }
+    }
+  },
+  "describe": "stochastics.archive.mirror.stats.compute_storm_stats (1 workers) and rank_storms (strict profile), 72-hour windows every 24 h from 2015-01-01T00 to 2016-12-29T00, synthetic chunk cache of the same counts",
+  "inputs": {
+    "inputs.npz": {
+      "name": "inputs.npz",
+      "bytes": 862466632,
+      "sha256": "437f2328d26737e5fe73c1aab78cf92b8ba28dfa6a11e387ad88993ad19e585c"
+    },
+    "transposition.geojson": {
+      "name": "transposition.geojson",
+      "bytes": 633,
+      "sha256": "641b57683122b35ecd2e83d2c2ab082e98ab3958e25e14325e0664cbc6adfb56"
+    },
+    "watershed.geojson": {
+      "name": "watershed.geojson",
+      "bytes": 659,
+      "sha256": "1465f14b60b3e69c8228d95a0811ed14d22749270fabc234ea3da36d9dd6c620"
+    },
+    "workers": 1,
+    "repeats": 3,
+    "geometry": "built",
+    "geometry_fingerprint": "b1920c4ba925c0cfde0e07df4bd3c6ec4045e2a8b5d8c56752f9822d3b69066c"
+  },
+  "stages_seconds": {
+    "cache_write": 12.500031300005503,
+    "geometry": 1.5925599000183865,
+    "statistics": 3.176293099997565,
+    "ranking": 0.017892400035634637
+  },
+  "all_repeats_seconds": {
+    "cache_write": [
+      12.500031300005503
+    ],
+    "geometry": [
+      1.5925599000183865
+    ],
+    "statistics": [
+      3.176293099997565,
+      3.144040000042878,
+      3.2604971999535337
+    ],
+    "ranking": [
+      0.01585169997997582,
+      0.017892400035634637,
+      0.019618600024841726
+    ]
+  },
+  "outputs": {
+    "storm_stats_sha256": "5c98efb839de5f2669bd84945369216f3237bc0dedfa69a86a245da47f445dac",
+    "ranked_storms_sha256": "9d0361650c393f11edfef40f21a907fc3bd0cefe03bb2caf746074fb77868129"
+  },
+  "checks": {
+    "rows": 729,
+    "omitted": 0,
+    "stormhub-w1": {
+      "statistics_lines": 729,
+      "in_date_order": true,
+      "equal_lines": 728,
+      "differing_lines": [
+        "2015-10-09T00,0.0,0.05,0.19,-95.44374291383221,38.880874433106584"
+      ],
+      "strict_ranking_identical": false
+    },
+    "stormhub-w8": {
+      "statistics_lines": 729,
+      "in_date_order": false,
+      "equal_lines": 728,
+      "differing_lines": [
+        "2015-10-09T00,0.0,0.05,0.19,-95.44374291383221,38.880874433106584"
+      ],
+      "strict_ranking_identical": true
+    }
+  }
+}

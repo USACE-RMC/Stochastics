@@ -1,0 +1,383 @@
+{
+  "alias_map": {
+    "Benbrook_Lk": "Benbrook Lk",
+    "Clear_Fork_S030": "Clear_Fk_S030",
+    "Grapevine_Lk": "Grapevine_Reservoir",
+    "Joe_Pool_Lk": "Joe Pool Lk",
+    "Lake_Arlington_S010": "Village_Ck_S010"
+  },
+  "areas": {
+    "boundary_km2": 15707.517673044182,
+    "boundary_mi2": 6064.706478905974,
+    "containment": 1.000000000000007,
+    "dissolve_rel_gap": 4.4081544415634406e-07,
+    "dropped_dust_km2": 0.0027000120000197376,
+    "dropped_dust_parts": 3,
+    "filled_hole_count": 64,
+    "filled_hole_km2": 0.040053302242231546,
+    "p_hit_exact_polygon": 0.017077982965117023,
+    "subbasin_sum_km2": 15707.510747229519,
+    "worst_areamiles_rel_gap": 1.325549963929595e-10
+  },
+  "crs": {
+    "checks": "EPSG:5070",
+    "coordinate_decimals": 7,
+    "source": "USGS Albers, US survey feet (see prj)",
+    "staged": "CRS84 lon/lat"
+  },
+  "generator": "stage_geometry.py (trinity_above_dallas example)",
+  "grapevine_boundary": {
+    "area_km2": 1798.5717951855197,
+    "area_mi2": 694.4324524146909,
+    "generator": "stage_grapevine_boundary.py (trinity_above_dallas example)",
+    "hms_area_mi2": 694.608,
+    "hms_basin": "Grapevine Dam/2007_Mar_Jul.basin",
+    "hms_rel_gap": 0.0002527290001124974,
+    "source": "dissolve of the seven staged Grapevine subbasin polygons",
+    "subbasins": [
+      "Denton_Ck_S020",
+      "Denton_Ck_S010",
+      "Denton_Ck_S030",
+      "Denton_Ck_S040",
+      "Denton_Ck_S050",
+      "Grapevine_S010",
+      "Grapevine_Reservoir"
+    ]
+  },
+  "outputs": {
+    "grapevine-boundary.geojson": "e8cb0c6e1676d85700edbf99ad9167076ef1d0eb97ca1c236e8344e2f94d11fe",
+    "subbasins/Benbrook Lk.geojson": "6dde836926aa4df0666843d093c6cfe9566f2d1c8a552dc08fccb2c8f8fe7b2f",
+    "subbasins/Big_Bear_Ck_S010.geojson": "303cbe3eb1d1bf06587f3faf3cb8be9325886f05c7d759a852f0a2c44ea3198a",
+    "subbasins/Clear_Ck_S010.geojson": "a729592b2d8236005a7e1376d92b42eeaaba9aa2dca692d11920798ff12ab8bf",
+    "subbasins/Clear_Fk_S030.geojson": "2727cd86ce663389e08bb3d4c54eabaf1840ff246e3a233927bc6a2b5429ce20",
+    "subbasins/Clear_Fork_S010.geojson": "1062e103e1f2061f1aac54530aba17eb62d588df0e50e405908efb1a1e2bab3d",
+    "subbasins/Clear_Fork_S011.geojson": "7dc96c968b34d965d1aa6cad97ea127bc0ad0df3517cf289914a9342edeed3f9",
+    "subbasins/Clear_Fork_S012.geojson": "07ac0cc75750f2653abfabc0f3768be2f09f2ad2455c72afc14fc0b9051e4a5c",
+    "subbasins/Clear_Fork_S020.geojson": "55f403066cdb00168a7699af9c641fd90198eead516029c8d508316f6338de97",
+    "subbasins/Denton_Ck_S010.geojson": "2cbc0235c5be85cb24b9c66621406726082f51c3fc05eaf66b60717037a30af8",
+    "subbasins/Denton_Ck_S020.geojson": "b9904b8a56a5674dc695d8abd7a9960d8438caca31540680af737da584a4928e",
+    "subbasins/Denton_Ck_S030.geojson": "a31bf39057b19b370298aec2910d70b383f6592c2d3ce074f7e36bc0857b7621",
+    "subbasins/Denton_Ck_S040.geojson": "c1091c030c716e1298a2b6a4f84b30a4fbed1f9910917dbca754482b6ee20064",
+    "subbasins/Denton_Ck_S050.geojson": "c9e8d2591efab59bbc2b5f20e187bbee38602c65a84c205cea77306893e0b3ca",
+    "subbasins/Eagle_Mountain_S010.geojson": "2a3848598ef808752333492c9cea988ec7daf7c4180959bed5ac5827442c457d",
+    "subbasins/Elm_Fork_S010.geojson": "89502e0e7795bc398e788a55a8d4503c433abc7aa6015933b2b6713b72f10074",
+    "subbasins/Elm_Fork_S020.geojson": "5eec1ce1f72aa8d637eab3b8447720b43249ace140c237e99917b3730cf907a6",
+    "subbasins/Elm_Fork_S030.geojson": "bb4f7dc55d3ab24b21cc7b95abb173dce13675a8adbafe28bf78edfbaaabb890",
+    "subbasins/Elm_Fork_S040.geojson": "178e4e5dde1e2432769b2247385c7664a48697aa88e90c3343073afeb79d5585",
+    "subbasins/Grapevine_Reservoir.geojson": "82ea26a8f9df78d26947c550d4b9cdadf27fa55263a9a9f87425e8fbd83d078b",
+    "subbasins/Grapevine_S010.geojson": "ad8492c9432e0cd09350b7b73df0af7b25e24809a8ad255873079b2910983948",
+    "subbasins/Hickory_Ck_S010.geojson": "86231e002a9ce5386fd4cd70ad0a203bc30e4c93a0f72f8aa0e7286bdf1d1fb4",
+    "subbasins/Joe Pool Lk.geojson": "f5450b353d933aab1da6c17d0c02b390dce0681995c647ac41240e0e4903f48a",
+    "subbasins/Joe_Pool_S010.geojson": "fcbd3e367d2d35decf6e3199315da16206c6acd56c46be31cf1982795903c1ca",
+    "subbasins/Joe_Pool_S020.geojson": "5644d593236860dcd67702235eed47a745ba6b7988baaa892fef1bfa03a3be4c",
+    "subbasins/Lake_Worth_S010.geojson": "c2df668d254dd530648bea164bc53d29f56e78a09254e154b14c710832d91470",
+    "subbasins/Lewisville_Lk.geojson": "6ff362f3e735e14c8e7f9a2a30827dfb00638fa8f0122c1b78a313b8737f4e19",
+    "subbasins/Lewisville_S010.geojson": "9695aaa2d1b8cc87b12d4924ef83bbb5c40d179386c359dc1412adb0cc1c20a4",
+    "subbasins/Lewisville_S020.geojson": "847de7e76a1d446eb7db525933b5d2a88e849ef5fc498b76432bb56a9d9a5a06",
+    "subbasins/Little_Elm_Ck_S010.geojson": "ac9367a34644d21b2b492f7b795df4fb92464ae68865da0a276f1e4b9dff31b9",
+    "subbasins/Lk_Weatherford.geojson": "9271a55f38400416143e32999d6f735c733643d0bda92321bd5f0698afc5af66",
+    "subbasins/Lk_Weatherford_S010.geojson": "38eef7638922333015ff35eb26be901df7c20ff111af9bade8312f2e85cb7aa2",
+    "subbasins/Mountain_Ck_S010.geojson": "5b471fbf8f296abd21ba01c776ac15c7750a6ba2a770b42b639b32d3fdbcb754",
+    "subbasins/Pecan_Ck_S010.geojson": "ff193030c0e9754c7b983ada1fe9b14b9738ae2f0efd9c53ee2e54b112fa20bb",
+    "subbasins/Ray_Roberts_Lk.geojson": "e8e9cd75d7857ecee71f49359230a766ee50522f459260d29602d40c1b8560c7",
+    "subbasins/Ray_Roberts_S010.geojson": "298bd884640f8708efb185f70035148df53fd2612ceb41f4f399778f5bb7f1a1",
+    "subbasins/Ray_Roberts_S020.geojson": "ea55e3482e7ea0edd04a4e172ba6d6b98f2ca762751b34b5cb25acb490d1b432",
+    "subbasins/Ray_Roberts_S030.geojson": "682df45d5c44c01adfd1685678cc63f1964c0d91ce304fae21ed9ed522d04cef",
+    "subbasins/Trinity_River_S010.geojson": "a755eb34f961e1b5d2a90fddb45046599e4ae869dbb56c729695f6c8c2a0c93a",
+    "subbasins/Village_Ck_S010.geojson": "2d96131e98d5b8122975e74c21a83babb947545e0ef003ea48d7a3cccf44f120",
+    "subbasins/West_Fork_S010.geojson": "d251fbe968dae6788f34f57826f6668319bb05bd4133944f12d8f1bf599f80f7",
+    "subbasins/West_Fork_S020.geojson": "7e07d3cd0e7de7a3e70cc2ed0a01a3bca013e68617f68a35a5d96cc86b06121f",
+    "subbasins/West_Fork_S030.geojson": "862b51937e31c3a6227a882a51c185c8d15b54d457340e44b5a171dc1d2bb60a",
+    "subbasins/West_Fork_S040.geojson": "259013f6a84d63f81a01453060b1ea3ae649a6ad7f7aaf7fe043bdad5ec4728b",
+    "transposition-domain.geojson": "1eaf1f76a710192287b3554ad48a10406dea9865ad88a10cb17b0846d62e4dbe",
+    "watershed-boundary.geojson": "559918493ae33e307adb988e2ec3bb3d8af8e7e75298a38b4f12e63ee20816d4"
+  },
+  "sources": {
+    "basin_files": [
+      "2007_Mar_Jul.basin",
+      "2015_May6_Jul3.basin"
+    ],
+    "dbf": {
+      "path": "Trinity WAT Final Basins.dbf",
+      "sha256": "e3e90269c4e9898be35581adff01eb6e50a6b9684d069c0c0217e81714ef3671"
+    },
+    "prj": {
+      "path": "Trinity WAT Final Basins.prj",
+      "sha256": "24606cff5150dba59976ef6c3398afc857ad165f0ccd2d213632c52ecbe36550"
+    },
+    "shapefile": {
+      "path": "Trinity WAT Final Basins.shp",
+      "sha256": "7cd3899343ef39143ebcd0731b67b5aa815ec61ccdf2b0d9fd6ba117e09d676c"
+    },
+    "transposition_domain": {
+      "path": "transposition-domain.geojson",
+      "sha256": "1eaf1f76a710192287b3554ad48a10406dea9865ad88a10cb17b0846d62e4dbe"
+    }
+  },
+  "subbasins": {
+    "Benbrook Lk": {
+      "area_km2": 15.281270722084306,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Benbrook_Lk"
+    },
+    "Big_Bear_Ck_S010": {
+      "area_km2": 213.76346703091204,
+      "areamiles_attr": 82.5345366813,
+      "make_valid_applied": false,
+      "source_name": "Big_Bear_Ck_S010"
+    },
+    "Clear_Ck_S010": {
+      "area_km2": 763.0779970688731,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": true,
+      "source_name": "Clear_Ck_S010"
+    },
+    "Clear_Fk_S030": {
+      "area_km2": 315.41212754905683,
+      "areamiles_attr": 121.781304973,
+      "make_valid_applied": false,
+      "source_name": "Clear_Fork_S030"
+    },
+    "Clear_Fork_S010": {
+      "area_km2": 32.04283324922145,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Clear_Fork_S010"
+    },
+    "Clear_Fork_S011": {
+      "area_km2": 176.45201317457986,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Clear_Fork_S011"
+    },
+    "Clear_Fork_S012": {
+      "area_km2": 144.61078543167378,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Clear_Fork_S012"
+    },
+    "Clear_Fork_S020": {
+      "area_km2": 461.59016531202474,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": true,
+      "source_name": "Clear_Fork_S020"
+    },
+    "Denton_Ck_S010": {
+      "area_km2": 300.5526064010687,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Denton_Ck_S010"
+    },
+    "Denton_Ck_S020": {
+      "area_km2": 597.2433136902756,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Denton_Ck_S020"
+    },
+    "Denton_Ck_S030": {
+      "area_km2": 138.32517176198502,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Denton_Ck_S030"
+    },
+    "Denton_Ck_S040": {
+      "area_km2": 195.03169461666096,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Denton_Ck_S040"
+    },
+    "Denton_Ck_S050": {
+      "area_km2": 322.029405999527,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Denton_Ck_S050"
+    },
+    "Eagle_Mountain_S010": {
+      "area_km2": 636.5352301795796,
+      "areamiles_attr": 245.767629013,
+      "make_valid_applied": false,
+      "source_name": "Eagle_Mountain_S010"
+    },
+    "Elm_Fork_S010": {
+      "area_km2": 458.91635803303694,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": true,
+      "source_name": "Elm_Fork_S010"
+    },
+    "Elm_Fork_S020": {
+      "area_km2": 227.14725184728306,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Elm_Fork_S020"
+    },
+    "Elm_Fork_S030": {
+      "area_km2": 269.9657025847006,
+      "areamiles_attr": 104.234350413,
+      "make_valid_applied": true,
+      "source_name": "Elm_Fork_S030"
+    },
+    "Elm_Fork_S040": {
+      "area_km2": 307.0560691457026,
+      "areamiles_attr": 118.555002913,
+      "make_valid_applied": false,
+      "source_name": "Elm_Fork_S040"
+    },
+    "Grapevine_Reservoir": {
+      "area_km2": 28.008155166259886,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Grapevine_Lk"
+    },
+    "Grapevine_S010": {
+      "area_km2": 217.38234774512836,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Grapevine_S010"
+    },
+    "Hickory_Ck_S010": {
+      "area_km2": 441.7596702236092,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": true,
+      "source_name": "Hickory_Ck_S010"
+    },
+    "Joe Pool Lk": {
+      "area_km2": 26.283036818658207,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Joe_Pool_Lk"
+    },
+    "Joe_Pool_S010": {
+      "area_km2": 339.51401967311716,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": true,
+      "source_name": "Joe_Pool_S010"
+    },
+    "Joe_Pool_S020": {
+      "area_km2": 214.81816724361684,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": true,
+      "source_name": "Joe_Pool_S020"
+    },
+    "Lake_Worth_S010": {
+      "area_km2": 243.99188812466303,
+      "areamiles_attr": 94.205796005,
+      "make_valid_applied": false,
+      "source_name": "Lake_Worth_S010"
+    },
+    "Lewisville_Lk": {
+      "area_km2": 163.8232672104971,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Lewisville_Lk"
+    },
+    "Lewisville_S010": {
+      "area_km2": 412.6782739307484,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": true,
+      "source_name": "Lewisville_S010"
+    },
+    "Lewisville_S020": {
+      "area_km2": 366.60149746408774,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Lewisville_S020"
+    },
+    "Little_Elm_Ck_S010": {
+      "area_km2": 188.6785652017843,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": true,
+      "source_name": "Little_Elm_Ck_S010"
+    },
+    "Lk_Weatherford": {
+      "area_km2": 4.572980453328408,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Lk_Weatherford"
+    },
+    "Lk_Weatherford_S010": {
+      "area_km2": 277.0157862260766,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Lk_Weatherford_S010"
+    },
+    "Mountain_Ck_S010": {
+      "area_km2": 182.88668173420675,
+      "areamiles_attr": 70.6129421705,
+      "make_valid_applied": false,
+      "source_name": "Mountain_Ck_S010"
+    },
+    "Pecan_Ck_S010": {
+      "area_km2": 170.24709688946882,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Pecan_Ck_S010"
+    },
+    "Ray_Roberts_Lk": {
+      "area_km2": 124.26800006046983,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": false,
+      "source_name": "Ray_Roberts_Lk"
+    },
+    "Ray_Roberts_S010": {
+      "area_km2": 280.10721897250323,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": true,
+      "source_name": "Ray_Roberts_S010"
+    },
+    "Ray_Roberts_S020": {
+      "area_km2": 323.9311569822667,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": true,
+      "source_name": "Ray_Roberts_S020"
+    },
+    "Ray_Roberts_S030": {
+      "area_km2": 380.1104866751578,
+      "areamiles_attr": 0.0,
+      "make_valid_applied": true,
+      "source_name": "Ray_Roberts_S030"
+    },
+    "Trinity_River_S010": {
+      "area_km2": 32.29932150187785,
+      "areamiles_attr": 12.470841467,
+      "make_valid_applied": false,
+      "source_name": "Trinity_River_S010"
+    },
+    "Village_Ck_S010": {
+      "area_km2": 370.74841107963124,
+      "areamiles_attr": 143.146760117,
+      "make_valid_applied": true,
+      "source_name": "Lake_Arlington_S010"
+    },
+    "West_Fork_S010": {
+      "area_km2": 2837.9581236398208,
+      "areamiles_attr": 1095.74176134,
+      "make_valid_applied": true,
+      "source_name": "West_Fork_S010"
+    },
+    "West_Fork_S020": {
+      "area_km2": 1592.993893827885,
+      "areamiles_attr": 615.058373243,
+      "make_valid_applied": false,
+      "source_name": "West_Fork_S020"
+    },
+    "West_Fork_S030": {
+      "area_km2": 796.8809246079827,
+      "areamiles_attr": 307.677444712,
+      "make_valid_applied": false,
+      "source_name": "West_Fork_S030"
+    },
+    "West_Fork_S040": {
+      "area_km2": 114.91831197842353,
+      "areamiles_attr": 44.3702102891,
+      "make_valid_applied": false,
+      "source_name": "West_Fork_S040"
+    }
+  },
+  "tools": {
+    "numpy": "2.5.3",
+    "pyproj": "3.8.0",
+    "python": "3.14.3",
+    "shapely": "2.1.2"
+  }
+}

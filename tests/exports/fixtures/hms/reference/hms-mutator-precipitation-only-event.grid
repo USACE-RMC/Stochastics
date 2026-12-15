@@ -1,0 +1,23 @@
+Grid Manager: precipitation-only
+     Version: 4.11
+     Filepath Separator: /
+End:
+
+Grid: 19790302_72hr_st1_r002
+     Grid Type: Precipitation
+     Last Modified Date: 22 October 2026
+     Last Modified Time: 09:15:00
+     Reference Height Units: Meters
+     Reference Height: 10.0
+     Data Source Type: External DSS
+     Variant: Variant-1
+       Last Variant Modified Date: 22 October 2026
+       Last Variant Modified Time: 09:15:00
+       Default Variant: Yes
+       DSS File Name: data/Storm.dss
+       DSS Pathname: /SHG4K/TRINITY/PRECIPITATION/02MAR1979:2300/03MAR1979:2400/AORC/
+     End Variant: Variant-1
+     Use Lookup Table: No
+     Storm Center X: -458457.3120136151
+     Storm Center Y: 3531822.6285507767
+End:
