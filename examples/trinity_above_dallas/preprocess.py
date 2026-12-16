@@ -60,11 +60,10 @@ def load_config() -> dict:
 
 
 def data_root(cfg: dict) -> Path:
+    """Return the machine data root: the folder the environment variable names, else the default."""
     import os
 
-    from stochastics._earlier_identifiers import data_directory
-
-    return data_directory(os.environ, cfg["paths"]["data_root_env"], cfg["paths"]["data_root_default"])
+    return Path(os.environ.get(cfg["paths"]["data_root_env"]) or cfg["paths"]["data_root_default"]).expanduser()
 
 
 def read_commented_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:

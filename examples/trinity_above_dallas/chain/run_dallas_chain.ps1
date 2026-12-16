@@ -42,11 +42,8 @@ function Test-StepInRange([string]$Name) {
 $ErrorActionPreference = 'Stop'
 # The repository root is three levels above this script (examples/trinity_above_dallas/chain).
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
-# The machine data root: STOCHASTICS_TRINITY_DIR when set, else ~/stochastics-data (read as an earlier version set
-# it up when only that exists: stochastics._earlier_identifiers.data_directory).
-$Root = & (Join-Path $RepoRoot '.venv\Scripts\python.exe') -c ("import os; from stochastics._earlier_identifiers " +
-    "import data_directory; print(data_directory(os.environ, 'STOCHASTICS_TRINITY_DIR', '~/stochastics-data'))")
-if ($LASTEXITCODE -ne 0 -or -not $Root) { throw 'Could not resolve the machine data root' }
+# The machine data root: STOCHASTICS_TRINITY_DIR when set, else ~/stochastics-data.
+$Root = if ($env:STOCHASTICS_TRINITY_DIR) { $env:STOCHASTICS_TRINITY_DIR } else { Join-Path $HOME 'stochastics-data' }
 $Dir = Join-Path $Root 'trinity-dallas'
 $Cache = Join-Path $Root 'cache'
 # The staged geometry (the HEC-HMS model's basin and domain, copied byte for byte).

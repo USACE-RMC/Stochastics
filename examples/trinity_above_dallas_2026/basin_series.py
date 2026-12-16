@@ -25,8 +25,6 @@ import sys
 import time
 from pathlib import Path
 
-from stochastics._earlier_identifiers import data_directory
-
 import numpy as np
 
 from stochastics.gridded._files import canonical_json_bytes, write_atomically
@@ -47,7 +45,7 @@ from _timings import record as timing  # noqa: E402
 
 FIRST_STAMP = "1979-02-01T01"
 LAST_STAMP = "2024-12-31T23"
-DEFAULT_CACHE = data_directory({}, "", "~/stochastics-data") / "cache"
+DEFAULT_CACHE = Path("~/stochastics-data").expanduser() / "cache"
 
 
 def load_basin(gis: Path, cache: ChunkCache):

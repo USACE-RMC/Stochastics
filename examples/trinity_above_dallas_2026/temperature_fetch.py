@@ -24,8 +24,6 @@ import sys
 import time
 from pathlib import Path
 
-from stochastics._earlier_identifiers import data_directory
-
 from stochastics.gridded.aorc import PRECIPITATION_VARIABLE, TEMPERATURE_VARIABLE
 from stochastics.gridded.cache import ChunkCache
 from stochastics.gridded.fetch import StoreFetcher
@@ -60,7 +58,8 @@ def temperature_keys(cache: ChunkCache, geometry_path: Path) -> dict[int, list[s
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=("budget", "fetch"))
-    parser.add_argument("--geometry", type=Path, default=data_directory({}, "", "~/stochastics-data") / "trinity" / "trinity.geometry")
+    parser.add_argument("--geometry", type=Path,
+                        default=Path("~/stochastics-data").expanduser() / "trinity" / "trinity.geometry")
     parser.add_argument("--cache-dir", type=Path, default=None)
     parser.add_argument("--workers", type=int, default=32)
     parser.add_argument("--report", type=Path, default=None)

@@ -16,12 +16,9 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
-from stochastics._earlier_identifiers import environment_value
-
 __all__ = ["LOCKS", "LockBusy", "held", "present", "release_held"]
 
-LOCKS = Path(environment_value(os.environ, "STOCHASTICS_LOCKS")) if environment_value(os.environ, "STOCHASTICS_LOCKS") \
-    else None
+LOCKS = Path(os.environ["STOCHASTICS_LOCKS"]) if os.environ.get("STOCHASTICS_LOCKS") else None
 """The lock folder, from ``STOCHASTICS_LOCKS``; None when it is unset."""
 
 
