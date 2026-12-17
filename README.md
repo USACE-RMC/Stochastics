@@ -1,6 +1,7 @@
 # Stochastics
 
 [![CI](https://github.com/USACE-RMC/Stochastics/actions/workflows/ci.yml/badge.svg)](https://github.com/USACE-RMC/Stochastics/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/1491855732.svg)](https://zenodo.org/badge/latestdoi/1491855732)
 [![License: 0BSD](https://img.shields.io/badge/License-0BSD-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue.svg)](#supported-python-versions)
 [![.NET runtime](https://img.shields.io/badge/.NET%20runtime-10-blue.svg)](#installation)
