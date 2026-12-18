@@ -33,6 +33,10 @@ authors:
     email: "cole.h.smith@usace.army.mil"
     affiliation: "U.S. Army Corps of Engineers, Risk Management Center, Lakewood, Colorado, USA"
     orcid: "https://orcid.org/0000-0002-4651-9890"
+  - family-names: "Lehman"
+    given-names: "William"
+    affiliation: "U.S. Army Corps of Engineers, Hydrologic Engineering Center, Davis, California, USA"
+    orcid: "https://orcid.org/0000-0002-5816-8442"
 contact:
   - family-names: "Smith"
     given-names: "C. Haden"

@@ -45,6 +45,16 @@
         "@type": "Organization",
         "name": "U.S. Army Corps of Engineers, Risk Management Center, Lakewood, Colorado, USA"
       }
+    },
+    {
+      "@type": "Person",
+      "givenName": "William",
+      "familyName": "Lehman",
+      "@id": "https://orcid.org/0000-0002-5816-8442",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "U.S. Army Corps of Engineers, Hydrologic Engineering Center, Davis, California, USA"
+      }
     }
   ],
   "funder": {
