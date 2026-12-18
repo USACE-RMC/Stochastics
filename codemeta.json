@@ -50,6 +50,7 @@
       "@type": "Person",
       "givenName": "William",
       "familyName": "Lehman",
+      "email": "william.p.lehman@usace.army.mil",
       "@id": "https://orcid.org/0000-0002-5816-8442",
       "affiliation": {
         "@type": "Organization",
