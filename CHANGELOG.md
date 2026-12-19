@@ -6,6 +6,23 @@ All notable changes to this project are documented in this file. The format foll
 identifiers and versions ([Data contracts](docs/contracts.md)); a package release never changes the bytes
 of an existing contract version.
 
+## 0.1.1 - Unreleased (alpha)
+
+### Fixed
+
+- Water-year cell estimates for stratified SST and rainfall-frequency recipes retain the full within-bin
+  importance correction. Point estimates and year resampling use the design's bin probabilities. Ordinary
+  estimation refuses a conditional pattern ratio when the magnitude correction is self-normalized.
+- Ordered probability slices are assigned with a separate seeded shuffle within each stratum. Regenerate
+  affected multi-cell recipes before routing. Existing event rows and forcing draws keep their order.
+- Dated rainfall-frequency recipes can read antecedent conditions from their assigned water years.
+  Lay out cells before drawing initial conditions or fragility capacities. Reassigning existing draws
+  to different years is refused. Estimate with the source recipe when routing through a view.
+- Automatic CLI postprocessing respects the recipe's water years, pseudo-years and annual or Poisson law.
+  Parent-event products supply their saved event rate and probability boundaries. The Poisson cell
+  estimator refuses to replace an explicitly different arrival law.
+- Event effective size handles both zero target mass and contributions whose squares underflow.
+
 ## 0.1.0 - 2026-12-16 (alpha)
 
 The first public release of Stochastics (distribution `hydrostochastics`, import package and command `stochastics`).

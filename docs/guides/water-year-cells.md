@@ -103,8 +103,13 @@ fragile = add_fragility(warm, structures)
 curve = estimate_cells(values=responses, levels=levels, rate=arrival_rate, **cell_inputs(fragile))
 ```
 
-The layout draws nothing: each stratum's rows are split over the cells by largest remainder of an allocation
-(equal by default) and dealt round-robin over the pseudo-years. The allocation sets only the sampling effort;
-every water year keeps its target mass. The initial conditions of a laid recipe come from its own cells' water years
-(`cell_years(laid)`, the default): another layout, or `per_year=False`, is refused, and the post-processor's
-`WaterYearCells` measure refuses a pseudo-year count other than the layout's.
+The layout splits each stratum by largest remainder of the allocation (equal by default) and deals indices
+round-robin over pseudo-years. Ordered probability slices use a separate seeded shuffle before the split.
+Every water year keeps equal target mass even with unequal sampling effort. Attach initial conditions and
+capacities after the layout. Use `per_year=True` to read the assigned water years and match the layout's
+pseudo-year count in `WaterYearCells`.
+
+For breach probability, compare each routed load with its shared capacity and pass the event indicators as
+`values` with `levels=[0.5]`. Use the annual law for rainfall-frequency and annual SST strata. For SST events
+use the Poisson law with the event rate. A pseudo-year contains integration samples, so treating any hit
+among those samples as an annual failure makes the estimate depend on the simulation budget.

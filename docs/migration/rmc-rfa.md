@@ -53,7 +53,7 @@ event by event:
   threshold, each with the following high-pool days, before taking monthly percentiles. Both differ from RFA 1.1's
   code where that code departs from its manual.
 
-## Not available in 0.1.0
+## Not available in 0.1.1
 
 - The Log Gumbel and Log GEV families (a Gumbel or GEV curve in the logarithm of flow) have no curve family of their
   own. Log Normal and Log Pearson Type III take their log base (`stochastics.frequency.ensemble.LOG_BASE_FAMILIES`).

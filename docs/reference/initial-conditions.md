@@ -57,8 +57,9 @@ warm = add_initial_conditions(dated, None, record)             # D' around each 
 ```
 
 The event dates then serve as the driver dates of the initial conditions, exactly as storm dates do for storm
-transposition. One water year per synthetic year and depth-weighted state pools belong to storm transposition and are
-refused for rainfall-frequency recipes.
+transposition. For shared record years, apply `lay_cells` to the dated recipe first. Then call
+`add_initial_conditions(laid, None, record, per_year=True)` to restrict each draw to its assigned water year.
+Without a cell layout, rainfall frequency reads states per event. Depth-weighted state pools still require SST.
 
 ## Temperature at the event date
 
