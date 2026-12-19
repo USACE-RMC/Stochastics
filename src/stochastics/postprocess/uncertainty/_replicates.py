@@ -24,7 +24,8 @@ storms, ``F_y = sum_{j in y} f_j``, so the rate scales by the selection mass the
   per synthetic year, ``n_t log(lambda_b / lambda) - (lambda_b - lambda)`` under the Poisson law and
   ``log P_b(n_t) - log P(n_t)`` under the target count law (at means ``lambda_b`` and ``lambda``), self-normalized
   over the years;
-- annual maxima: each year weighs the product of its events' multiplicities, self-normalized over the years;
+- annual maxima: each year's baseline likelihood times the product of its event multiplicities,
+  self-normalized over years. A zero factor removes the year. With no remaining mass the replicate is empty.
 - water-year cells (``measures.WaterYearCells``): the block is the record water year, which is the cell. A
   replicate keeps each drawn cell's pseudo-years and events intact, and its AEP at a level is the multiplicity-weighted
   mean of the cells' annual probabilities, ``sum_c m_c a_c / sum_c m_c`` with ``a_c = 1 - exp(-lambda_b P_c)`` under
@@ -53,6 +54,7 @@ from stochastics.postprocess.measures import (
     StratifiedAnnual,
     WaterYearCells,
     _invert_on_grid,
+    _validate_layout,
 )
 from stochastics.postprocess.table import (
     CHANNEL_MISSING,
@@ -207,6 +209,9 @@ class ReplicateContext:
         """
         if not isinstance(measure, _MEASURES):
             raise ValueError(f"Replicate reads support the five frequency measures; got {type(measure).__name__}.")
+        _validate_layout(table, measure)
+        if isinstance(measure, PoissonEvents) and getattr(measure.target_arrivals, "family", None) == "water-year-coupled":
+            raise ValueError("Coupled count replicates need class likelihoods. A total count alone is insufficient.")
         column = table.target_column(target)
         rows = table.realization_rows(realization)
         channel = table.channel[rows, column]
@@ -238,6 +243,8 @@ class ReplicateContext:
             raise ValueError(f"The {measure.name} replicates need the table's annualizing rate.")
         annual = isinstance(measure, (PoissonEvents, AnnualMaximum))
         years = YearTable.from_table(table).years if annual else 0
+        if annual and np.any((table.year_id[rows] < 0) | (table.year_id[rows] >= years)):
+            raise ValueError(f"Every event of an annual measure needs a year_id in [0, {years}).")
         return cls(measure=measure, values=values, routed=channel == CHANNEL_ROUTED, weights=weights, log_weights=table.log_weight[rows].copy(),
                    blocks=block, year_id=table.year_id[rows].astype(np.int64), years=years, rate=rate,
                    storm_counts=storm_counts, active=channel != CHANNEL_NONE,
@@ -325,8 +332,37 @@ def _held(model: object, rate: float) -> float:
     return min(rate, bound) if bound is not None and rate > 0.0 else rate
 
 
+def _cell_quantiles(cells: _Cells, pi: np.ndarray, m_cell: np.ndarray, rate: float,
+                    aeps: np.ndarray) -> np.ndarray:
+    """Accumulate strict annual tail jumps at the routed values, independently of the reporting grid."""
+    inputs = cells.measure.inputs(cells.weights, cells.log_weights, cells.strata, cells.cells, cells.cell_count,
+                                  raw_weights=cells.raw_weights, weight_scope=cells.weight_scope)
+    strata, weights = inputs["strata"], inputs["weights"]
+    key = cells.cells * pi.size + strata
+    ordinary = cells.measure.normalization == "ordinary"
+    norm = np.bincount(key, weights=None if ordinary else weights)
+    mass = pi[strata] * weights / np.where(norm[key] > 0, norm[key], 1.0)
+    keep = (cells.channel == CHANNEL_ROUTED) & (mass > 0) & (m_cell[cells.cells] > 0)
+    if not keep.any():
+        return np.zeros(aeps.size)
+    values, jumps, cell = cells.values[keep], mass[keep], cells.cells[keep]
+    order = np.argsort(-values, kind="stable")
+    values, jumps, cell = values[order], jumps[order], cell[order]
+    if cells.measure.count_law == "poisson":
+        # The increment for a jump d after tail mass s is exp(-rate*s) * (1-exp(-rate*d)).
+        by_cell = np.argsort(cell, kind="stable")
+        for rows in np.split(by_cell, np.flatnonzero(np.diff(cell[by_cell])) + 1):
+            intensity = rate * jumps[rows]
+            before = np.r_[0.0, np.cumsum(intensity[:-1])]
+            jumps[rows] = np.exp(-before) * -np.expm1(-intensity)
+    starts = np.r_[0, np.flatnonzero(np.diff(values)) + 1]
+    cumulative = np.cumsum(np.add.reduceat(jumps * m_cell[cell], starts)) / m_cell.sum()
+    support = np.r_[values[starts], min(0.0, values[-1])]
+    return support[np.searchsorted(cumulative, aeps, side="right")]
+
+
 def _cell_read(context: ReplicateContext, multiplicities: np.ndarray, retained_years: int, levels: np.ndarray,
-               aeps: np.ndarray) -> tuple[np.ndarray, np.ndarray, float, float]:
+               aeps: np.ndarray, atoms: bool) -> tuple[np.ndarray, np.ndarray, float, float]:
     """Read one water-year cell replicate: the multiplicity-weighted mean of the cells' annual probabilities."""
     cells = context.cells
     shares, sums, masses = cells.read(levels)
@@ -349,7 +385,10 @@ def _cell_read(context: ReplicateContext, multiplicities: np.ndarray, retained_y
         # No drawn year holds a cell: no event, as a zero-occurrence replicate of the other measures reads.
         return np.zeros(levels.size), np.zeros(aeps.size), rate, 0.0
     aep = (m_cell / weight) @ annual
-    level, _ = _invert_on_grid(levels, aep, aeps)
+    if atoms:
+        level = _cell_quantiles(cells, pi, m_cell, rate, aeps)
+    else:
+        level, _ = _invert_on_grid(levels, aep, aeps)
     drawn = m_cell[cells.cells] > 0.0
     routed = drawn & (cells.channel == CHANNEL_ROUTED)
     ceiling = float(cells.values[routed].max()) if bool(routed.any()) else 0.0
@@ -357,7 +396,7 @@ def _cell_read(context: ReplicateContext, multiplicities: np.ndarray, retained_y
 
 
 def replicate_read(context: ReplicateContext, multiplicities: np.ndarray, retained_years: int, levels: np.ndarray,
-                   aeps: np.ndarray) -> tuple[np.ndarray, np.ndarray, float, float]:
+                   aeps: np.ndarray, *, cell_atoms: bool = False) -> tuple[np.ndarray, np.ndarray, float, float]:
     """Read one replicate: AEP at the levels and the level at the AEPs by the atom inversion.
 
     Parameters
@@ -372,6 +411,9 @@ def replicate_read(context: ReplicateContext, multiplicities: np.ndarray, retain
         The level grid.
     aeps : numpy.ndarray
         The AEP grid.
+    cell_atoms : bool, optional
+        Read the cell law by its annual jumps for bootstrap and deletion intervals. The default reproduces
+        assembly's grid interpolation for direct point-curve comparisons.
 
     Returns
     -------
@@ -385,7 +427,7 @@ def replicate_read(context: ReplicateContext, multiplicities: np.ndarray, retain
         The replicate's largest supported value.
     """
     if context.cells is not None:
-        return _cell_read(context, multiplicities, retained_years, levels, aeps)
+        return _cell_read(context, multiplicities, retained_years, levels, aeps, cell_atoms)
     m_event = np.where(context.blocks >= 0, multiplicities[np.maximum(context.blocks, 0)], 0).astype(np.float64)
     rate = replicate_rate(context, multiplicities, retained_years)
     measure = context.measure
@@ -411,34 +453,34 @@ def replicate_read(context: ReplicateContext, multiplicities: np.ndarray, retain
     years = context.years
     active = context.active
     maxima = year_maxima(context.year_id, np.where(context.routed, context.values, -np.inf), active, years)
+    with np.errstate(divide="ignore"):
+        event_logs = context.log_weights + np.log(m_event)
+    year_logs = np.zeros(years)
     if isinstance(measure, PoissonEvents):
         mean_ratio = context.catalog_years.mark_law_mean(multiplicities)
-        with np.errstate(divide="ignore"):
-            event_logs = context.log_weights + np.log(m_event) - (math.log(mean_ratio) if mean_ratio > 0 else 0.0)
-        year_logs = np.zeros(years)
-        np.add.at(year_logs, context.year_id[active], event_logs[active])
+        if mean_ratio > 0.0:
+            event_logs -= math.log(mean_ratio)
+    np.add.at(year_logs, context.year_id[active], event_logs[active])
+    if isinstance(measure, PoissonEvents):
         counts = np.bincount(context.year_id[active], minlength=years).astype(np.float64)
         base = context.rate
         if model is not None:
             # The count likelihood ratio of the target count law at the replicate's and the table's means.
-            with np.errstate(divide="ignore"):
-                denominator = np.log(np.asarray(model.with_mean(base).count_pmf(counts.astype(np.int64))))
-                if rate > 0.0:
-                    numerator = np.log(np.asarray(model.with_mean(rate).count_pmf(counts.astype(np.int64))))
-                else:
-                    numerator = np.where(counts > 0, -np.inf, 0.0)
-            year_logs += numerator - denominator
+            indices = counts.astype(np.int64)
+            denominator = model.with_mean(base)._log_pmf(indices)
+            if np.any(~np.isfinite(denominator) & np.isfinite(year_logs)):
+                raise ValueError("A sampled count has no support under the baseline count law.")
+            numerator = model.with_mean(rate)._log_pmf(indices) if rate > 0.0 else np.where(counts > 0, -np.inf, 0.0)
+            supported = np.isfinite(year_logs)
+            year_logs[supported] += numerator[supported] - denominator[supported]
         elif rate > 0.0:
             year_logs += counts * math.log(rate / base) - (rate - base)
         else:
             year_logs = np.where(counts > 0, -np.inf, year_logs - (rate - base))
-        finite = np.isfinite(year_logs)
-        weights = np.zeros(years)
-        if finite.any():
-            weights[finite] = np.exp(year_logs[finite] - year_logs[finite].max())
-    else:
-        weights = np.ones(years)
-        np.multiply.at(weights, context.year_id[active], m_event[active])
+    finite = np.isfinite(year_logs)
+    weights = np.zeros(years)
+    if finite.any():
+        weights[finite] = np.exp(year_logs[finite] - year_logs[finite].max())
     total = float(weights.sum())
     if total == 0.0:
         return np.zeros(levels.size), np.zeros(aeps.size), rate, 0.0

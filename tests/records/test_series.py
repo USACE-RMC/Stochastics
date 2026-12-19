@@ -239,3 +239,12 @@ def test_gather_draws_every_series_by_one_chain() -> None:
     # Assert
     np.testing.assert_array_equal(gathered["rain"], chain.indices.astype(np.float64))
     np.testing.assert_array_equal(gathered["sites"], record["sites"][chain.indices])
+
+
+def test_water_year_keys_reject_nat_and_fractional_months():
+    from stochastics.records.series import water_years
+
+    with pytest.raises(ValueError, match="NaT"):
+        water_years(["NaT"])
+    with pytest.raises(ValueError, match="start_month"):
+        water_years(["2000-10-01"], start_month=10.1)

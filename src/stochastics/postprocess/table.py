@@ -74,6 +74,9 @@ def _int_column(values: object, n: int, name: str, fill: int, dtype: type = np.i
         raise ValueError(f"{name} must be one-dimensional with {n} entries; got shape {array.shape}.")
     if array.size and array.dtype.kind not in "iu":
         raise TypeError(f"{name} must hold integers; got dtype {array.dtype}.")
+    bounds = np.iinfo(dtype)
+    if array.size and (int(array.min()) < bounds.min or int(array.max()) > bounds.max):
+        raise ValueError(f"{name} must fit in {np.dtype(dtype)}.")
     return array.astype(dtype, copy=True)
 
 
@@ -213,11 +216,13 @@ class EventTable:
         for name in ("channel", "values"):
             if np.shape(getattr(self, name)) != (n, k):
                 raise ValueError(f"{name} must have shape ({n}, {k}); got {np.shape(getattr(self, name))}.")
-        if n > 1 and not bool(np.all(np.diff(self.event_index) > 0)):
+        if np.any(np.isnan(self.log_weight) | np.isposinf(self.log_weight)):
+            raise ValueError("log_weight must be finite or -inf for a draw of zero likelihood.")
+        if n > 1 and not bool(np.all(self.event_index[1:] > self.event_index[:-1])):
             raise ValueError("event_index must be strictly ascending.")
-        if n > 1 and not bool(np.all(np.diff(self.realization_id) >= 0)):
+        if n > 1 and not bool(np.all(self.realization_id[1:] >= self.realization_id[:-1])):
             raise ValueError("The rows of each realization must be contiguous (realization_id non-decreasing).")
-        if not bool(np.all(np.isin(self.channel, _CHANNELS))):
+        if self.channel.dtype.kind not in "iuf" or not np.all(np.isin(self.channel, _CHANNELS)):
             raise ValueError(f"channel codes must be among {_CHANNELS}.")
         if not bool(np.all(np.isfinite(self.weight) & (self.weight >= 0.0))):
             raise ValueError("Event weights must be finite and non-negative.")
@@ -402,7 +407,9 @@ class EventTable:
             value is finite and missing where it is NaN.
         stratum_id, realization_id, event_index, log_weight, year_id, block_id, storm_id, placement_id : array_like, optional
             The per-event columns; defaults: stratum 0, realization 0, ``event_index`` 0..n-1, log weight 0,
-            year and block -1, storm and placement -1.
+            year and block -1, storm and placement -1. Annual and IID reads sum log likelihood ratios per
+            year. Supply them explicitly for unequal row weights, including explicit zeros for nominal sampling.
+            The contribution column ``weight`` is never interpreted as an annual likelihood ratio.
         multiplier, stratum_mass : array_like, optional
             Per-event floats; default NaN.
         design, mode, weight_scope, normalization : str, optional
@@ -447,6 +454,9 @@ class EventTable:
         if len(names) != k:
             raise ValueError(f"{len(names)} target ids were given for {k} value columns.")
         w = _float_column(weight, n, "weight", 0.0)
+        if log_weight is None and weight_scope in ("annual-maximum", "nominal-year", "iid-event") and n \
+                and np.any(w != w[0]):
+            raise ValueError("Supply log_weight for unequal weights in annual or IID reads (zeros for nominal draws).")
         if channel is None:
             cells = np.where(np.isnan(array), CHANNEL_MISSING, CHANNEL_ROUTED).astype(np.int8)
         else:
@@ -455,6 +465,8 @@ class EventTable:
                 cells = np.repeat(cells[:, None], k, axis=1)
             if cells.shape != (n, k):
                 raise ValueError(f"channel must have shape ({n},) or ({n}, {k}); got {cells.shape}.")
+            if cells.dtype.kind not in "iuf" or not np.all(np.isin(cells, _CHANNELS)):
+                raise ValueError(f"channel codes must be among {_CHANNELS}.")
             cells = cells.astype(np.int8, copy=True)
             cells[(cells == CHANNEL_ROUTED) & np.isnan(array)] = CHANNEL_MISSING
         array = np.where(cells == CHANNEL_ROUTED, array, np.nan)

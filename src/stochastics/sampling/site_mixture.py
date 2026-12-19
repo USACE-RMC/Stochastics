@@ -328,6 +328,9 @@ class SiteMixture:
         proposal = p * ratio
         cumulative = np.cumsum(proposal)
         cumulative = cumulative / cumulative[-1]
+        if np.any((p > 0.0) & (np.diff(cumulative, prepend=0.0) <= 0.0)):
+            raise ValueError("Positive nominal mass lost at cumulative double precision. Increase the defensive "
+                             "share or adjust the band shares.")
         for array in (p, ratio, cumulative):
             array.flags.writeable = False
         return cls(nominal=p, ratio=ratio, axes=names, shares=alpha, defensive=delta, tops=cuts,

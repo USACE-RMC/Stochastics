@@ -41,8 +41,9 @@ The count law enters the annual link only. The ERL stays one scalar; nothing her
 a depth or a quantile beyond the link itself.
 
 ``fit_arrival_model`` fits ``lambda`` jointly with the count parameters from per-water-year class counts at a
-reference scale (``year_class_counts``), with profile-likelihood intervals and the likelihood-ratio test of the
-Poisson boundary (null ``chi2_0 / 2 + chi2_1 / 2``); ``bootstrap_arrival_fits`` refits per year-block replicate
+reference scale (``year_class_counts``). Rate intervals depend on the family. In particular, binomial
+rate limits hold the fitted trial count fixed. The negative binomial test of the Poisson boundary uses
+the null ``chi2_0 / 2 + chi2_1 / 2``. ``bootstrap_arrival_fits`` refits per year-block replicate
 (the full uncertainty; a frozen model is the conditional one, which its provenance declares); ``iid_mark_test`` is
 the test of the shared-frailty (iid-mark) hypothesis across disjoint classes. ``require_same_count_law`` refuses
 count-law importance sampling, ``require_poisson`` the Poisson-GPD to GEV conversion under another family.
@@ -70,7 +71,7 @@ from pynumerics.mathematics import log_sum_exp
 from pynumerics.multivariate import Multinomial
 from pynumerics.optimization import BrentSearch
 from pynumerics.roots import brent_solve
-from pynumerics.special import inverse_lower_incomplete_gamma, log_gamma
+from pynumerics.special import inverse_lower_incomplete_gamma, log_beta, log_gamma
 
 from stochastics._dotnet import format_double
 from stochastics.random import generator
@@ -195,11 +196,16 @@ def _negative_binomial_log_pmf(counts: np.ndarray, mean: float, shape: float) ->
 
 def _binomial_log_pmf(counts: np.ndarray, trials: int, probability: float) -> np.ndarray:
     """Return the Binomial(trials, probability) log masses of integer counts."""
-    n = np.asarray(counts, dtype=np.float64)
+    raw = np.asarray(counts, dtype=np.float64)
+    n = np.clip(raw, 0., trials)
+    if trials >= 10_000:
+        # (N+1) B(k+1,N-k+1) = 1 / choose(N,k). Avoid subtracting nearly equal large log-gammas.
+        log_choose = -math.log1p(trials) - log_beta(n + 1., trials - n + 1.)
+    else:
+        log_choose = log_gamma(trials + 1.) - log_gamma(n + 1.) - log_gamma(trials - n + 1.)
     with np.errstate(divide="ignore", invalid="ignore"):
-        out = (log_gamma(trials + 1.0) - log_gamma(n + 1.0) - log_gamma(trials - n + 1.0)
-               + xlogy(n, probability) + xlog1py(trials - n, -probability))
-    return np.where((n < 0) | (n > trials), -np.inf, out)
+        out = log_choose + xlogy(n, probability) + xlog1py(trials - n, -probability)
+    return np.where((raw < 0) | (raw > trials), -np.inf, out)
 
 
 def _log_mean_exp(logs: np.ndarray, count: int) -> np.ndarray:
@@ -208,7 +214,13 @@ def _log_mean_exp(logs: np.ndarray, count: int) -> np.ndarray:
     if values.shape[-1] == 0:
         return np.full(values.shape[:-1], -np.inf)
     rows = log_sum_exp(values.reshape(-1, values.shape[-1]), axis=-1)
-    return rows.reshape(values.shape[:-1]) - math.log(count)
+    result = rows.reshape(values.shape[:-1]) - math.log(count)
+    # Near one, subtracting log(count) loses the entire exceedance probability.
+    small = np.all(np.abs(values) < 0.5, axis=-1)
+    if np.any(small):
+        result = np.array(result, copy=True)
+        result[small] = np.log1p(np.expm1(values[small]).mean(axis=-1))
+    return result
 
 
 def _poisson_counts(means: np.ndarray, u: np.ndarray) -> np.ndarray:
@@ -438,7 +450,7 @@ class _CountModel:
         float or numpy.ndarray
             The masses.
         """
-        values = np.asarray(counts, dtype=np.int64)
+        values = _discrete_counts(counts, "counts")
         return _out(np.exp(self._log_pmf(values)), values.ndim == 0)
 
     def count_log_likelihood(self, counts: Any) -> float:
@@ -454,7 +466,7 @@ class _CountModel:
         float
             The summed log masses.
         """
-        return float(np.sum(self._log_pmf(np.asarray(counts, dtype=np.int64))))
+        return float(np.sum(self._log_pmf(_discrete_counts(counts, "counts"))))
 
     def count_ppf(self, u: Any) -> Any:
         """Return the count quantiles ``min{n : F(n) >= u}`` of uniforms (one inversion per year).
@@ -1301,15 +1313,22 @@ class BinomialArrivals(_CountModel):
                 "fingerprint": self.fingerprint()}
 
 
+def _discrete_counts(values: Any, name: str) -> np.ndarray:
+    """Check entries before narrowing, preserving the input shape."""
+    array = np.asarray(values)
+    if array.dtype.kind not in "iuf" or np.any(array < 0) or (array.size and (
+            (array.dtype.kind == "f" and not np.all(np.isfinite(array) & (array == np.floor(array))))
+            or int(array.max()) > np.iinfo(np.int64).max)):
+        raise ValueError(f"{name} must hold non-negative integer counts in the int64 range.")
+    return array.astype(np.int64)
+
+
 def _int_counts(values: Any, name: str, ndim: int) -> np.ndarray:
     """Return a read-only int64 array of non-negative integer counts, or raise."""
     array = np.asarray(values)
     if array.ndim != ndim or array.size == 0:
         raise ValueError(f"{name} must be a non-empty {ndim}-dimensional array; got shape {array.shape}.")
-    as_float = array.astype(np.float64)
-    if not bool(np.all(np.isfinite(as_float) & (as_float >= 0.0) & (as_float == np.floor(as_float)))):
-        raise ValueError(f"{name} must hold non-negative integer counts.")
-    out = np.ascontiguousarray(array.astype(np.int64))
+    out = np.ascontiguousarray(_discrete_counts(array, name))
     out.flags.writeable = False
     return out
 
@@ -1391,11 +1410,12 @@ class EmpiricalYearArrivals(_CountModel):
         """Return the log masses of the record-year mixture of ``Binomial(n_t, a)``."""
         a = self.keep_probability
         values = np.asarray(counts, dtype=np.int64)
-        masses = np.zeros(values.shape, dtype=np.float64)
+        # A thinned record year can have positive likelihood below the floating-point mass range.
+        logs = np.full(values.shape, -np.inf)
         for n_t in self.record_counts.tolist():
-            masses += np.exp(_binomial_log_pmf(values, n_t, a)) if n_t > 0 else (values == 0).astype(np.float64)
-        with np.errstate(divide="ignore"):
-            return np.log(masses / self.record_counts.size)
+            term = _binomial_log_pmf(values, n_t, a) if n_t else np.where(values == 0, 0., -np.inf)
+            logs = np.logaddexp(logs, term)
+        return logs - math.log(self.record_counts.size)
 
     def _xml_attributes(self) -> str:
         """Return the record identity attributes."""
@@ -1613,7 +1633,8 @@ class WaterYearCoupledArrivals(_CountModel):
         tail[1:-1] = np.minimum(tail[1:-1], 1.0)
         b = np.concatenate(([1.0], tail[1:]))
         upper = np.minimum(values[..., None], b[:-1])
-        return np.maximum(upper - b[1:], 0.0)
+        # Subtracting adjacent cumulative masses can overshoot a class by one rounding step.
+        return np.clip(upper - b[1:], 0.0, np.r_[self.uncoupled_mass, self.class_masses])
 
     def _class_log_factor(self, class_survival: np.ndarray) -> np.ndarray:
         """Return ``log F_W`` per water year for class survivals (last axis ``K + 1``), shape ``(..., n_W)``."""
@@ -1684,6 +1705,16 @@ class WaterYearCoupledArrivals(_CountModel):
         values, scalar = _probabilities(per_event, "per_event")
         return _out(-np.expm1(self._class_log_f(self.class_survivals(values))), scalar)
 
+    def _aep_for_class_split(self, split: np.ndarray) -> np.ndarray:
+        """Read a common catalog split across years, using this model's activity parameters.
+
+        Empirical pairs and resamples supply their own class masses. At unit rate the inputs may
+        instead be the class intensities used in an anchor solve, which can exceed one.
+        """
+        if split.shape[-1] != self.class_count + 1 or not np.all(np.isfinite(split) & (split >= 0.)):
+            raise ValueError("A catalog split needs a finite non-negative contribution for every class.")
+        return -np.expm1(self._class_log_f(split))
+
     def annual_aep_conditional(self, conditional_class_survivals: Any) -> Any:
         """Return ``1 - (1/n_W) sum_W prod_c (1 + lambda G_c(x|W) / (k_c + mean_c))^-(k_c + n_Wc)`` (flows).
 
@@ -1702,6 +1733,9 @@ class WaterYearCoupledArrivals(_CountModel):
         if values.shape[-2:] != (self.water_years.size, self.class_count + 1):
             raise ValueError(f"conditional_class_survivals must end in shape ({self.water_years.size}, "
                              f"{self.class_count + 1}); got {values.shape}.")
+        masses = np.r_[self.uncoupled_mass, self.class_masses]
+        if not np.all(np.isfinite(values) & (values >= 0.) & (values <= masses)):
+            raise ValueError("conditional_class_survivals must lie between zero and each class mass.")
         logs = self._class_log_factor(values)  # (..., n_W, n_W): water year rows against water year parameters
         diagonal = np.diagonal(logs, axis1=-2, axis2=-1)
         log_f = _log_mean_exp(diagonal, self.water_years.size)
@@ -1731,6 +1765,9 @@ class WaterYearCoupledArrivals(_CountModel):
         tail = np.concatenate((np.cumsum(self.class_masses[::-1])[::-1], [0.0]))
         b = np.concatenate(([1.0], tail))
         inside = (values[..., None] > b[1:]) & (values[..., None] <= b[:-1])  # (..., K + 1)
+        # At zero use the right derivative in the highest class with positive mass.
+        # At interior knots the intervals above select the left derivative.
+        inside |= (values[..., None] == 0.) & (b[1:] == 0.) & (b[:-1] > 0.)
         derivative = inside[..., 0][..., None] * lam * np.ones(self.water_years.size)
         if self.activity == "posterior-mean":
             eps = self.posterior_means()
@@ -2331,7 +2368,7 @@ ArrivalModel = (PoissonArrivals | NegativeBinomialArrivals | BinomialArrivals | 
 
 @dataclass(frozen=True, eq=False)
 class ArrivalFit:
-    """A fitted arrival model: the estimates, the profile intervals and the specification checks.
+    """Estimates, intervals and specification checks for a fitted arrival model.
 
     Parameters
     ----------
@@ -2342,12 +2379,15 @@ class ArrivalFit:
     rate : float
         The estimate of ``lambda`` (events per year at the masses' scale).
     rate_interval : tuple of float
-        Its profile-likelihood interval (Garwood for Poisson).
+        Its rate limits. The binomial likelihood interval holds trials at the fitted count. The Poisson
+        interval is Garwood and the empirical interval uses the record standard error.
     shapes : numpy.ndarray
         The shape estimates: one ``k`` (negative binomial), the trials (binomial), the class ``k_c`` (coupled);
         empty for Poisson and empirical. An infinite value is the Poisson boundary.
     shape_intervals : tuple of tuple of float
-        Their profile intervals (an upper bound of inf is unbounded).
+        Negative binomial shape limits or individual coupled shape limits at the fitted rate.
+        An infinite upper bound is unbounded. For binomial fits the repeated trial count records
+        a fixed value, with no interval estimated for the trial count.
     log_likelihood : float
         The maximized count log likelihood.
     poisson_log_likelihood : float
@@ -2383,7 +2423,7 @@ class ArrivalFit:
     shape_estimator: str = "maximum-likelihood"
 
     def g6_consistent(self, g6_rate: float) -> bool:
-        """Return whether an anchor back-solved rate under the fitted law lies inside the count-likelihood interval.
+        """Return whether the rate solved from an anchor lies inside the fitted rate interval.
 
         Parameters
         ----------
@@ -2418,7 +2458,12 @@ class ArrivalFit:
         dict
             The record.
         """
+        method = {"binomial": "conditional-on-fitted-trials", "poisson": "garwood",
+                  "empirical": "normal"}.get(self.family, "profile-likelihood")
+        if self.family == "water-year-coupled" and self.shape_estimator == "moment":
+            method = "conditional-on-moment-shapes"
         return {"family": self.family, "rate": float(self.rate), "rate_interval": list(self.rate_interval),
+                "rate_interval_method": method,
                 "shapes": [float(k) for k in self.shapes],
                 "shape_intervals": [list(pair) for pair in self.shape_intervals],
                 "log_likelihood": float(self.log_likelihood),
@@ -2456,11 +2501,12 @@ def fit_arrival_model(year_class_counts: Any, class_masses: Any, family: str = "
     the reference scale). Poisson: ``lambda = sum N / (n_W sum S)`` (the total is sufficient) with the Garwood
     interval. Negative binomial (iid marks, one frailty): the per-year totals are ``NB(lambda sum S, k)``; the
     classes given the total are multinomial and carry no information. Binomial: the totals are ``Binomial(n,
-    lambda sum S / n)``, profiled over integer ``n >= max``. Empirical: the totals' mean, with the record kept as
+    lambda sum S / n)``, profiled over integer ``n >= max`` for the point estimate only. Its likelihood
+    interval conditions on those fitted trials. Empirical: the totals' mean, with the record kept as
     the law (the classes must cover the whole event population, ``sum S = 1``). Water-year-coupled: independent
-    ``NB(n_tc; lambda S_c, k_c)`` per class, ``lambda`` profiled over the ``k_c``. Intervals are profile-likelihood
-    (``confidence``); the Poisson boundary ``k = inf`` is tested by the likelihood ratio with null ``chi2_0/2 +
-    chi2_1/2``.
+    ``NB(n_tc; lambda S_c, k_c)`` per class. The coupled rate limits profile the class shapes under
+    maximum likelihood or hold the moment estimates fixed. Each class shape interval holds the rate
+    fixed. The coupled Poisson boundary test uses a chi-bar-square mixture across the class shapes.
 
     Parameters
     ----------

@@ -106,10 +106,10 @@ def _measure(name: str, table, policy: str, log_levels: bool):
     from stochastics.postprocess import measures  # noqa: PLC0415
 
     weight_scope = table.weight_scope
-    if name == "auto" and table.cell_pseudo_years is not None:
-        annual = weight_scope == "fixed-quota-annual" or table.design in ("rainfall-frequency", "volume-frequency")
-        return measures.WaterYearCells(pseudo_years=table.cell_pseudo_years,
-                                        count_law="annual" if annual else "poisson")
+    if table.cell_pseudo_years is not None:
+        if name != "auto":
+            raise ValueError("A water-year layout requires --measure auto (WaterYearCells).")
+        return measures.WaterYearCells(pseudo_years=table.cell_pseudo_years, count_law=measures._cell_law(table))
     stratified = name == "stratified-annual" or (name == "auto" and weight_scope in ("fixed-quota-event",
                                                                                       "fixed-quota-annual"))
     if stratified:
@@ -153,7 +153,13 @@ def run_parsed(parsed: argparse.Namespace) -> int:
     recipe = read_recipe(parsed.recipe)
     responses = read_responses([str(p) for p in parsed.responses])
     table = EventTable.from_recipe(recipe, responses, targets=parsed.target)
-    measure = _measure(parsed.measure, table, parsed.missing_event_policy, parsed.log_levels)
+    try:
+        measure = _measure(parsed.measure, table, parsed.missing_event_policy, parsed.log_levels)
+    except ValueError as error:
+        import sys  # noqa: PLC0415
+
+        print(f"stochastics postprocess assemble: {error}", file=sys.stderr)
+        return 2
     curve = assemble(table, measure, missing_event_policy=parsed.missing_event_policy)
     metadata = metadata_for(curve, table, responses_sha256=files_sha256(parsed.responses))
     parquet, csv = write_frequency_curves(parsed.out, curves_table(curve), metadata)

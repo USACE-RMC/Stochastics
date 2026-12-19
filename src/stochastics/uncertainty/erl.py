@@ -181,9 +181,9 @@ def effective_years(years: float, rho: float, heterogeneity: float) -> float:
     """
     if not (math.isfinite(rho) and rho > 0.0) or not heterogeneity >= 0.0:
         raise ValueError(f"rho {rho} and H {heterogeneity} are outside their ranges.")
-    if rho >= 1.0:
+    if rho >= 1.0 or math.isinf(heterogeneity):
         return float(years)
-    return years * (1.0 - rho + heterogeneity) / (rho * (1.0 - rho) + heterogeneity)
+    return years * ((1.0 - rho + heterogeneity) / (rho * (1.0 - rho) + heterogeneity))
 
 
 def varying(values: np.ndarray) -> np.ndarray:
@@ -389,11 +389,12 @@ def exceedance(depths: np.ndarray, levels: np.ndarray, placement_weights: np.nda
         ordered = np.sort(depths)
         return 1.0 - np.searchsorted(ordered, levels, side="right") / ordered.size
     weights = np.asarray(placement_weights, dtype=np.float64).ravel()
-    if weights.shape != depths.shape or not weights.sum() > 0.0:
-        raise ValueError("placement_weights must be parallel to depths and carry a positive mass.")
+    if weights.shape != depths.shape or not np.all(np.isfinite(weights) & (weights >= 0.)) or not np.any(weights):
+        raise ValueError("placement_weights must be parallel to depths, finite, non-negative and carry a positive mass.")
     order = np.argsort(depths, kind="stable")
-    cumulative = np.concatenate([[0.0], np.cumsum(weights[order])])
-    return 1.0 - cumulative[np.searchsorted(depths[order], levels, side="right")] / cumulative[-1]
+    # Sum the strict tail directly. Subtracting a large prefix from one can erase a rare hit.
+    tail = np.r_[np.cumsum(weights[order[::-1]] / weights.max())[::-1], 0.]
+    return tail[np.searchsorted(depths[order], levels, side="right")] / tail[0]
 
 
 def yearly_exceedance(table: np.ndarray, year_index: np.ndarray, years: int, storm_weights: np.ndarray | None = None) -> np.ndarray:
@@ -532,8 +533,11 @@ def storm_rate_c(rate: float, exposure_rates: np.ndarray) -> float:
     ValueError
         If the rate is not positive and finite or the catalog holds no exposure.
     """
-    total = float(np.sum(np.asarray(exposure_rates, dtype=np.float64)))
-    if not (math.isfinite(rate) and rate > 0.0) or not total > 0.0:
+    exposures = np.asarray(exposure_rates, dtype=np.float64)
+    if not np.all(np.isfinite(exposures) & (exposures >= 0.)):
+        raise ValueError("exposure_rates must be finite and non-negative.")
+    total = float(np.sum(exposures))
+    if not (math.isfinite(rate) and rate > 0.0 and math.isfinite(total) and total > 0.0):
         raise ValueError(f"rate {rate} and the catalog's storm rate {total} must be positive and finite.")
     return float(rate) / total
 

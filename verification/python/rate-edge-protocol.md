@@ -1,5 +1,14 @@
 # Rate-edge diagnostic protocol
 
+## Current shape-preserving API
+
+The inverse now preserves every supplied shape. Run one case per shape and rate in item 1 below,
+using the supplied shape for the SciPy reference throughout. The ten inverse cases keep the original
+tolerances and exact shape check. Items 2 and 3 are unchanged. The earlier switch and the collapse
+comparison below describe the historical protocol.
+
+## Historical protocol
+
 Declared before executing this explicit verification-only selection. The
 default product suite does not discover files under verification/python.
 Failures remain failures and require approval before scientific corrections.

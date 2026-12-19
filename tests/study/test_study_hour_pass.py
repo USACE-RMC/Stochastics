@@ -149,3 +149,21 @@ def test_the_stream_refuses_hours_out_of_order():
     stream.push(0, np.zeros((24, 2)))
     with pytest.raises(ValueError):
         stream.push(48, np.zeros((24, 2)))
+
+
+def test_record_never_narrows_invalid_counts_or_reads_negative_spans(tmp_path):
+    from stochastics.study.sst_steps.pot_build import storm_sources
+
+    writer = RecordWriter(tmp_path, (1, 2))
+    for value in [.9, np.nan, np.inf, -1., 65536.]:
+        with pytest.raises(ValueError):
+            writer.write(np.full((24, 1, 2), value))
+    writer.write(np.ones((24, 1, 2), dtype=np.uint16))
+    writer.close()
+    record = HourlyRecord(tmp_path)
+    assert record.hours(24, 0).shape == (0, 1, 2)
+    for count in [-1, 1.5, True]:
+        with pytest.raises(ValueError, match="count"):
+            record.hours(8, count)
+    with pytest.raises(ValueError, match="weights"):
+        storm_sources(tmp_path, np.array([0]), 12, np.array([0, 1]), np.array([2., -1.]))

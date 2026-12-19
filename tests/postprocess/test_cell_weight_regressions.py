@@ -244,6 +244,15 @@ def test_auto_measure_integrates_shared_cells_before_averaging(mixture, source):
     measure = _measure("auto", table, "renormalize_within_bin", False)
     assert isinstance(measure, WaterYearCells)
     assert measure.pseudo_years == 2
+    for flat in ("stratified-annual", "poisson-events", "annual-maximum", "enumerated-pairs"):
+        with pytest.raises(ValueError, match="water-year"):
+            _measure(flat, table, "renormalize_within_bin", False)
+    from stochastics.postprocess.measures import StratifiedAnnual
+    with pytest.raises(ValueError, match="WaterYearCells"):
+        assemble(table, StratifiedAnnual(), levels=[.5], aeps=[.1])
+    other = "annual" if measure.count_law == "poisson" else "poisson"
+    with pytest.raises(ValueError, match="annual|count_law"):
+        assemble(table, WaterYearCells(2, other), levels=[.5], aeps=[.1])
     assert measure.count_law == ("poisson" if source in ("mixture", "iid") else "annual")
     if source == "mixture":
         result = assemble(table, measure, levels=[.5], aeps=[.1])
@@ -265,6 +274,10 @@ def test_cli_integrates_iid_parent_bins_at_the_recipe_arrival_rate(tmp_path):
     write_responses(tmp_path / "responses.parquet", _responses(recipe))
     assert main(["postprocess", "assemble", "--recipe", str(tmp_path / "recipe"), "--responses",
                  str(tmp_path / "responses.parquet"), "--out", str(tmp_path / "output")]) == 0
+    assert main(["postprocess", "assemble", "--recipe", str(tmp_path / "recipe"), "--responses",
+                 str(tmp_path / "responses.parquet"), "--measure", "poisson-events",
+                 "--out", str(tmp_path / "refused")]) == 2
+    assert not (tmp_path / "refused.curves.parquet").exists()
     data, metadata = read_frequency_curves(tmp_path / "output.curves.parquet")
     assert metadata["measure"] == "water-year-cells"
     rate = source.manifest.annualization["arrival_rate"]

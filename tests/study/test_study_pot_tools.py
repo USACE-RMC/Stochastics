@@ -58,3 +58,18 @@ def test_the_tests_hold_on_white_noise_and_see_a_trend():
     assert min(white.values()) > 0.01
     trended = hypothesis_tests(rng.normal(size=400) + np.linspace(0, 3, 400))
     assert trended["mann_kendall"] < 1e-4
+
+
+@pytest.mark.parametrize("pulses,expected", [
+    ([(5, 4), (12, 4)], [5, 12]),
+    ([(5, 4), (6, 4), (12, 4)], [6, 12]),
+    ([(5, 4), (7, 3), (12, 4)], [5, 12]),
+    ([(0, 4), (24, 4)], [0, 24]),
+])
+def test_runs_track_the_initiating_peak_and_last_equal_maximum(pulses, expected):
+    values = np.zeros(25)
+    for day, depth in pulses:
+        values[day] = depth
+    offsets, peaks = peaks_over_threshold(values, FIRST, 1., 2)
+    assert offsets.tolist() == expected
+    assert peaks.tolist() == [4.] * len(expected)

@@ -30,7 +30,7 @@ def peaks_over_threshold(values: np.ndarray, first_day: np.datetime64, threshold
     threshold : float
         The threshold; Numerics compares strictly.
     min_steps_between_events : int
-        Numerics' setting: a cluster stays open until a value lies more than this many steps after the cluster's peak, so a separation of ``s`` days
+        A cluster closes at the first non-exceedance more than this many days after its latest maximum. A separation of ``s`` days
         between starts is ``s - 1`` steps.
 
     Returns
@@ -39,8 +39,20 @@ def peaks_over_threshold(values: np.ndarray, first_day: np.datetime64, threshold
         Day offsets from ``first_day``, and the peaks.
     """
     first = np.datetime64(first_day, "D")
-    series = TimeSeries(np.asarray(values, dtype=np.float64), TimeInterval.ONE_DAY, start=first)
-    peaks = series.peaks_over_threshold(float(threshold), int(min_steps_between_events))
+    if (isinstance(min_steps_between_events, bool) or not isinstance(min_steps_between_events, (int, np.integer))
+            or min_steps_between_events < 0):
+        raise ValueError("min_steps_between_events must be a non-negative integer.")
+    daily = np.asarray(values, dtype=np.float64)
+    if daily.ndim != 1:
+        raise ValueError("values must be a daily vector.")
+    if daily.size == 0:
+        return np.empty(0, dtype=np.int64), daily.copy()
+    # Numerics 2.3 initializes the running peak at the step AFTER a run starts. Represent each day by
+    # two identical half-days so the tracker starts at the initiating depth, even for a one-day pulse.
+    # Its last equal maximum is the second copy. A dry day d days later starts 2*d-1 steps after it,
+    # so exceeding the doubled separation is equivalent to exceeding the original separation in days.
+    series = TimeSeries(np.repeat(daily, 2), TimeInterval.TWELVE_HOUR, start=first)
+    peaks = series.peaks_over_threshold(float(threshold), 2 * int(min_steps_between_events))
     offsets = (peaks.dates.astype("datetime64[D]") - first).astype(np.int64)
     return offsets, peaks.values
 

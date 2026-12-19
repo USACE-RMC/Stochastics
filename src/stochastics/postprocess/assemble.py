@@ -46,6 +46,7 @@ from stochastics.postprocess.measures import (
     RealizationCurve,
     StratifiedAnnual,
     WaterYearCells,
+    _validate_layout,
     annualize,
     annualize_standard_error,
 )
@@ -230,7 +231,7 @@ def _year_maxima(table: EventTable, rows: slice, column: int, years: int,
     return maxima[keep], logs[keep]
 
 
-def assemble(table: EventTable, measure: StratifiedAnnual | AnnualMaximum | PoissonEvents | EnumeratedPairs, *, levels: Any = None,
+def assemble(table: EventTable, measure: StratifiedAnnual | AnnualMaximum | PoissonEvents | EnumeratedPairs | WaterYearCells, *, levels: Any = None,
              aeps: Any = None, targets: Sequence[str | int] | None = None, level_nodes: int = 100,
              aep_nodes: int = 100, missing_event_policy: str = "renormalize_within_bin",
              realization_weights: Any = None, band_percentiles: Sequence[float] = ()) -> CurveResult:
@@ -240,8 +241,8 @@ def assemble(table: EventTable, measure: StratifiedAnnual | AnnualMaximum | Pois
     ----------
     table : EventTable
         The joined events.
-    measure : StratifiedAnnual, AnnualMaximum, PoissonEvents or EnumeratedPairs
-        The sampling measure.
+    measure : StratifiedAnnual, AnnualMaximum, PoissonEvents, EnumeratedPairs or WaterYearCells
+        The sampling measure. Saved cell layouts require WaterYearCells with the recorded design.
     levels : array_like or collections.abc.Mapping, optional
         One shared level grid, one grid per target (rows, or target id to grid); defaults to
         ``default_level_grid``.
@@ -305,10 +306,7 @@ def assemble(table: EventTable, measure: StratifiedAnnual | AnnualMaximum | Pois
         raise ValueError("fixed-quota-annual rows integrate the annual curve directly: read them with "
                          "StratifiedAnnual, or WaterYearCells(count_law='annual') when laid over cells, and no "
                          "annualizing rate.")
-    if isinstance(measure, WaterYearCells) and table.cell_pseudo_years is not None \
-            and measure.pseudo_years != table.cell_pseudo_years:
-        raise ValueError(f"The recipe is laid with {table.cell_pseudo_years} pseudo-years per water year; the measure "
-                         f"reads {measure.pseudo_years} (WaterYearCells(pseudo_years={table.cell_pseudo_years})).")
+    _validate_layout(table, measure)
     count = len(table.realizations)
     if table.mode != "FullUncertainty" and count > 1:
         raise ValueError(f"table is a {table.mode} pass and holds {count} realizations; a single pass holds one "
@@ -518,6 +516,7 @@ def predictive_mixture(table: EventTable, measure: StratifiedAnnual, column: int
     aep = np.zeros(level_grid.size)
     variance = np.zeros(level_grid.size)
     positions = np.zeros(support.size)
+    unaccounted = non_exceeding = 0.0
     for g in order.tolist():
         rows = group_of == g
         mass = float(weights[rows].sum())
@@ -526,6 +525,8 @@ def predictive_mixture(table: EventTable, measure: StratifiedAnnual, column: int
             continue
         prepared = measure.prepare(values[rows], weights[rows] / mass, table.stratum_id[rows], channel[rows])
         share = mass / total
+        unaccounted += share * prepared.unaccounted_mass
+        non_exceeding += share * prepared.non_exceeding_mass
         s = survival.exceedance_at(prepared, level_grid)
         aep += share * annualize(s, rate, measure.arrivals)
         se = survival.standard_errors_at(prepared, level_grid, measure.weighted_errors) \
@@ -546,4 +547,4 @@ def predictive_mixture(table: EventTable, measure: StratifiedAnnual, column: int
         flags[aep_grid <= positions[0]] |= 2
     return RealizationCurve(levels=level_grid, aeps=aep_grid, aep_at_level=aep, standard_error=np.sqrt(variance),
                             ess_event=np.full(level_grid.size, math.nan), level_at_aep=level, flags=flags,
-                            unaccounted_mass=0.0, non_exceeding_mass=0.0, query=aep_grid)
+                            unaccounted_mass=unaccounted, non_exceeding_mass=non_exceeding, query=aep_grid)

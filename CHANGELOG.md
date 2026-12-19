@@ -10,6 +10,21 @@ of an existing contract version.
 
 ### Fixed
 
+- Saved water-year layouts reject incompatible measures. Supply `allow_rate_override=True` with
+  a different Poisson rate for an explicit scenario. Annual and IID tables built from unequal
+  event contributions require explicit `log_weight` values.
+- Year resampling retains annual likelihoods, distinguishes signed maxima from empty years and
+  evaluates count ratios in log space. Cell interval estimates use the observed annual jumps.
+  Recompute affected curves, bands and deletion diagnostics from saved responses.
+- Predictive summaries retain missing and skipped mass. Cell standard errors, rare-event effective
+  sizes, coupled probabilities and large-trial binomial masses handle extreme scales.
+- Coupled year layouts document allocation given the shared years, activities and class totals.
+  Binomial rate limits now identify their conditioning on the fitted trial count.
+- Validate grid registration, integer identifiers, dates, selection and proposal support, tail
+  samples, harmonic orders, consistent capacity seeds and spatial lag availability before use.
+- Hourly forcing reads validate timestamps, columns, masks and counts, and preserve unaffected
+  sub-basins when filling gaps. Basin averages validate their areas. Storm diagnostics retain
+  isolated peaks and include complete years without storms. Recompute affected diagnostics.
 - Water-year cell estimates for stratified SST and rainfall-frequency recipes retain the full within-bin
   importance correction. Point estimates and year resampling use the design's bin probabilities. Ordinary
   estimation refuses a conditional pattern ratio when the magnitude correction is self-normalized.

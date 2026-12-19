@@ -825,13 +825,14 @@ def prepare(values: Any, weights: Any, bins: Any, channels: Any = None,
     w = np.asarray(weights, dtype=np.float64).ravel()
     b = np.asarray(bins).ravel()
     n = v.size
-    c = np.zeros(n, dtype=np.int8) if channels is None else np.asarray(channels).astype(np.int8).ravel()
+    c = np.zeros(n, dtype=np.int8) if channels is None else np.asarray(channels).ravel()
     if w.size != n or b.size != n or c.size != n:
         raise ValueError("values, weights, bins and channels must have the same length.")
     if not bool(np.all(np.isfinite(w) & (w >= 0.0))):
         raise ValueError("weight: The event weight must be a finite, non-negative number.")
-    if bool(np.any((c < CHANNEL_ROUTED) | (c > CHANNEL_NONE))):
+    if c.dtype.kind not in "iuf" or not np.all(np.isin(c, np.arange(CHANNEL_ROUTED, CHANNEL_NONE + 1))):
         raise ValueError("Channel codes must lie in 0..4.")
+    c = c.astype(np.int8, copy=False)
     binned = (c == CHANNEL_ROUTED) | (c == CHANNEL_MISSING) | (c == CHANNEL_SKIPPED_DRAW)
     if bool(np.any(b[binned] < 0)):
         raise ValueError("bin_index: The bin index must be non-negative.")
@@ -1025,8 +1026,16 @@ def tail_effective_sample_size(prepared: Prepared, levels: Any) -> np.ndarray:
     second = np.cumsum((relative * relative)[::-1])[::-1]
     starts = np.searchsorted(prepared.sorted_values, grid, side="right")
     for i, start in enumerate(starts.tolist()):
-        if start < w.size and second[start] > 0.0:
+        if start >= w.size:
+            continue
+        if second[start] >= np.finfo(float).tiny:
             result[i] = first[start] * first[start] / second[start]
+        else:
+            # The largest weight may be outside this tail, underflowing the squared relative weights.
+            peak = w[start:].max()
+            if peak > 0.0:
+                tail = w[start:] / peak
+                result[i] = tail.sum() ** 2 / np.sum(tail * tail)
     return result
 
 

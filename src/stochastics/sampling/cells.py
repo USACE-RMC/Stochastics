@@ -239,31 +239,45 @@ def estimate_cells(cells: ArrayLike, values: ArrayLike, levels: ArrayLike, *, we
         peak = np.zeros(slots)
         np.maximum.at(peak, key, w)
         w = np.ldexp(w, -np.frexp(peak)[1][key])
-    weight_sum = np.bincount(key, weights=w, minlength=slots)
-    square_sum = np.bincount(key, weights=w * w, minlength=slots)
+    denominator = counts if ordinary else np.bincount(key, weights=w, minlength=slots)
     masses = prepared.stratum_masses.reshape(-1)
     active = (masses > 0.0) & (np.repeat(prepared.cell_masses, n_strata) > 0.0)
     # The ordinary mean divides by the events, the self-normalized share by the weights' sum.
-    safe_sum = np.where(active, counts if ordinary else weight_sum, 1.0)
+    safe_sum = np.where(active, denominator, 1.0)
     inflation = np.where(active & (counts > 1.0), counts / np.maximum(counts - 1.0, 1.0), 0.0)
 
     cell_probability = np.zeros((n_cells, n_levels))
-    cell_variance = np.zeros((n_cells, n_levels))
+    cell_error = np.zeros((n_cells, n_levels))
     contribution = np.where(active, masses, 0.0)[key] * prepared.cell_masses[prepared.cells] * w / safe_sum[key]
     ess_event = np.empty(n_levels)
     for j, level in enumerate(prepared.levels):
         exceed = prepared.values > level
-        hit = np.bincount(key, weights=w * exceed, minlength=slots)
-        hit_square = np.bincount(key, weights=w * w * exceed, minlength=slots)
+        hits = w * exceed
+        hit = np.bincount(key, weights=hits, minlength=slots)
         share = np.where(active, hit / safe_sum, 0.0)
         if ordinary:
-            # The sample variance of w 1(x > q): sum (t - mean)^2 = sum t^2 - n mean^2.
-            spread = np.maximum(hit_square - counts * share ** 2, 0.0)
+            # The unscaled sum can overflow even though its mean is at most the largest hit.
+            overflow = np.isinf(share)
+            if np.any(overflow):
+                peak = np.zeros(slots)
+                np.maximum.at(peak, key, hits)
+                selected = overflow[key]
+                scaled = hits[selected] / peak[key[selected]]
+                total = np.bincount(key[selected], weights=scaled, minlength=slots)
+                share[overflow] = peak[overflow] * (total[overflow] / counts[overflow])
+            residual = np.where(active[key], hits - share[key], 0.0)
+            # Remove the rounding error in the center, e.g. two adjacent floats have no representable midpoint.
+            residual -= np.bincount(key, weights=residual / safe_sum[key], minlength=slots)[key]
         else:
-            spread = (1.0 - share) ** 2 * hit_square + share ** 2 * (square_sum - hit_square)
-        variance = np.where(active, inflation * spread / safe_sum ** 2, 0.0)
+            # A probability near one can round to one. Sum its complement directly.
+            miss = np.bincount(key, weights=w * ~exceed, minlength=slots)
+            residual = w * np.where(exceed, (miss / safe_sum)[key], -share[key])
+        # Center before squaring. Keep the norm in SE units even if its square cannot be represented.
+        error = np.zeros(slots)
+        np.hypot.at(error, key, residual / safe_sum[key])
+        error *= np.sqrt(inflation)
         cell_probability[:, j] = (masses * share).reshape(n_cells, n_strata).sum(axis=1)
-        cell_variance[:, j] = (masses ** 2 * variance).reshape(n_cells, n_strata).sum(axis=1)
+        cell_error[:, j] = np.hypot.reduce((masses * error).reshape(n_cells, n_strata), axis=1)
         exceeding = contribution[exceed]
         # Replicates can have hits only in zero-mass strata. Scale positive contributions before
         # squaring so even a single very small hit retains its effective size of one.
@@ -274,34 +288,26 @@ def estimate_cells(cells: ArrayLike, values: ArrayLike, levels: ArrayLike, *, we
         else:
             ess_event[j] = 0.0
 
-    if prepared.count_law == "poisson":
-        rates = prepared.rates[:, None]
-        intensity = rates * cell_probability
-        annual = -np.expm1(-intensity)
-        with np.errstate(over="ignore", invalid="ignore"):
-            slope_squared = np.exp(-2.0 * intensity) * rates ** 2
-            annual_variance = slope_squared * cell_variance
-            terms = 0.5 * np.exp(-intensity) * rates ** 2 * cell_variance
-        if not (bool(np.all(np.isfinite(annual_variance))) and bool(np.all(np.isfinite(terms)))):
-            # A rate so large that its square overflows: the same terms with the slope e^-Lambda lambda formed
-            # first (a zero variance contributes nothing).
-            with np.errstate(over="ignore", invalid="ignore"):
-                slope = np.exp(-intensity) * rates
-                annual_variance = np.where(cell_variance > 0.0, (slope * np.sqrt(cell_variance)) ** 2, 0.0)
-                terms = np.where(cell_variance > 0.0, 0.5 * slope * (rates * cell_variance), 0.0)
-        correction = prepared.cell_masses @ terms
-    else:
-        annual = cell_probability
-        annual_variance = cell_variance
-        correction = np.zeros(n_levels)
+    with np.errstate(over="ignore", under="ignore"):
+        cell_variance = cell_error * cell_error
+        if prepared.count_law == "poisson":
+            rates = prepared.rates[:, None]
+            intensity = rates * cell_probability
+            annual = -np.expm1(-intensity)
+            annual_error = (np.exp(-intensity) * rates) * cell_error
+            half = (np.exp(-0.5 * intensity) * rates) * cell_error
+            correction = prepared.cell_masses @ (0.5 * half * half)
+        else:
+            annual = cell_probability
+            annual_error = cell_error
+            correction = np.zeros(n_levels)
 
     probability = prepared.cell_masses @ annual
-    variance = _combined_variance(annual, annual_variance, prepared.cell_masses, groups, n_cells)
-    standard_error = np.sqrt(variance)
-    with np.errstate(divide="ignore", invalid="ignore"):
+    standard_error = _combined_error(annual, annual_error, prepared.cell_masses, groups, n_cells)
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
         relative = np.where(probability > 0.0, correction / probability, math.nan)
-        interior = (probability > 0.0) & (probability < 1.0) & (variance > 0.0)
-        ess_annual = np.where(interior, probability * (1.0 - probability) / np.where(interior, variance, 1.0),
+        interior = (probability > 0.0) & (probability < 1.0) & (standard_error > 0.0)
+        ess_annual = np.where(interior, (probability * (1.0 - probability) / standard_error) / standard_error,
                               math.nan)
     return CellEstimate(levels=prepared.levels.copy(), probability=probability, standard_error=standard_error,
                         plugin_correction=correction, relative_plugin_correction=relative,
@@ -525,11 +531,11 @@ def _diagnostic_rows(rows: list[tuple[int, int, np.ndarray]]) -> dict[str, np.nd
     return {k: np.asarray(v, dtype=np.int64 if k in integer_columns else np.float64) for k, v in table.items()}
 
 
-def _combined_variance(annual: np.ndarray, annual_variance: np.ndarray, masses: np.ndarray, groups: Any,
+def _combined_error(annual: np.ndarray, annual_error: np.ndarray, masses: np.ndarray, groups: Any,
                        n_cells: int) -> np.ndarray:
-    """Combine the cells' variances: delta method for single cells, member spread for Monte Carlo groups."""
+    """Combine the cells' standard errors: delta method for single cells, member spread for Monte Carlo groups."""
     if groups is None:
-        return (masses ** 2) @ annual_variance
+        return np.hypot.reduce(masses[:, None] * annual_error, axis=0)
     group = _integers(groups, "groups")
     if group.shape != (n_cells,):
         raise ValueError(f"groups must hold one id for each of the {n_cells} cells.")
@@ -537,12 +543,16 @@ def _combined_variance(annual: np.ndarray, annual_variance: np.ndarray, masses: 
     for g in np.unique(group).tolist():
         members = np.flatnonzero(group == g)
         if members.size == 1:
-            total += masses[members[0]] ** 2 * annual_variance[members[0]]
+            total = np.hypot(total, masses[members[0]] * annual_error[members[0]])
             continue
         if not np.allclose(masses[members], masses[members[0]], rtol=1e-12, atol=0.0):
             raise ValueError(f"groups: the members of group {g} must have equal cell masses.")
         mass = masses[members].sum()
-        total += mass ** 2 * annual[members].var(axis=0, ddof=1) / members.size
+        # Shift by one observation before averaging and take the norm in units of the mean.
+        shifted = (annual[members] - annual[members[0]]) / members.size
+        centered = shifted - shifted.mean(axis=0)
+        error = np.hypot.reduce(centered, axis=0) * math.sqrt(members.size / (members.size - 1))
+        total = np.hypot(total, mass * error)
     return total
 
 

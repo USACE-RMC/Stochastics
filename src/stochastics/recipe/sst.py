@@ -2052,8 +2052,8 @@ def lay_years(recipe: Recipe, *, arrivals: ArrivalModel, master_seed: int | None
               water_years: ArrayLike | None = None, class_depths: ArrayLike | str | None = None) -> Recipe:
     """Return a single-pass recipe of IID target-law events laid over synthetic years of an arrival model.
 
-    Conditional on the total ``N`` the layout is exact for each family (the years ``Y = max(1, round(N / lambda))``,
-    ``lambda = arrivals.mean`` the rate of the recipe's events):
+    The first four families condition on the total N with Y = max(1, round(N / lambda)) synthetic years.
+    The water-year-coupled family conditions on additional inputs as described below.
 
     - **Poisson**: ``lay_poisson_years`` bit for bit (multinomial, stream ``PoissonYears.Assign``), writing nothing new.
     - **Negative binomial**: iid NB years given their total are Dirichlet-multinomial: ``eps_y ~ Gamma(k, 1)``
@@ -2071,7 +2071,10 @@ def lay_years(recipe: Recipe, *, arrivals: ArrivalModel, master_seed: int | None
       ``eps_yc`` (``ArrivalYears.Activity``, year-major), then each coupled class's events laid out in proportion to
       ``eps_yc`` (the ``PoissonYears.Assign`` uniforms); the uncoupled class takes the multinomial rule.
 
-    Every year's marginal law matches the model up to ``O(1/Y)`` (the multinomial standard of today's layout).
+    Coupled allocation is exact given the drawn record years, activities and class totals. Record years
+    keep their original probabilities so initial conditions can share those draws. Conditioning the joint
+    model on the total alone would also reweight the latent draws by the likelihood of observing that total.
+    Finite-record differences depend on the activity distribution and the class counts.
 
     Parameters
     ----------
@@ -2198,6 +2201,7 @@ def lay_years(recipe: Recipe, *, arrivals: ArrivalModel, master_seed: int | None
             records.insert(0, (ARRIVAL_ACTIVITY_STREAM, "class activities of each synthetic year given its record "
                                                         "water year"))
         layout = "water-year-coupled"
+        extra["conditioning"] = "drawn-water-years-activities-and-class-totals"
         extra["water_year_draw"] = {"stream": "EventDate.Year", "master_seed": seed,
                                     "water_years_sha256": _sha(record_years, "<i8"),
                                     "synthetic_water_years_sha256": _sha(drawn, "<i8")}

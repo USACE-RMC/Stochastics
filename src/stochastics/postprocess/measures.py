@@ -233,6 +233,8 @@ def annualize_standard_error(per_storm: Any, standard_error: Any, rate: float, a
         For a water-year-coupled ``arrivals``.
     """
     _refuse_coupled(arrivals, "annualize_standard_error")
+    if np.shape(per_storm) != np.shape(standard_error):
+        raise ValueError("per_storm and standard_error must have the same shape.")
     s = np.asarray(per_storm, dtype=np.float64).ravel()
     se = np.asarray(standard_error, dtype=np.float64).ravel()
     if arrivals is not None and not arrivals.is_poisson:
@@ -303,7 +305,8 @@ def simulation_effective_years(probability: Any, standard_error: Any) -> np.ndar
     se = np.asarray(standard_error, dtype=np.float64)
     valid = (p > 0.0) & (p < 1.0) & np.isfinite(se) & (se > 0.0)
     safe = np.where(valid, se, 1.0)
-    return np.where(valid, p * (1.0 - p) / (safe * safe), math.nan)
+    with np.errstate(over="ignore", invalid="ignore"):
+        return np.where(valid, (p * (1.0 - p) / safe) / safe, math.nan)
 
 
 @dataclass(frozen=True)
@@ -524,7 +527,7 @@ class AnnualMaximum:
     normalization : {"ordinary", "self-normalized"}, optional
         Which importance-sampling AEP estimate is the curve's value (the other is reported beside it).
     inversion : {"plotting-position", "order-statistic"}, optional
-        The interpolated plotting-position read (default) or the raw order statistic
+        The interpolated plotting-position read (default) or the unweighted raw order statistic
         ``sorted[ceil((1 - AEP) n) - 1]``.
 
     Raises
@@ -697,8 +700,7 @@ def _year_estimates(maxima: np.ndarray, logs: np.ndarray, levels: np.ndarray,
 
     The ordinary estimator needs the year weights themselves and refuses unrepresentable ones (ValueError). The
     self-normalized estimator is scale-free and is read at any log-weight scale; when the ordinary weights are
-    not representable the ordinary alternative is ``exp(max log W) mean(W_rel 1(M > x))``, infinite where it
-    overflows.
+    not representable the ordinary alternative is summed in log space over the exceeding years only.
     """
     if maxima.size == 0:
         raise ValueError("The annual read holds no synthetic year: every year holds a missing response, which the "
@@ -714,10 +716,10 @@ def _year_estimates(maxima: np.ndarray, logs: np.ndarray, levels: np.ndarray,
     years = {"maximum": maxima, "log_weight": logs}
     aep = self_normalized_exceedance(years, levels)
     _, se_self = errors.importance_sampling_standard_errors(maxima, relative, levels)
-    mean = (relative[:, None] * (maxima[:, None] > levels[None, :])).mean(axis=0)
-    # Where no weighted year exceeds, the alternative is 0, not the inf * 0 of an overflowed scale.
-    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-        alternative = np.where(mean > 0.0, np.exp(logs.max()) * mean, 0.0)
+    # Only hits determine the scale of this numerator. A large miss can erase every relative hit.
+    with np.errstate(over="ignore", under="ignore"):
+        alternative = np.array([np.exp(np.logaddexp.reduce(logs[maxima > x]) - math.log(maxima.size))
+                                for x in levels])
     return aep, se_self, alternative
 
 
@@ -982,6 +984,9 @@ class WaterYearCells:
     stratum_masses : sequence of float, optional
         Target masses in ascending stratum order. Defaults to the recipe's design masses, falling back to
         summed event weights for arrays without design masses.
+    allow_rate_override : bool, default False
+        Explicitly evaluate a different Poisson rate on the same cell layout. The effective rate is recorded
+        in the curve metadata.
 
     Raises
     ------
@@ -994,10 +999,13 @@ class WaterYearCells:
     rate: float | None = None
     normalization: str = "self-normalized"
     stratum_masses: tuple[float, ...] | None = None
+    allow_rate_override: bool = False
     name: str = field(default="water-year-cells", init=False)
 
     def __post_init__(self) -> None:
         """Check the arguments."""
+        if not isinstance(self.allow_rate_override, bool):
+            raise ValueError("allow_rate_override must be a bool.")
         if isinstance(self.pseudo_years, bool) or int(self.pseudo_years) != self.pseudo_years or self.pseudo_years < 1:
             raise ValueError(f"pseudo_years must be a positive integer; got {self.pseudo_years!r}.")
         if self.count_law not in COUNT_LAWS:
@@ -1181,8 +1189,36 @@ def _invert_on_grid(levels: np.ndarray, probability: np.ndarray, aeps: np.ndarra
     return level, flags
 
 
+def _cell_law(table: Any) -> str:
+    """Identify the annual link saved by a water-year design."""
+    if table.weight_scope == "fixed-quota-annual" or table.design in ("rainfall-frequency", "volume-frequency"):
+        return "annual"
+    return "poisson"
+
+
+def _validate_layout(table: Any, measure: object) -> None:
+    """Prevent a scope-only read from replacing a recipe's water-year measure."""
+    if table.cell_pseudo_years is None:
+        return
+    if not isinstance(measure, WaterYearCells):
+        raise ValueError("The saved water-year layout requires WaterYearCells (CLI --measure auto).")
+    if measure.pseudo_years != table.cell_pseudo_years:
+        raise ValueError(f"The recipe is laid with {table.cell_pseudo_years} pseudo-years per water year, "
+                         f"the measure reads {measure.pseudo_years}.")
+    # Plain arrays can describe either count law without a recipe design.
+    if (table.design or table.weight_scope in ("fixed-quota-annual", "iid-event")) \
+            and measure.count_law != _cell_law(table):
+        raise ValueError(f"The saved water-year layout requires count_law={_cell_law(table)!r}.")
+    if measure.rate is not None and not measure.allow_rate_override:
+        rates = table.realization_lambda if table.realization_lambda is not None else [table.lambda_basin]
+        if any(math.isfinite(r) and r != measure.rate for r in rates):
+            raise ValueError("The cell rate must match the recipe rate unless allow_rate_override=True.")
+
+
 def from_weight_scope(weight_scope: str, **options: Any) -> StratifiedAnnual | AnnualMaximum | PoissonEvents:
-    """Return the measure a recipe weight scope selects.
+    """Return the measure a recipe weight scope selects for a table without a cell layout.
+
+    A scope cannot encode a water-year layout. Use WaterYearCells for a cell-laid recipe.
 
     Parameters
     ----------

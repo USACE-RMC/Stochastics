@@ -193,11 +193,13 @@ def water_years(dates: object, *, start_month: int = 10) -> np.ndarray:
     >>> water_years(["2015-12-31"], start_month=1).tolist()
     [2015]
     """
-    if isinstance(start_month, bool) or not 1 <= start_month <= 12:
+    if isinstance(start_month, bool) or not isinstance(start_month, (int, np.integer)) or not 1 <= start_month <= 12:
         raise ValueError("start_month must be between 1 and 12.")
     values = np.asarray(dates)
     if values.dtype.kind != "M":
         values = np.asarray(dates, dtype="datetime64[D]")
+    if np.any(np.isnat(values)):
+        raise ValueError("dates must not contain NaT.")
     months = values.astype("datetime64[M]").astype(np.int64)
     years = months // 12 + 1970
     if start_month == 1:

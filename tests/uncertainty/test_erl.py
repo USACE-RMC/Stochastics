@@ -242,3 +242,14 @@ def test_the_overlap_guard_never_binds_where_every_level_holds_enough():
 def test_the_overlap_guard_skips_levels_the_curve_does_not_reach():
     used, depth = E.pooled_overlap(np.array([0.5, np.nan, 0.2]), np.array([100, 0, 10]), np.array([1.0, np.nan, 3.0]))
     assert used[0] == 0.5 and np.isnan(used[1]) and used[2] == 0.5 and depth[2] == 1.0
+
+
+def test_weighted_exceedance_keeps_small_strict_tails_and_validates_exposure():
+    assert E.exceedance([1, 2], [1], [1, 1e-20])[0] == pytest.approx(1e-20, abs=0.)
+    assert E.exceedance([1, 2], [1], [1e308, 1e308])[0] == .5
+    assert E.effective_years(10., .5, math.inf) == 10.
+    for bad in [-1., math.inf, math.nan]:
+        with pytest.raises(ValueError, match="placement_weights"):
+            E.exceedance([1, 2], [1], [2, bad])
+        with pytest.raises(ValueError, match="exposure_rates"):
+            E.storm_rate_c(1., [2., bad])

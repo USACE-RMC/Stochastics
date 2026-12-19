@@ -211,8 +211,11 @@ def valid_placements(watershed: CellWeightMask, domain: CellWeightMask,
     if not math.isfinite(tolerance) or tolerance < 0.0:
         raise ValueError(f"coverage_tolerance must be a non-negative finite value; got {coverage_tolerance!r}.")
     grid = watershed.grid
-    if grid.rows != domain.grid.rows or grid.columns != domain.grid.columns or not grid.has_same_crs(domain.grid):
-        raise ValueError("The watershed and domain masks must live on the same grid (dimensions and CRS token).")
+    if (grid.shape != domain.grid.shape or not grid.has_same_crs(domain.grid)
+            or grid.origin_x != domain.grid.origin_x or grid.origin_y != domain.grid.origin_y
+            or grid.cell_width != domain.grid.cell_width or grid.cell_height != domain.grid.cell_height):
+        raise ValueError("The watershed and domain masks must live on the same grid (dimensions, origin, "
+                         "cell spacing and CRS token).")
     if watershed.count == 0:
         raise ValueError("The watershed mask is empty.")
 

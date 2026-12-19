@@ -33,6 +33,7 @@ from pathlib import Path
 import numpy as np
 
 from stochastics.study.sst_steps.day_cube import COUNT_TO_IN, FIRST_DAY
+from stochastics.study.sst_steps.forcing import _area_shares
 from stochastics.study.sst_steps.hour_pass import START_DAYS, WINDOW_H, HourlyRecord
 from stochastics.study.sst_steps.pot_score import GROUP_HOURS, _domain_list, _group_days
 from stochastics.study.sst_study import SstStudy
@@ -204,7 +205,7 @@ def storm_sources(folder: Path, starts: np.ndarray, hours: int, cells: np.ndarra
     from threading import local
 
     readers = local()
-    share = None if cells is None else np.asarray(weights, dtype=np.float64) / float(np.sum(weights))
+    share = None if cells is None else _area_shares(weights, len(cells))
 
     def source(start: int) -> tuple[int, int, float]:
         if not hasattr(readers, "record"):

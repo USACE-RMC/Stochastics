@@ -299,7 +299,12 @@ class Sites:
         Sites
             The same sites with those lags, in the order given.
         """
-        index = [int(np.flatnonzero(np.isclose(self.lags_km, lag))[0]) for lag in lags_km]
+        index = []
+        for lag in lags_km:
+            matches = np.flatnonzero(np.isclose(self.lags_km, lag))
+            if matches.size != 1:
+                raise ValueError(f"lags_km needs one match for {lag!r} km, found {matches.size}.")
+            index.append(int(matches[0]))
         return Sites(self.events, self.month, self.lnr[:, index], self.lags_km[index], self.threshold, self.rate, self.placement, self.years,
                      self.day, self.peak_share)
 

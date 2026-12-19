@@ -365,7 +365,8 @@ def add_fragility(recipe: Recipe, structures: Sequence[FragilityStructure], *, d
     design : str, default "independent"
         One of ``FRAGILITY_DESIGNS`` (see the module notes).
     master_seed : int, optional
-        The master seed; by default the recipe's.
+        The seed of the entire fragility block. Defaults to its existing seed when appending structures,
+        otherwise to the recipe's seed.
 
     Returns
     -------
@@ -391,8 +392,12 @@ def add_fragility(recipe: Recipe, structures: Sequence[FragilityStructure], *, d
         raise ValueError(f"design must be one of {FRAGILITY_DESIGNS}; got {design!r}.")
     structures = _check_structures(structures, design)
     manifest = recipe.manifest
+    configuration = dict(manifest.configuration or {})
+    block = configuration.get(FRAGILITY) or {}
     if master_seed is None:
-        master_seed = manifest.seeds.master_seed
+        master_seed = block.get("master_seed", manifest.seeds.master_seed)
+    elif block and master_seed != block.get("master_seed"):
+        _fail("master_seed must match the existing fragility block to reproduce all capacity draws.")
     if isinstance(master_seed, bool) or not 0 <= operator.index(master_seed) < 2 ** 31:
         raise ValueError(f"master_seed must be an integer in [0, 2**31); got {master_seed!r}.")
     master_seed = operator.index(master_seed)
@@ -407,8 +412,6 @@ def add_fragility(recipe: Recipe, structures: Sequence[FragilityStructure], *, d
         _fail("Per-year capacities need a single-pass recipe laid over synthetic years (counts.synthetic_years "
               "positive and every year_id in [0, synthetic_years)); a capacity is drawn once per structure and "
               "year, so a recipe without year_id is refused.")
-    configuration = dict(manifest.configuration or {})
-    block = configuration.get(FRAGILITY) or {}
     recorded = [dict(entry) for entry in block.get("structures", ())]
     segments_recorded = [dict(entry) for entry in block.get("segments", ())]
     taken = {entry["token"] for entry in recorded} & {item.token for item in structures}

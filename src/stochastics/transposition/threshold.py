@@ -79,7 +79,15 @@ def binned_counts(values: Sequence[float], blocks: Sequence[int], *, bin_width: 
         ``block_count``, ``bin_width`` or ``bins`` is not positive, or a weight is negative or not finite.
     """
     x = np.asarray(values, dtype=np.float64)
-    b = np.asarray(blocks, dtype=np.int64)
+    b = np.asarray(blocks)
+    if b.size and (b.dtype.kind not in "iu" or int(b.max()) > np.iinfo(np.int64).max):
+        raise ValueError("blocks must hold integer block indices.")
+    b = b.astype(np.int64)
+    if block_count is not None and (isinstance(block_count, bool) or not isinstance(block_count, (int, np.integer))
+                                    or block_count < 0):
+        raise ValueError("block_count must be a non-negative integer.")
+    if isinstance(bins, bool) or not isinstance(bins, (int, np.integer)):
+        raise ValueError("bins must be a positive integer.")
     if x.shape != b.shape or x.ndim != 1:
         raise ValueError(f"values and blocks must be one-dimensional and of one length; got {x.shape} and {b.shape}.")
     if not (bin_width > 0 and math.isfinite(bin_width)) or bins < 1:
@@ -89,7 +97,8 @@ def binned_counts(values: Sequence[float], blocks: Sequence[int], *, bin_width: 
     count = int(b.max()) + 1 if block_count is None and b.size else int(block_count or 0)
     if b.size and (b.min() < 0 or b.max() >= count):
         raise ValueError(f"block indices must lie in [0, {count}); got {int(b.min())} to {int(b.max())}.")
-    index = np.minimum(np.ceil(np.round(x / bin_width, 6)).astype(np.int64), bins)
+    with np.errstate(over="ignore"):
+        index = np.minimum(np.ceil(np.round(x / bin_width, 6)), bins).astype(np.int64)
     if weights is None:
         table = np.zeros((count, bins + 1), dtype=np.int64)
         np.add.at(table, (b, index), 1)
@@ -166,6 +175,10 @@ def _negative_log_likelihood(parameters: np.ndarray, x: np.ndarray, n: np.ndarra
     return value
 
 
+class _FitFailure(ValueError):
+    """No usable simplex fit was found at a threshold."""
+
+
 def fit_binned_gpd(counts: np.ndarray, threshold: float, *, bin_width: float, bins: int) -> tuple[float, float]:
     """Return the shape and scale of the GPD above a threshold, by likelihood on the bins.
 
@@ -173,8 +186,9 @@ def fit_binned_gpd(counts: np.ndarray, threshold: float, *, bin_width: float, bi
     also holds every value above the top edge, so its count is right-censored at ``(bins - 1) * bin_width``. With the
     last bin empty the fit is the uncensored one. The likelihood is maximized by Numerics' Nelder-Mead simplex
     (``Numerics.Mathematics.Optimization.NelderMead``) from two starts, at shapes 0.05 and -0.05 with the moment scale,
-    keeping the better. The search runs over the log scale within 20 of its start and shapes in [-5, 5], to a relative
-    tolerance of 1e-15 on the likelihood.
+    keeping the better converged fit. If neither start converges, retry at shapes 0.1 and -0.1. Each search
+    runs over the log scale within 20 of its start and shapes in [-5, 5], to a relative tolerance of 1e-15
+    on the likelihood.
 
     Parameters
     ----------
@@ -191,25 +205,55 @@ def fit_binned_gpd(counts: np.ndarray, threshold: float, *, bin_width: float, bi
     -------
     tuple of float
         The shape ``xi`` (positive is a heavy tail, Numerics' ``-kappa``) and the scale ``sigma``.
+
+    Raises
+    ------
+    ValueError
+        If the histogram, bin width or threshold is invalid, there is no observed uncensored exceedance,
+        or neither simplex search yields a converged fit with a finite likelihood.
     """
+    counts = np.asarray(counts, dtype=np.float64)
+    if isinstance(bins, bool) or not isinstance(bins, (int, np.integer)) or bins < 1:
+        raise ValueError("bins must be a positive integer.")
+    if counts.ndim != 1 or not 0 < counts.size <= bins + 1 or not np.all(np.isfinite(counts) & (counts >= 0)):
+        raise ValueError("counts must be finite non-negative bin weights, with an optional final censored bin.")
+    if not (math.isfinite(bin_width) and bin_width > 0 and math.isfinite(threshold)
+            and 0 <= threshold < bins * bin_width):
+        raise ValueError("bin_width must be positive and threshold must lie inside the bin range.")
+    if abs(threshold / bin_width - round(threshold / bin_width)) > 1e-9:
+        raise ValueError("threshold must be on a bin edge.")
     x, n, censored_at, censored = _excesses(counts, threshold, bin_width, bins)
+    if not n.size:
+        raise ValueError("counts must include an uncensored exceedance above threshold.")
     if censored > 0:
         # The start only: the censored values enter the mean at their censoring point.
         mean = float(((x * n).sum() + censored_at * censored) / (n.sum() + censored))
     else:
         mean = float((x * n).sum() / n.sum())
 
+    if not (mean > 0 and math.isfinite(mean)):
+        raise _FitFailure("The histogram must have a positive finite mean excess.")
+
     def objective(parameters) -> float:
         return _negative_log_likelihood(np.asarray(parameters, dtype=np.float64), x, n, censored_at, censored)
 
     best = None
-    for xi in (0.05, -0.05):
-        log_scale = float(np.log(mean * (1 - xi)))
-        result = NelderMead(objective, [log_scale, xi], [log_scale - 20.0, -5.0], [log_scale + 20.0, 5.0],
-                            relative_tolerance=1e-15, absolute_tolerance=1e-14, max_iterations=10000,
-                            max_function_evaluations=50000, compute_hessian=False, record_traces=False).minimize()
-        if best is None or result.value < best.value:
-            best = result
+    # Near a flat optimum a simplex can stagnate at the iteration cap. Retry from wider starts
+    # at the same tolerances only when neither ordinary search produced a usable result.
+    for starts in ((0.05, -0.05), (0.1, -0.1)):
+        for xi in starts:
+            log_scale = float(np.log(mean * (1 - xi)))
+            result = NelderMead(objective, [log_scale, xi], [log_scale - 20.0, -5.0], [log_scale + 20.0, 5.0],
+                                relative_tolerance=1e-15, absolute_tolerance=1e-14, max_iterations=10000,
+                                max_function_evaluations=50000, compute_hessian=False, record_traces=False).minimize()
+            if not result.success or not math.isfinite(result.value) or result.value >= 1e300:
+                continue
+            if best is None or result.value < best.value:
+                best = result
+        if best is not None:
+            break
+    if best is None:
+        raise _FitFailure("The GPD likelihood failed to converge inside the distribution's support.")
     return float(best.parameters[1]), float(np.exp(best.parameters[0]))
 
 
@@ -358,11 +402,12 @@ def threshold_path(table: np.ndarray, candidates: Sequence[float], *, bin_width:
     held = [c for c in candidates if pooled[int(round(c / bin_width)) + 1:].sum() > 0]
 
     def p_at(candidate: float) -> float:
-        if candidate not in held or held.index(candidate) == len(held) - 1:
+        if candidate not in held or held.index(candidate) == len(held) - 1 \
+                or not np.any(pooled[int(round(candidate / bin_width)) + 1:bins] > 0):
             return math.nan
         try:
             return score_test(table, held[held.index(candidate):], bin_width=bin_width, bins=bins)[2]
-        except np.linalg.LinAlgError:
+        except (np.linalg.LinAlgError, _FitFailure):
             return math.nan
 
     return [(candidates[i], p_at(candidates[i])) for i in range(len(candidates) - 1)]
@@ -509,7 +554,7 @@ def score_test_threshold(values: Sequence[float], blocks: Sequence[int], candida
         else:
             try:
                 p = score_test(table, cuts[i:], bin_width=bin_width, bins=bins)[2]
-            except np.linalg.LinAlgError:
+            except (np.linalg.LinAlgError, _FitFailure):
                 p = math.nan
         path.append((cuts[i], p))
     return ThresholdSelection(select_threshold(path, line), path, line, bin_width, table.shape[0])

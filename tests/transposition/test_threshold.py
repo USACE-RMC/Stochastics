@@ -343,3 +343,42 @@ def test_the_numerics_simplex_fit_is_at_least_as_likely_as_the_scipy_fit_it_repl
         assert fitted <= best.fun + 1e-9
         assert shape == pytest.approx(float(best.x[1]), abs=5e-5)
         assert scale == pytest.approx(math.exp(best.x[0]), rel=5e-5)
+
+
+def test_binned_fit_requires_an_observed_excess_and_whole_blocks():
+    for counts in [[0, 0, 0, 0], [0, 0, 0, 5], [0, -1, 1, 0], [0, np.nan, 1, 0]]:
+        with pytest.raises(ValueError, match="counts"):
+            T.fit_binned_gpd(counts, 0., bin_width=1., bins=3)
+    with pytest.raises(ValueError, match="blocks"):
+        T.binned_counts([1.], [.5], bin_width=1., bins=3)
+
+
+def test_binned_fit_checks_edges_and_solver_status(monkeypatch):
+    from types import SimpleNamespace
+
+    counts = [0, 5, 4, 3, 0]
+    with pytest.raises(ValueError, match="bin edge"):
+        T.fit_binned_gpd(counts, .2, bin_width=1., bins=4)
+    failed = SimpleNamespace(success=False, value=2., parameters=np.array([0., .1]))
+    monkeypatch.setattr(T.NelderMead, "minimize", lambda self: failed)
+    with pytest.raises(ValueError, match="converge"):
+        T.fit_binned_gpd(counts, 0., bin_width=1., bins=4)
+
+
+def test_binned_fit_retries_only_if_both_ordinary_starts_fail(monkeypatch):
+    from types import SimpleNamespace
+
+    calls = []
+
+    def minimize(self):
+        calls.append(self)
+        ok = len(calls) >= 3
+        return SimpleNamespace(success=ok, value=10. - len(calls) if ok else 0.,
+                               parameters=np.array([0., len(calls) / 100.]))
+
+    monkeypatch.setattr(T.NelderMead, "minimize", minimize)
+    counts = [0, 5, 4, 3, 0]
+    assert T.fit_binned_gpd(counts, 0., bin_width=1., bins=4) == (0.04, 1.)
+    assert len(calls) == 4
+    assert T.fit_binned_gpd(counts, 0., bin_width=1., bins=4) == (0.06, 1.)
+    assert len(calls) == 6

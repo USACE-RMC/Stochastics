@@ -182,3 +182,11 @@ def test_rasterized_masks_on_large_coordinates_keep_every_placement(origin_x: fl
         domain = front_end(rectangle(0, 0, 60, 60), grid)
         watershed = front_end(rectangle(10, 10, 20, 20), grid)
         assert valid_placements(watershed, domain).count == 51 * 51
+
+
+@pytest.mark.parametrize("offset,width", [(1., 1.), (0., 2.)])
+def test_matching_dimensions_and_crs_still_require_identical_registration(offset, width):
+    grid = Grid(offset, 0, width, 1, 2, 2, "TEST")
+    with pytest.raises(ValueError, match="same grid"):
+        valid_placements(CellWeightMask(make_grid(2, 2), [0], [1], 1),
+                         CellWeightMask(grid, range(4), [1] * 4, 4 * width))

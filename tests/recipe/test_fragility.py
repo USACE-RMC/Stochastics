@@ -369,3 +369,17 @@ def test_never_breach_above_top() -> None:
     assert np.all(np.isfinite(triggers[u <= 0.6]))
     assert np.array_equal(flags, u <= 0.6)
     _within(float(flags.mean()), 0.6, _se(0.6, years), "fraction that can fail")
+
+
+def test_appending_a_structure_preserves_one_replayable_seed():
+    base = _recipe(np.arange(4), 4)
+    a, b = [FragilityStructure(_token(n), _normal_curve(140., 30., n)) for n in ("a", "b")]
+    first = add_fragility(base, [a], master_seed=31)
+    with pytest.raises(RecipeValidationError, match="master_seed"):
+        add_fragility(first, [b], master_seed=32)
+    appended = add_fragility(first, [b])
+    joint = add_fragility(base, [a, b], master_seed=31)
+    assert appended.manifest.configuration[FRAGILITY]["master_seed"] == 31
+    for column in joint.events().names:
+        if column.startswith("u__Fragility:"):
+            np.testing.assert_array_equal(appended.events()[column], joint.events()[column])

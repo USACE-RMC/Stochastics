@@ -24,6 +24,7 @@ lands on the empty-year atom because the replicate's annual curve does not reach
 from __future__ import annotations
 
 import hashlib
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -290,12 +291,18 @@ def year_block_bootstrap(table: EventTable, measure: Any, catalog_years: Catalog
     rates = np.empty(count)
     atoms = np.zeros((count, aep_grid.size), dtype=bool)
     ceiling = 0.0
+    # Probe below every routed maximum to count signed and zero responses as observed years.
+    # For a nonnegative event measure the zero-depth atom remains the occurrence boundary.
+    boundary = 0.0
+    if context.years and context.routed.any():
+        boundary = math.nextafter(float(context.values[context.routed].min()), -math.inf)
+    probes = np.r_[level_grid, boundary]
     for b in range(count):
-        aep_rows[b], level_rows[b], rates[b], top = replicate_read(context, multiplicities[b], n, level_grid,
-                                                                   aep_grid)
+        probabilities, level_rows[b], rates[b], top = replicate_read(context, multiplicities[b], n, probes,
+                                                                     aep_grid, cell_atoms=True)
+        aep_rows[b] = probabilities[:-1]
         ceiling = max(ceiling, top)
-        zero_mass = replicate_read(context, multiplicities[b], n, np.zeros(1), np.zeros(0))[0][0]
-        atoms[b] = aep_grid >= zero_mass
+        atoms[b] = aep_grid >= probabilities[-1]
     tail = (1.0 - float(level)) / 2.0
     lower, upper = _column_bands(level_rows, tail)
     lower_enforced, upper_enforced = enforce_limits(aep_grid, lower, upper, ceiling)

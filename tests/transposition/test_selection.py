@@ -155,3 +155,22 @@ def test_placement_draw_is_the_clamped_floor() -> None:
         sample_placement(placements, math.nan)
     with pytest.raises(ValueError):
         sample_placement(placements, -0.5)
+
+
+@pytest.mark.parametrize("bad", [-1., .5, np.inf, np.nan])
+def test_selection_multiplicities_are_discrete_nonnegative_counts(bad):
+    with pytest.raises(ValueError, match="multiplicities"):
+        build_selection_table(make_catalog([1., 1.]), [0, 1], multiplicities=[bad, 1.])
+
+
+@pytest.mark.parametrize("bad", [0., -1., 1.1, np.nan, np.inf])
+def test_selection_rejects_ratios_outside_the_conditional_probability_domain(bad):
+    with pytest.raises(ValueError, match="member_ratios"):
+        build_selection_table(make_catalog([1., 1.]), [0, 1], member_ratios=[bad, 1.])
+
+
+def test_selection_refuses_nonfinite_rates_and_retains_empty_draws():
+    catalog = make_catalog([.5, 1.])
+    with pytest.raises(ValueError, match="finite"):
+        build_selection_table(catalog, [0, 1], multiplicities=[1e308, 1.])
+    assert build_selection_table(catalog, [0, 1], multiplicities=[0, 0]).tolist() == [0., 0.]
