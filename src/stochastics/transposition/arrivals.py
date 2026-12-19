@@ -1108,6 +1108,8 @@ class BinomialArrivals(_CountModel):
         """Return ``lambda (1 - lambda t / n)^(n - 1)``."""
         if self.is_poisson:
             return self.rate * np.exp(-self.rate * t)
+        if self.trials == 1:
+            return np.full_like(t, self.rate, dtype=np.float64)
         with np.errstate(divide="ignore"):
             return self.rate * np.exp((self.trials - 1.0) * np.log1p(-self.rate * t / self.trials))
 
@@ -1362,7 +1364,12 @@ class EmpiricalYearArrivals(_CountModel):
         tt = np.asarray(t, dtype=np.float64)
         with np.errstate(divide="ignore"):
             terms = xlog1py(n[:, None], -a * tt.reshape(1, -1))
-        return (log_sum_exp(terms, axis=0) - math.log(n.size)).reshape(tt.shape)
+        # In the rare-event tail the log-sum-exp subtraction cancels. At the
+        # opposite endpoint keep log-sum-exp so a small survival is retained.
+        hit = (-np.expm1(terms)).mean(axis=0)
+        with np.errstate(divide="ignore"):
+            log_survival = np.where(hit < .5, np.log1p(-hit), log_sum_exp(terms, axis=0) - math.log(n.size))
+        return log_survival.reshape(tt.shape)
 
     def _g_prime(self, t: np.ndarray) -> np.ndarray:
         """Return ``mean_t n_t a (1 - a t)^(n_t - 1)``."""

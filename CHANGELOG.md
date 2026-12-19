@@ -22,6 +22,18 @@ of an existing contract version.
   Parent-event products supply their saved event rate and probability boundaries. The Poisson cell
   estimator refuses to replace an explicitly different arrival law.
 - Event effective size handles both zero target mass and contributions whose squares underflow.
+- Fragility probabilities and capacity triggers evaluate independent modes and site downscaling at
+  the requested load. A positive first probability is an atom at the first load. Composed curves
+  retain their components when saved. Reroute simulations that used affected triggers.
+- Actual year layouts of nominal single-stratum SST recipes use their assigned rate and year maxima.
+  Integration cells reject predictive mixtures and the annual any-hit reduction. RRFT record weather
+  respects each cell's water year.
+- SST standard errors account for the normalized parent magnitude shares under a conditional
+  pattern tilt, including redistribution of missing responses. Cell results identify normalization,
+  count law, pseudo-years, effective rate and explicit mass overrides.
+- Bootstrap weighting validates storm indices, exposures, counts and stratum assignments before use.
+  Arrival probabilities, AEP grids, inversion, cell weights and effective sizes handle extreme tails
+  and weight scales.
 
 ## 0.1.0 - 2026-12-16 (alpha)
 

@@ -28,6 +28,7 @@ empty year and refuse negative responses.
 
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -342,8 +343,15 @@ def assemble(table: EventTable, measure: StratifiedAnnual | AnnualMaximum | Pois
                 strata = table.stratum_id[rows]
                 if bool(np.any((strata < 0) & (channel != CHANNEL_SKIPPED_MASS) & (channel != CHANNEL_NONE))):
                     raise ValueError("The stratified measure needs a stratum for every event that enters a stratum.")
-                curves.append(measure.curve(table.values[rows, column], table.weight[rows], strata, channel,
-                                            level_grids[j], aep_grid, table.realization_rate(r)))
+                values, weights = table.values[rows, column], table.weight[rows]
+                event_errors = None
+                if table.parent_weight is not None and measure.standard_errors and measure.weighted_errors:
+                    event_errors = survival._parent_standard_errors(
+                        values, weights, table.parent_weight[rows], strata, channel, level_grids[j],
+                        measure.missing_event_policy)
+                prepared = measure.prepare(values, weights, strata, channel)
+                curves.append(measure.read(prepared, level_grids[j], aep_grid, table.realization_rate(r),
+                                           event_errors=event_errors))
             elif isinstance(measure, WaterYearCells):
                 curves.append(_cell_curve(table, measure, rows, column, level_grids[j], aep_grid, r))
             elif isinstance(measure, EnumeratedPairs):
@@ -420,7 +428,9 @@ def _provenance(table: EventTable, measure: Any, level_grids: np.ndarray, aep_gr
     if isinstance(measure, StratifiedAnnual):
         record["missing_event_policy"] = measure.missing_event_policy
         record["normalization"] = table.normalization
-        if measure.weighted_errors == "self-normalized":
+        if table.parent_weight is not None and measure.weighted_errors:
+            record["standard_errors"] = "parent-ratio-linearized"
+        elif measure.weighted_errors == "self-normalized":
             record["standard_errors"] = "stratum-ratio-linearized"
         elif measure.weighted_errors:
             record["standard_errors"] = "stratum-sample-variance"
@@ -434,6 +444,11 @@ def _provenance(table: EventTable, measure: Any, level_grids: np.ndarray, aep_gr
     if isinstance(measure, WaterYearCells):
         record["count_law"] = measure.count_law
         record["pseudo_years"] = measure.pseudo_years
+        record["normalization"] = measure.normalization
+        if measure.count_law == "poisson":
+            record["cell_rate"] = float(measure.rate if measure.rate is not None else table.lambda_basin)
+        if measure.stratum_masses is not None:
+            record["stratum_masses"] = json.dumps([float(x) for x in measure.stratum_masses], separators=(",", ":"))
     return record
 
 

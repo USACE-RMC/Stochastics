@@ -892,6 +892,45 @@ def exceedance_at(prepared: Prepared, levels: Any) -> np.ndarray:
     return prepared._assembler.compute_exceedance_probabilities(levels)
 
 
+def _parent_standard_errors(values: np.ndarray, weights: np.ndarray, parent: np.ndarray, bins: np.ndarray,
+                            channels: np.ndarray, levels: np.ndarray, policy: str) -> np.ndarray:
+    """Delta-method errors for self-normalized magnitudes with a conditional pattern tilt.
+
+    The bin estimate is T * H / O. T sums the combined weights, O sums the observed weights,
+    and H sums the hits. The magnitude denominator underlies T. Differentiate with respect to
+    each row's multiplicity, retaining both the original and missing-response normalizations.
+    """
+    variance = np.zeros(levels.size)
+    active = (channels != CHANNEL_NONE) & (channels != CHANNEL_SKIPPED_MASS)
+    for label in np.unique(bins[active]):
+        at = active & (bins == label)
+        w, a = weights[at], parent[at]
+        if w.size < 2:
+            continue
+        valid = (channels[at] == CHANNEL_ROUTED) & np.isfinite(values[at])
+        observed = valid | (channels[at] == CHANNEL_SKIPPED_DRAW)
+        if policy == "treat_as_non_exceeding":
+            observed[:] = True
+        total, kept = w.sum(), w[observed].sum()
+        if kept <= 0.:
+            continue
+        scale = total / kept
+        # The influence vector at each level is base * H/O + scale * w * I(hit).
+        base = w - total * (a / a.sum()) - scale * w * observed
+        x = values[at][valid]
+        order = np.argsort(x)
+        offset = np.searchsorted(x[order], levels, side="right")
+
+        def hit_sum(items: np.ndarray) -> np.ndarray:
+            return np.r_[np.cumsum(items[valid][order][::-1])[::-1], 0.][offset]
+
+        fraction = hit_sum(w) / kept
+        squares = (fraction ** 2 * np.dot(base, base) + scale ** 2 * hit_sum(w * w)
+                   + 2 * scale * fraction * hit_sum(w * base))
+        variance += w.size / (w.size - 1) * np.maximum(squares, 0.)
+    return np.sqrt(variance)
+
+
 def standard_errors_at(prepared: Prepared, levels: Any, weighted: bool | str = False) -> np.ndarray:
     """Return the stratified Monte Carlo standard error of ``S(x)`` at each level.
 

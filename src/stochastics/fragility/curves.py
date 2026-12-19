@@ -4,14 +4,12 @@ A response curve gives the probability that a structure fails (or that a failure
 or stage elevation, or a percent of levee height. It is read as the cumulative distribution of the structure's
 capacity, so sampling a capacity is the curve's inverse at a uniform deviate.
 
-- ``ResponseCurve`` holds strictly increasing loads and nondecreasing probabilities in [0, 1], the record
-  ``stochastics.fragility.response-curve`` 1.0, the forward evaluation (RMC.Numerics ``Linear``, the end
-  probabilities held outside the nodes) and the inverse.
+- ``ResponseCurve`` holds strictly increasing loads and nondecreasing probabilities in [0, 1], with linear interpolation
+  inside a table (record 1.0) and exact pointwise evaluation of composed curves (record 1.1).
 - ``ResponseCurve.inverse`` returns the lowest load whose probability reaches u, ``inf{x : F(x) >= u}``: the first
-  load when u is at or below the first probability, the left edge of a plateau, linear interpolation between
-  bracketing nodes, and ``+inf`` (the structure never fails) when u exceeds the curve's top probability. These are
-  the semantics of the ``CurveInversion.InvertThreshold``, reproduced bit for bit (the interpolation
-  ``x0 + (u - p0) * (x1 - x0) / (p1 - p0)`` in that operation order).
+  load when u is at or below the first probability, the left edge of a plateau, and ``+inf`` (the structure
+  never fails) when u exceeds the curve's top probability. A table uses the ``CurveInversion.InvertThreshold``
+  interpolation ``x0 + (u - p0) * (x1 - x0) / (p1 - p0)``. A composition inverts its pointwise probability law.
 - ``combine_modes`` combines the failure modes of one location on the union of their nodes: De Morgan's rule
   ``1 - prod(1 - F_k)`` (report Equation 25, for unadjusted QRA and SQRA curves) or the direct sum (report Table 7,
   for adjusted LST curves).
@@ -48,7 +46,7 @@ RESPONSE_CURVE_CONTRACT = "stochastics.fragility.response-curve"
 """The contract identifier of the response-curve record."""
 
 RESPONSE_CURVE_VERSION = "1.0"
-"""The version of the response-curve record."""
+"""The record version for an ordinary table. Compositions use version 1.1."""
 
 KINDS = ("fragility", "system-response", "sqra-step")
 """The curve kinds: a fragility curve, a system response curve, or an SQRA critical-load step."""
@@ -127,8 +125,8 @@ class ResponseCurve:
 
     Notes
     -----
-    Outside its nodes a curve holds its end probabilities: below the first load the probability is the first
-    probability, above the last load the last probability.
+    The first node can have a point mass. Failure probability is zero below the first load and
+    constant above the last. A composed curve retains its input curves between the stored nodes.
     """
 
     loads: np.ndarray
@@ -139,6 +137,9 @@ class ResponseCurve:
     mode: str | None
     toe: float | None
     top: float | None
+    _sources: tuple[ResponseCurve, ...] = ()
+    _operation: str = ""
+    _sites: int = 1
 
     def __init__(self, loads: Any, probabilities: Any, *, kind: str = "fragility", load_units: str,
                  structure: str, mode: str | None = None, toe: float | None = None,
@@ -173,7 +174,8 @@ class ResponseCurve:
             object.__setattr__(self, name, value)
 
     def _labels(self) -> tuple:
-        return (self.kind, self.load_units, self.structure, self.mode, self.toe, self.top)
+        return (self.kind, self.load_units, self.structure, self.mode, self.toe, self.top,
+                self._operation, self._sites, self._sources)
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, ResponseCurve):
@@ -185,13 +187,20 @@ class ResponseCurve:
         return hash((self._labels(), self.loads.tobytes(), self.probabilities.tobytes()))
 
     def _replace(self, **changes: Any) -> ResponseCurve:
+        if self._sources:
+            if changes.get("load_units") == "percent-height":
+                parts = tuple(curve.as_percent_height() for curve in self._sources)
+            else:
+                parts = tuple(curve.as_elevation(changes["load_units"], toe=changes["toe"], top=changes["top"])
+                              for curve in self._sources)
+            return _compose(parts, self._operation, self._sites)
         fields = {"loads": self.loads, "probabilities": self.probabilities, "kind": self.kind,
                   "load_units": self.load_units, "structure": self.structure, "mode": self.mode, "toe": self.toe,
                   "top": self.top} | changes
         return ResponseCurve(fields.pop("loads"), fields.pop("probabilities"), **fields)
 
     def probability(self, loads: Any) -> np.ndarray:
-        """Return the failure probability at each load (RMC.Numerics ``Linear``, end probabilities held).
+        """Return the failure probability at each load (zero below the first load).
 
         Parameters
         ----------
@@ -211,8 +220,10 @@ class ResponseCurve:
         points = np.asarray(loads, dtype=np.float64)
         if not np.all(np.isfinite(points)):
             raise ValueError("loads must be finite.")
+        if self._sources:
+            return _combined_probability(self._sources, self._operation, self._sites, points)
         values = np.asarray(Linear(self.loads, self.probabilities).interpolate(points.ravel()), dtype=np.float64)
-        return values.reshape(points.shape)
+        return np.where(points < self.loads[0], 0.0, values.reshape(points.shape))
 
     def inverse(self, u: Any) -> np.ndarray:
         """Return the capacity at each uniform deviate: the lowest load whose probability reaches u.
@@ -236,7 +247,8 @@ class ResponseCurve:
 
         Notes
         -----
-        The ``CurveInversion.InvertThreshold`` semantics and arithmetic, bit for bit: the bracketing
+        Compositions invert their pointwise law, with the same left-edge and nonfailure conventions.
+        For a table the ``CurveInversion.InvertThreshold`` semantics and arithmetic apply: the bracketing
         node is the first one whose probability is at or above u (a stable left search), and the load is
         ``x0 + (u - p0) * (x1 - x0) / (p1 - p0)``. ``OrderedPairedData.GetXFromY`` (and a swapped ``Linear``) are
         not used, because a curve with tied probabilities is not a valid interpolation table.
@@ -251,10 +263,42 @@ class ResponseCurve:
         first = flat <= p[0]
         result[first] = x[0]
         inner = ~first & (index < p.size)
+        if self._sources and np.any(inner):
+            # Capacities repeat over the storms of a year. Solve each distinct quantile once.
+            unique, positions = np.unique(flat[inner], return_inverse=True)
+            result[inner] = self._composed_inverse(unique)[positions]
+            return result.reshape(values.shape)
         upper = index[inner]
         lower = upper - 1
         result[inner] = x[lower] + (flat[inner] - p[lower]) * (x[upper] - x[lower]) / (p[upper] - p[lower])
         return result.reshape(values.shape)
+
+    def _composed_inverse(self, u: np.ndarray) -> np.ndarray:
+        """Left inverse on the union of knots, including jumps and flat stretches."""
+        right = np.searchsorted(self.probabilities, u, side="left")
+        result = self.loads[right].copy()
+        between = u < self.probabilities[right]
+        if not np.any(between):
+            return result
+        if self._operation == "downscale" and not self._sources[0]._sources:
+            # U_site -> F_segment, avoiding cancellation for small U_site.
+            mapped = -np.expm1(self._sites * np.log1p(-u[between]))
+            result[between] = self._sources[0].inverse(np.minimum(mapped, self._sources[0].probabilities[-1]))
+            return result
+        # Jump at the first knot of a later mode? Bisection retains the first qualifying
+        # load, even where interpolation of an inverse function would smear the jump.
+        hi = result[between]
+        lo = self.loads[right[between] - 1]
+        target = u[between]
+        while True:
+            mid = lo * .5 + hi * .5
+            if not np.any((lo < mid) & (mid < hi)):
+                break
+            hit = self.probability(mid) >= target
+            hi = np.where(hit, mid, hi)
+            lo = np.where(hit, lo, mid)
+        result[between] = hi
+        return result
 
     def as_percent_height(self) -> ResponseCurve:
         """Return the curve with its loads in percent of levee height, ``100 (x - toe) / (top - toe)``.
@@ -317,8 +361,13 @@ class ResponseCurve:
         -------
         dict
             The contract, version, labels, ``toe`` and ``top`` (None when absent) and the loads and
-            probabilities as lists of floats.
+            probabilities as lists of floats for a table (1.0). A composition (1.1) records its operation,
+            site count and original curves so the exact interpolation rule survives a round trip.
         """
+        if self._sources:
+            # A table alone cannot encode a product of piecewise linear survivals.
+            return {"contract": RESPONSE_CURVE_CONTRACT, "version": "1.1", "operation": self._operation,
+                    "sites": self._sites, "curves": [curve.to_dict() for curve in self._sources]}
         return {
             "contract": RESPONSE_CURVE_CONTRACT,
             "version": RESPONSE_CURVE_VERSION,
@@ -357,6 +406,20 @@ class ResponseCurve:
             raise TypeError("payload must be a mapping.")
         if payload.get("contract") != RESPONSE_CURVE_CONTRACT:
             raise ValueError(f"payload contract must be {RESPONSE_CURVE_CONTRACT!r}; got {payload.get('contract')!r}.")
+        if payload.get("version") == "1.1":
+            parts = payload.get("curves")
+            if not isinstance(parts, (list, tuple)) or not parts:
+                raise ValueError("A composed curve needs its source curves.")
+            curves = tuple(cls.from_dict(part) for part in parts)
+            operation = payload.get("operation")
+            sites = payload.get("sites")
+            if isinstance(sites, bool) or not isinstance(sites, numbers.Integral) or sites < 1:
+                raise ValueError("A composed curve needs a positive integer in sites.")
+            if operation == "downscale" and len(curves) == 1:
+                return downscale(curves[0], sites)
+            if operation in COMBINE_METHODS and sites == 1:
+                return combine_modes(curves, method=operation)
+            raise ValueError("Invalid composed curve operation or site count.")
         if payload.get("version") != RESPONSE_CURVE_VERSION:
             raise ValueError(f"payload version must be {RESPONSE_CURVE_VERSION!r}; got {payload.get('version')!r}.")
         try:
@@ -365,6 +428,41 @@ class ResponseCurve:
                        toe=payload["toe"], top=payload["top"])
         except KeyError as error:
             raise ValueError(f"payload lacks the field {error.args[0]!r}.") from None
+
+
+def _log_survival(curve: ResponseCurve, loads: np.ndarray) -> np.ndarray:
+    """Keep the survival of nested independent modes even if their CDF rounds to one."""
+    if curve._operation in ("de-morgan", "downscale"):
+        return sum(_log_survival(item, loads) for item in curve._sources) / curve._sites
+    p = (curve.probability(loads) if curve._sources else
+         np.interp(loads, curve.loads, curve.probabilities, left=0.0))
+    return np.log1p(-p)
+
+
+def _combined_probability(curves: tuple[ResponseCurve, ...], method: str, sites: int,
+                          loads: np.ndarray) -> np.ndarray:
+    """Evaluate each component at the actual load before combining it."""
+    if method == "sum":
+        values = sum(curve.probability(loads) for curve in curves)
+        if np.any(values > 1.0 + _SUM_ROUNDING):
+            raise ValueError(f"the direct sum exceeds 1 (maximum {float(np.max(values))!r}); the curves "
+                             "are not additive.")
+        return np.minimum(values, 1.0)
+    with np.errstate(divide="ignore"):
+        return -np.expm1(sum(_log_survival(curve, loads) for curve in curves) / sites)
+
+
+def _compose(curves: tuple[ResponseCurve, ...], method: str, sites: int = 1) -> ResponseCurve:
+    """Keep the original laws as well as the public table of knot values."""
+    first = curves[0]
+    loads = np.unique(np.concatenate([curve.loads for curve in curves]))
+    result = ResponseCurve(loads, _combined_probability(curves, method, sites, loads), kind=first.kind,
+                           load_units=first.load_units, structure=first.structure, toe=first.toe, top=first.top,
+                           mode=first.mode if method == "downscale" else None)
+    object.__setattr__(result, "_operation", method)
+    object.__setattr__(result, "_sources", curves)
+    object.__setattr__(result, "_sites", sites)
+    return result
 
 
 def combine_modes(curves: Sequence[ResponseCurve], *, method: str = "de-morgan") -> ResponseCurve:
@@ -395,10 +493,8 @@ def combine_modes(curves: Sequence[ResponseCurve], *, method: str = "de-morgan")
 
     Notes
     -----
-    Between the union nodes the combined curve is linear, while the exact De Morgan combination of piecewise-linear
-    curves is not; supply curves on a common, fine grid where that difference matters. A direct sum that exceeds 1
-    means the adjusted curves are not additive and is refused rather than clipped (an excess within 1e-12 is
-    rounding and reads as 1).
+    The source curves are evaluated at each query load before the probabilities are combined.
+    A direct sum that exceeds 1 is refused. An excess within 1e-12 is rounding and reads as 1.
     """
     if isinstance(curves, (str, bytes)) or not isinstance(curves, Sequence):
         raise TypeError("curves must be a sequence of ResponseCurve.")
@@ -408,27 +504,11 @@ def combine_modes(curves: Sequence[ResponseCurve], *, method: str = "de-morgan")
         raise TypeError("curves must be a sequence of ResponseCurve.")
     if method not in COMBINE_METHODS:
         raise ValueError(f"method must be one of {COMBINE_METHODS}; got {method!r}.")
-    first = curves[0]
     for name in ("structure", "load_units", "kind", "toe", "top"):
         values = {getattr(curve, name) for curve in curves}
         if len(values) > 1:
             raise ValueError(f"curves must share one {name}; got {sorted(map(str, values))}.")
-    loads = np.unique(np.concatenate([curve.loads for curve in curves]))
-    if method == "de-morgan":
-        survival = np.ones(loads.size)
-        for curve in curves:
-            survival = survival * (1.0 - curve.probability(loads))
-        probabilities = 1.0 - survival
-    else:
-        probabilities = np.zeros(loads.size)
-        for curve in curves:
-            probabilities = probabilities + curve.probability(loads)
-        if np.any(probabilities > 1.0 + _SUM_ROUNDING):
-            raise ValueError(f"the direct sum exceeds 1 (maximum {float(np.max(probabilities))!r}); the curves "
-                             "are not additive.")
-        probabilities = np.minimum(probabilities, 1.0)
-    return ResponseCurve(loads, probabilities, kind=first.kind, load_units=first.load_units,
-                         structure=first.structure, mode=None, toe=first.toe, top=first.top)
+    return _compose(tuple(curves), method)
 
 
 def downscale(curve: ResponseCurve, sites: int) -> ResponseCurve:
@@ -444,9 +524,9 @@ def downscale(curve: ResponseCurve, sites: int) -> ResponseCurve:
     Returns
     -------
     ResponseCurve
-        The site curve at the same loads, evaluated as ``-expm1(log1p(-F) / K)``; K independent sites sampled from
-        it fail together with the segment's probability, ``1 - (1 - F_K)^K = F``. K = 1 returns the curve's own
-        probabilities.
+        The site curve at each load, evaluated as ``-expm1(log1p(-F) / K)``. At equal loads, the probability
+        that at least one of K independent sites fails is the segment probability, ``1 - (1 - F_K)^K = F``.
+        K = 1 returns the original curve.
 
     Raises
     ------
@@ -461,11 +541,7 @@ def downscale(curve: ResponseCurve, sites: int) -> ResponseCurve:
         raise TypeError(f"sites must be an int; got {type(sites).__name__}.")
     if sites < 1:
         raise ValueError(f"sites must be at least 1; got {sites}.")
-    if sites == 1:
-        return curve._replace()
-    with np.errstate(divide="ignore"):
-        probabilities = 0.0 - np.expm1(np.log1p(-curve.probabilities) / int(sites))
-    return curve._replace(probabilities=probabilities)
+    return curve if sites == 1 else _compose((curve,), "downscale", int(sites))
 
 
 def sqra_step(critical_load: float, conditional_probability: float, maximum_load: float, *, epsilon: float,

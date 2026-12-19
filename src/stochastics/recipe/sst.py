@@ -1076,9 +1076,13 @@ def generate_sst_fixed_quota(
         inputs["unit_table_fingerprint"] = units.content_sha256
     if model_configuration_hash is not None:
         inputs["model_configuration_hash"] = model_configuration_hash
+    # A conditional pattern tilt multiplies the magnitude shares after their normalization.
+    # With nominal patterns the assembled weights still sum to the exact bin probability.
+    magnitude_only = (parent_strata and work.parent_sampler.magnitude.rule == "importance_weighted"
+                      and work.parent_sampler.pattern_depth_exponent == 0. and work.parent_sampler.pattern_tilt is None)
     manifest = RecipeManifest(
         design=recipe_design, mode=mode, weight_scope=weight_scope,
-        normalization="unnormalized" if parent_strata else "self-normalized-within-stratum",
+        normalization="unnormalized" if parent_strata and not magnitude_only else "self-normalized-within-stratum",
         counts=RecipeCounts(realizations, per_realization, strata, events_per_stratum,
                             per_realization if annual else None), grid=grid,
         seeds=SeedDeclaration(layout, master_seed=master_seed), generator=_GENERATOR, generator_version=__version__,
@@ -1915,6 +1919,13 @@ SEASONAL_WHOLE_YEARS_STREAM = "SeasonalWholeYears.Counts"
 """The stream of ``seasonal_whole_year_layout``'s Poisson count of each storm in its synthetic year."""
 
 
+def _layout_annualization(manifest: RecipeManifest, rate: float):
+    """Keep the annualizing rate of a fixed-quota IID source consistent with its new year layout."""
+    if manifest.weight_scope == "fixed-quota-event":
+        return {**(manifest.annualization or {}), "lambda_basin": rate}
+    return manifest.annualization
+
+
 def lay_poisson_years(recipe: Recipe, *, arrival_rate: float, master_seed: int | None = None) -> Recipe:
     """Return a single-pass recipe of IID target-law events laid over Poisson synthetic years.
 
@@ -1945,7 +1956,8 @@ def lay_poisson_years(recipe: Recipe, *, arrival_rate: float, master_seed: int |
     -------
     Recipe
         The recipe with ``year_id``, ``counts.synthetic_years``, the stream record and
-        ``configuration.poisson_years``.
+        ``configuration.poisson_years``. For a fixed-quota source the annualizing rate is updated
+        to the requested rate. The joined table reads these actual years as ``nominal-year``.
 
     Raises
     ------
@@ -1977,6 +1989,7 @@ def lay_poisson_years(recipe: Recipe, *, arrival_rate: float, master_seed: int |
         "effective_rate": count / years,
         "year_id_sha256": hashlib.sha256(np.ascontiguousarray(year_id, dtype="<i4").tobytes()).hexdigest()}}
     manifest = replace(m, counts=replace(m.counts, synthetic_years=years), streams=tuple(m.streams) + (record,),
+                       annualization=_layout_annualization(m, rate),
                        configuration={**dict(m.configuration), **configuration}, chunks=(), members={})
     return recipe._with_events(manifest, {**{name: events[name] for name in events.names}, "year_id": year_id})
 
@@ -2197,6 +2210,7 @@ def lay_years(recipe: Recipe, *, arrivals: ArrivalModel, master_seed: int | None
         "years": years, "events": count, "arrival_rate": rate, "effective_rate": count / years,
         "year_id_sha256": _sha(year_id, "<i4"), **extra}}
     manifest = replace(m, counts=replace(m.counts, synthetic_years=years), streams=tuple(m.streams) + stream_records,
+                       annualization=_layout_annualization(m, rate),
                        configuration={**dict(m.configuration), **configuration}, chunks=(), members={})
     return recipe._with_events(manifest, {**{name: events[name] for name in events.names}, "year_id": year_id})
 

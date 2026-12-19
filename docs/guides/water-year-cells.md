@@ -113,3 +113,10 @@ For breach probability, compare each routed load with its shared capacity and pa
 `values` with `levels=[0.5]`. Use the annual law for rainfall-frequency and annual SST strata. For SST events
 use the Poisson law with the event rate. A pseudo-year contains integration samples, so treating any hit
 among those samples as an annual failure makes the estimate depend on the simulation budget.
+
+`annual_failure_flags` rejects these integration samples. The cell interfaces require
+`PointEstimate`. For a predictive pass with different rates, keep the knowledge groups together
+and use predictive assembly on the original recipe. Annualize each group at its own rate before
+taking the weighted mean. With unit event exceedance the correct value is the weighted mean of
+`1 - exp(-rate)` over groups. Applying this nonlinear function once to the mean rate overstates it
+when the rates differ.

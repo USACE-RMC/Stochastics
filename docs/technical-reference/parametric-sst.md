@@ -189,7 +189,33 @@ T_k = \sum_{i \in k,\, v_i > x} w_i, \qquad Q_k = \sum_{i \in k,\, v_i > x} w_i^
 ```
 
 which reduces to the binomial form for equal weights (`StratifiedAnnual(weighted_errors=True)`). It is the variance of
-the unnormalized sum; the self-normalized `importance_weighted` rule is a ratio estimate that (12) does not linearize.
+the unnormalized sum. The `importance_weighted` magnitude rule uses a different denominator.
+Let $`a_i`$ be the normalized magnitude share within a bin, $`b_i`$ the conditional pattern
+likelihood ratio and $`I_i`$ the exceedance indicator. Then $`w_i=\pi_k a_i b_i`$.
+The linearized contribution to variance for complete responses is
+
+```math
+V_k=\frac{E_k}{E_k-1}\sum_{i\in k}\left(w_i I_i-a_i T_k\right)^2.
+```
+
+The magnitude shares sum to one within the bin. With nominal patterns, all hits or all misses
+in a bin give zero conditional sampling error. A pattern tilt can leave nonzero error even when
+all draws exceed. The CLI recognizes nominal magnitude normalization in older SST recipes too.
+
+With `renormalize_within_bin`, define $`T=\sum_i w_i`$, $`O=\sum_i w_i D_i`$ for
+observed-row indicators $`D_i`$, and $`H=\sum_i w_i I_i`$. A known dry draw is observed and
+has zero hit. For $`O\gt 0`$ the estimate is $`TH/O`$. For the joint proposal, replace the
+quantity inside the square by its derivative with respect to the multiplicity of draw $`i`$,
+
+```math
+\frac{H}{O}\bigl(w_i-Ta_i\bigr)
++\frac{T}{O}\,w_i\left(I_i-\frac{H}{O}D_i\right).
+```
+
+The sum of the bin variances gives the event-scale variance before annualization. This is a
+Monte Carlo standard error conditional on the forcing model. The linearization does not remove
+finite-sample ratio bias. The regression tests in `tests/postprocess/test_sampling_scope.py`
+compare these derivatives with direct perturbations of the draw multiplicities.
 The standard error of the level $`x_a`$ at an AEP $`a`$ inverts the curve's one-standard-error interval,
 $`\tfrac12\big(x(a - s_a) - x(a + s_a)\big)`$ (`survival.level_standard_errors_at`), the delta method $`s_a / f_M(x_a)`$
 where the curve is smooth, without a density estimate.

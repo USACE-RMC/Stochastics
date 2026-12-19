@@ -339,7 +339,11 @@ def anchor_water_years(record: StateRecord, days: np.ndarray, driver_ticks: int)
     numpy.ndarray
         ``int64`` water years, one per candidate.
     """
-    ticks = record.calendar_ticks[days]
+    return _anchor_years(record.calendar_ticks[days], driver_ticks)
+
+
+def _anchor_years(ticks: np.ndarray, driver_ticks: int) -> np.ndarray:
+    """Water year of the driver's anniversary for each candidate state or temperature date."""
     keys = day_keys(ticks)
     target = int(day_keys(np.array([driver_ticks], dtype=np.int64))[0])
     offset = (keys - target + DAYS // 2) % DAYS - DAYS // 2

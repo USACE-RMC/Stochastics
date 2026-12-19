@@ -193,10 +193,11 @@ def aep_grid_driver(max_aep: float = 0.99, min_aep: float = 1e-8, nodes: int = 1
     if not (0.0 < low < high < 1.0):
         raise ValueError(f"The AEP bounds must satisfy 0 < min_aep < max_aep < 1; got {min_aep!r}, {max_aep!r}.")
     normal = Normal(0.0, 1.0)
-    z_min = float(normal.inverse_cdf(1.0 - high))
-    z_max = float(normal.inverse_cdf(1.0 - low))
+    # Use Normal symmetry on the exceedance side. 1 - low can round to 1.
+    z_min = float(normal.inverse_cdf(high))
+    z_max = float(normal.inverse_cdf(low))
     z = np.array([z_min + (z_max - z_min) * i / (count - 1) for i in range(count)], dtype=np.float64)
-    grid = 1.0 - np.asarray(normal.cdf(z), dtype=np.float64)
+    grid = np.asarray(normal.cdf(z), dtype=np.float64)
     grid[0] = high
     grid[count - 1] = low
     return grid

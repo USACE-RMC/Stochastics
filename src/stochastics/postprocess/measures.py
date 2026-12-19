@@ -372,7 +372,8 @@ class StratifiedAnnual:
         """
         return survival.prepare(values, weights, bins, channels, self.missing_event_policy)
 
-    def read(self, prepared: survival.Prepared, levels: Any, aeps: Any, rate: float = math.nan) -> RealizationCurve:
+    def read(self, prepared: survival.Prepared, levels: Any, aeps: Any, rate: float = math.nan, *,
+             event_errors: np.ndarray | None = None) -> RealizationCurve:
         """Read a prepared kernel at the grids.
 
         Parameters
@@ -385,6 +386,8 @@ class StratifiedAnnual:
             The annual AEP grid (any order).
         rate : float, optional
             The annualizing rate; NaN (the default) for the identity link.
+        event_errors : numpy.ndarray, optional
+            Event-scale standard errors for a joint parent and conditional pattern proposal.
 
         Returns
         -------
@@ -394,8 +397,12 @@ class StratifiedAnnual:
         level_grid = np.asarray(levels, dtype=np.float64)
         aep_grid = np.asarray(aeps, dtype=np.float64)
         s = survival.exceedance_at(prepared, level_grid)
-        se = survival.standard_errors_at(prepared, level_grid, self.weighted_errors) if self.standard_errors \
-            else np.full(level_grid.size, math.nan)
+        if not self.standard_errors:
+            se = np.full(level_grid.size, math.nan)
+        elif event_errors is not None:
+            se = event_errors
+        else:
+            se = survival.standard_errors_at(prepared, level_grid, self.weighted_errors)
         linked = math.isfinite(rate)
         model = self.arrivals if self.arrivals is not None and not self.arrivals.is_poisson else None
         if linked and rate == 0.0:
@@ -1049,6 +1056,8 @@ class WaterYearCells:
             stratum masses do not match the strata, or the ordinary estimator of a fixed-quota recipe has no raw
             weights.
         """
+        from stochastics.sampling.cells import _relative_weights  # noqa: PLC0415
+
         if cell_count % self.pseudo_years:
             raise ValueError(f"{cell_count} pseudo-years do not divide into water years of {self.pseudo_years}.")
         weight = np.asarray(weights, dtype=np.float64)
@@ -1058,7 +1067,7 @@ class WaterYearCells:
         if weight_scope == "iid-event":
             # Poisson-year events: their likelihood ratio is exp(log_weight) (weight repeats it), one stratum.
             index, masses = np.zeros(labels.size, dtype=np.int64), np.ones(1)
-            relative = np.exp(logs - (0.0 if ordinary or not logs.size else logs.max()))
+            relative = np.exp(logs) if ordinary else _relative_weights(logs, np.asarray(cells), index)
         else:
             if bool(np.all(labels < 0)):
                 index, masses = np.zeros(labels.size, dtype=np.int64), np.ones(1)
@@ -1080,7 +1089,7 @@ class WaterYearCells:
                                      "raw_weight; the table carries none.")
                 relative = np.asarray(raw_weights, dtype=np.float64)
             else:
-                relative = weight * np.exp(logs - (logs.max() if logs.size else 0.0))
+                relative = _relative_weights(logs, np.asarray(cells), index, weight)
         return {"cells": np.asarray(cells, dtype=np.int64), "strata": index.astype(np.int64), "weights": relative,
                 "stratum_masses": masses, "cell_masses": np.full(cell_count, 1.0 / cell_count),
                 "groups": np.arange(cell_count, dtype=np.int64) // self.pseudo_years if self.pseudo_years > 1
@@ -1158,8 +1167,9 @@ def _invert_on_grid(levels: np.ndarray, probability: np.ndarray, aeps: np.ndarra
         flags[:] = errors.FLAG_BELOW_SUPPORT
         return level, flags
     nodes = np.flatnonzero(inside)
-    z_nodes = np.asarray(standard.inverse_cdf(1.0 - probability[nodes]), dtype=np.float64)
-    z_query = np.asarray(standard.inverse_cdf(1.0 - np.clip(aeps, 1e-300, 1.0 - 1e-16)), dtype=np.float64)
+    # Evaluate -Phi^-1(AEP) without subtracting rare probabilities from one.
+    z_nodes = -np.asarray(standard.inverse_cdf(probability[nodes]), dtype=np.float64)
+    z_query = -np.asarray(standard.inverse_cdf(aeps), dtype=np.float64)
     order = np.argsort(z_nodes, kind="stable")
     z_sorted, level_sorted = z_nodes[order], levels[nodes][order]
     below = z_query < z_sorted[0]

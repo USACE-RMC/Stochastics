@@ -89,7 +89,7 @@ def lay_cells(recipe: Recipe, *, water_years: Sequence[int], pseudo_years: int =
     Parameters
     ----------
     recipe : Recipe
-        A materialized single-pass recipe without synthetic years, of independent rows: an ``iid-event`` recipe
+        A materialized ``PointEstimate`` recipe without synthetic years, of independent rows: an ``iid-event`` recipe
         (one stratum, likelihood ratios in ``log_weight``) or a fixed-quota recipe (strata in ``stratum_id``,
         relative weights in ``weight`` or ``raw_weight``). With ``replace_years`` also one laid over years whose scope is
         one of ``REPLACEABLE_SCOPES``.
@@ -119,7 +119,7 @@ def lay_cells(recipe: Recipe, *, water_years: Sequence[int], pseudo_years: int =
     RecipeValidationError
         With code ``cell-layout`` for a recipe of several realizations, one already laid over years (over cells,
         or without ``replace_years``, or of a scope whose years cannot be replaced), one with initial conditions or
-        capacities already attached, or a stratum that leaves a cell fewer than two events in each pseudo-year.
+        capacities or resampled weather already attached, or a stratum that leaves a cell fewer than two events in each pseudo-year.
     ValueError
         If the water years, pseudo-year count or allocation are malformed.
 
@@ -147,6 +147,11 @@ def lay_cells(recipe: Recipe, *, water_years: Sequence[int], pseudo_years: int =
     config = m.configuration or {}
     if config.get(WATER_YEAR_CELLS):
         _fail("The recipe is already laid over water-year cells.")
+    if m.mode != "PointEstimate":
+        _fail("Water-year cells require a PointEstimate pass. A predictive mixture needs its knowledge groups "
+              "and conditional annual rates.")
+    if config.get("temperature", {}).get("date") == "resampled-date":
+        _fail("Lay cells before drawing record temperature dates so they belong to the assigned years.")
     if config.get("fragility") or config.get("event_dependence"):
         _fail("Lay cells before attaching initial conditions or fragility capacities. Existing draws would "
               "belong to the wrong years.")
@@ -258,17 +263,19 @@ def cell_inputs(recipe: Recipe, *, normalization: str = "self-normalized") -> di
     Raises
     ------
     RecipeValidationError
-        If the recipe is not laid over cells, its weight scope is not supported, or the ordinary estimator is asked of
+        If the recipe is not a ``PointEstimate`` pass laid over cells, its weight scope is not supported, or the ordinary estimator is asked of
         a design whose weights are not exact likelihood ratios.
     ValueError
         If the normalization is unknown.
     """
-    from stochastics.sampling.cells import NORMALIZATIONS  # noqa: PLC0415  (kept out of the import cycle)
+    from stochastics.sampling.cells import NORMALIZATIONS, _relative_weights  # noqa: PLC0415  (kept out of the import cycle)
 
     if normalization not in NORMALIZATIONS:
         raise ValueError(f"normalization must be one of {NORMALIZATIONS}; got {normalization!r}.")
     ordinary = normalization == "ordinary"
     _require_source_recipe(recipe)
+    if recipe.manifest.mode != "PointEstimate":
+        _fail("Cell inputs require a PointEstimate pass. Use predictive assembly for grouped rates.")
     scope = recipe.manifest.weight_scope
     tilted = _self_normalized_magnitude(recipe)
     if ordinary and (recipe.manifest.design not in ORDINARY_DESIGNS or tilted):
@@ -303,7 +310,7 @@ def cell_inputs(recipe: Recipe, *, normalization: str = "self-normalized") -> di
         strata = np.zeros(events.rows, dtype=np.int64)
         masses = np.ones(1)
         logs = np.asarray(events["log_weight"], dtype=np.float64)
-        raw = np.exp(logs) if ordinary else np.exp(logs - logs.max())
+        raw = np.exp(logs) if ordinary else _relative_weights(logs, pseudo, strata)
     else:
         _fail(f"The cell estimator reads fixed-quota and iid-event recipes; the weight scope is {scope!r}.")
     cell_masses = np.full(cells * count, 1.0 / (cells * count))

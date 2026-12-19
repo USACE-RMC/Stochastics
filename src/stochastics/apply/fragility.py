@@ -198,11 +198,14 @@ def annual_failure_flags(recipe: Recipe, peaks: Mapping[str, Any]) -> np.ndarray
     TypeError
         If an argument has the wrong type.
     ValueError
-        If ``peaks`` is empty or names a structure the recipe does not carry, or an array has the wrong length
+        If the recipe holds water-year cells, ``peaks`` is empty or names a structure the recipe does not carry, or an array has the wrong length
         or a routed event's load is not finite.
     """
     if not isinstance(recipe, Recipe):
         raise TypeError("recipe must be a Recipe.")
+    if (recipe.manifest.configuration or {}).get("water_year_cells"):
+        raise ValueError("Water-year cells contain integration draws. Use trigger_elevations to form event "
+                         "failure indicators and estimate_cells with cell_inputs to integrate them.")
     if not isinstance(peaks, Mapping):
         raise TypeError("peaks must be a mapping of structure token to event loads.")
     if not peaks:

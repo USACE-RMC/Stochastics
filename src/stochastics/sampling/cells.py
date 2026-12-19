@@ -144,6 +144,25 @@ class _Prepared:
     count_law: str
 
 
+def _relative_weights(logs: np.ndarray, cells: np.ndarray, strata: np.ndarray,
+                      base: np.ndarray | None = None) -> np.ndarray:
+    """Exponentiate relative weights with a separate origin in every cell and stratum."""
+    if base is not None:
+        if not logs.any():
+            return base
+        with np.errstate(divide="ignore"):
+            logs = np.log(base) + logs
+    if not logs.size:
+        return np.empty(0)
+    _, groups = np.unique(np.stack((cells, strata)), axis=1, return_inverse=True)
+    groups = groups.ravel()
+    peak = np.full(int(groups.max()) + 1, -np.inf)
+    np.maximum.at(peak, groups, logs)
+    # A zero-mass group stays zero. estimate_cells checks groups of positive target mass.
+    peak[peak == -np.inf] = 0.
+    return np.exp(logs - peak[groups])
+
+
 def estimate_cells(cells: ArrayLike, values: ArrayLike, levels: ArrayLike, *, weights: ArrayLike | None = None,
                    strata: ArrayLike | None = None, stratum_masses: ArrayLike | None = None,
                    cell_masses: ArrayLike | None = None, rate: ArrayLike | None = None, count_law: str = "poisson",
@@ -219,7 +238,7 @@ def estimate_cells(cells: ArrayLike, values: ArrayLike, levels: ArrayLike, *, we
         # underflow their squares.
         peak = np.zeros(slots)
         np.maximum.at(peak, key, w)
-        w = w * np.ldexp(1.0, -np.frexp(peak)[1])[key]
+        w = np.ldexp(w, -np.frexp(peak)[1][key])
     weight_sum = np.bincount(key, weights=w, minlength=slots)
     square_sum = np.bincount(key, weights=w * w, minlength=slots)
     masses = prepared.stratum_masses.reshape(-1)
@@ -481,9 +500,15 @@ def _diagnostic_rows(rows: list[tuple[int, int, np.ndarray]]) -> dict[str, np.nd
     table: dict[str, list[Any]] = {k: [] for k in ("cell", "stratum", "events", "weight_sum", "ess", "ess_ratio",
                                                     "max_weight_share", "warning")}
     for c, s, values in rows:
-        total = float(values.sum())
-        ess = total ** 2 / float(np.dot(values, values)) if total > 0.0 else 0.0
-        share = float(values.max()) / total if total > 0.0 else math.nan
+        with np.errstate(over="ignore"):
+            total = float(values.sum())
+        if total > 0.0:
+            scaled = values / values.max()
+            scaled_sum = float(scaled.sum())
+            ess = scaled_sum ** 2 / float(np.dot(scaled, scaled))
+            share = 1.0 / scaled_sum
+        else:
+            ess, share = 0.0, math.nan
         ratio = ess / values.size if values.size else math.nan
         flag = 0
         if values.size == 0 or total <= 0.0:

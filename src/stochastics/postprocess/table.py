@@ -157,6 +157,8 @@ class EventTable:
     cell_water_years : tuple of int or None
         The record water year of each cell of a cell-laid recipe, in cell order (the layout's ``water_years``): the
         block a water-year cell bootstrap or jackknife resamples. None for a recipe laid over no cells.
+    parent_weight : numpy.ndarray or None
+        Normalized parent magnitude shares before tilting the pattern distribution, when needed.
 
     Raises
     ------
@@ -193,6 +195,7 @@ class EventTable:
     raw_weight: np.ndarray | None = None
     cell_pseudo_years: int | None = None
     cell_water_years: tuple[int, ...] | None = None
+    parent_weight: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         """Check the shapes and domains."""
@@ -230,6 +233,11 @@ class EventTable:
             if rate is not None and bool(np.any(np.isinf(rate))):
                 raise ValueError(f"{name} must be finite, or NaN where the table carries no rate; got an infinite "
                                  "rate.")
+        if self.parent_weight is not None:
+            if np.shape(self.parent_weight) != (n,) or not np.all(np.isfinite(self.parent_weight)
+                                                               & (self.parent_weight > 0.)):
+                raise ValueError("parent_weight must hold one positive finite share per event.")
+            self.parent_weight.flags.writeable = False
         if self.raw_weight is not None and (
                 np.shape(self.raw_weight) != (n,)
                 or not bool(np.all(np.isfinite(self.raw_weight) & (self.raw_weight >= 0.0)))):
@@ -289,6 +297,10 @@ class EventTable:
             elif layout and m.weight_scope in ("iid-event", "fixed-quota-event"):
                 # Parent-event products store their operative event rate under arrival_rate.
                 lam = float(m.annualization.get("arrival_rate", math.nan))
+        if inputs.weight_scope == "nominal-year" and m.weight_scope == "fixed-quota-event":
+            config = m.configuration or {}
+            years = config.get("poisson_years") or config["arrival_model"]
+            lam = float(years["arrival_rate"])
         rates = np.asarray(recipe.realizations["lambda_basin"], dtype=np.float64)
         realization_lambda = rates.copy() if (m.mode == "FullUncertainty" and not annual_rows
                                               and bool(np.any(np.isfinite(rates)))) else None
@@ -358,6 +370,7 @@ class EventTable:
                    synthetic_years=synthetic_years,
                    event_lambda=None if event_lambda is None else np.asarray(event_lambda, dtype=np.float64).copy(),
                    ku_group=None if ku_group is None else np.asarray(ku_group, dtype=np.int32).copy(),
+                   parent_weight=None if inputs.parent_weight is None else inputs.parent_weight.copy(),
                    raw_weight=None if inputs.raw_weight is None
                    else np.asarray(inputs.raw_weight, dtype=np.float64).copy(),
                    cell_pseudo_years=cell_pseudo_years,

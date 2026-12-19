@@ -1,7 +1,7 @@
 """Fragility and system-response curves for failure sampling (report RMC-TR-2026-02).
 
-``curves`` holds the response-curve record (``stochastics.fragility.response-curve`` 1.0), its capacity inverse
-(the ``CurveInversion`` semantics) and the combinations: failure modes at one location
+``curves`` holds the ``stochastics.fragility.response-curve`` records (1.0 for a table and 1.1 for a composition),
+their capacity inverses and the combinations of failure modes at one location
 (``combine_modes``), a segment curve spread over breach sites (``downscale``), the SQRA step (``sqra_step``) and
 percent of levee height. ``readers`` reads the cloud-compute fragility plugin's JSON and CSV, System-Response
 output and the ``SystemResponseFunction`` XML.

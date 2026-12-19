@@ -204,7 +204,10 @@ $`c_e = m_c \pi_{cs} w_e / \sum_{cs} w`$ of the events above $`q`$. The per-cell
   frequency it includes the magnitude correction even when the recipe has no `raw_weight` column.
   A pattern ratio alone cannot recover that correction. Ordinary estimation requires an exact likelihood
   ratio for the entire draw and refuses these self-normalized magnitude proposals. An `iid-event` recipe
-  has one stratum with weights $`e^{\ell_e}`$ (shifted by $`\max \ell`$ only under self-normalization).
+  has one stratum with weights $`e^{\ell_e}`$ under ordinary estimation. Self-normalization
+  subtracts the maximum log weight **within each pseudo-year and stratum**. A very small
+  weight in one cell cannot make a different cell disappear. Common scales cancel in the
+  Kish effective size. A zero contribution has zero effective size.
 - **Post-processor measure.** `WaterYearCells` reads a single `PointEstimate` pass and refuses a pseudo-year count
   other than the recipe's layout. The CLI's `--measure auto` reads the layout and uses `count_law="annual"`
   for annual SST strata and rainfall- or volume-frequency cells. It uses the Poisson law for SST event

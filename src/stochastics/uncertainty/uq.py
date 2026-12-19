@@ -208,9 +208,19 @@ def effective_sample_size(weights: np.ndarray) -> float:
         If a weight is negative or not finite.
     """
     w = np.asarray(weights, dtype=np.float64)
-    if float(np.dot(w, w)) <= 0.0:
-        return 0.0
-    return effective_sample_size_of(w)
+    if not np.all(np.isfinite(w) & (w >= 0.)):
+        raise ValueError("Weights must be finite and non-negative.")
+    peak = float(w.max(initial=0.))
+    return effective_sample_size_of(w / peak) if peak else 0.0
+
+
+def _index_vector(values, name: str, size: int, limit: int) -> np.ndarray:
+    """Validate indices before indexing or allocating bins."""
+    indices = np.asarray(values)
+    if (indices.shape != (size,) or indices.dtype.kind not in "iu" or
+            np.any(indices < 0) or np.any(indices >= limit)):
+        raise ValueError(f"{name} must hold {size} integer indices in [0, {limit}).")
+    return indices.astype(np.int64, copy=False)
 
 
 def replicate_event_weights(storm_indices: np.ndarray, multiplicities: np.ndarray,
@@ -277,13 +287,25 @@ def replicate_event_weights(storm_indices: np.ndarray, multiplicities: np.ndarra
     Raises
     ------
     ValueError
-        If the stratification inputs are inconsistent, a replicate carries no
+        If indices fall outside the catalog, exposures are nonpositive or nonfinite,
+        multiplicities are not finite non-negative integer counts of the declared shape,
+        the stratification inputs are inconsistent, a replicate carries no
         storms, a storm-partition replicate leaves a stratum with zero weight,
         or a pair-strata replicate zeroes every band.
     """
-    storms = np.asarray(storm_indices)
+    exposure = np.asarray(exposure_years, dtype=np.float64)
+    if exposure.ndim != 1 or not exposure.size or not np.all(np.isfinite(exposure) & (exposure > 0.)):
+        raise ValueError("exposure_years must be a nonempty vector of finite positive years.")
     m = np.asarray(multiplicities, dtype=np.float64)
-    rates = 1.0 / np.asarray(exposure_years, dtype=np.float64)
+    if (m.ndim != 2 or m.shape[1] != exposure.size or not m.shape[0]
+            or not np.all(np.isfinite(m) & (m >= 0.) & (m == np.floor(m)))):
+        raise ValueError("multiplicities must hold one non-negative integer per replicate and exposure.")
+    storms = _index_vector(storm_indices, "storm_indices", np.size(storm_indices), exposure.size)
+    if not storms.size:
+        raise ValueError("storm_indices must include at least one cached event.")
+    if basin_rate is None and not 0. <= basin_hit_probability <= 1.:
+        raise ValueError("basin_hit_probability must be a probability in [0, 1].")
+    rates = 1.0 / exposure
     if stratum_masses is not None and stratum_of_storm is not None:
         raise ValueError("stratum_of_storm and stratum_masses are mutually exclusive; "
                          "pair strata are not storm partitions.")
@@ -291,25 +313,27 @@ def replicate_event_weights(storm_indices: np.ndarray, multiplicities: np.ndarra
         if bin_indices is None:
             raise ValueError("bin_indices is required when stratum_masses is given.")
         base_masses = np.asarray(stratum_masses, dtype=np.float64)
-        bins = np.asarray(bin_indices, dtype=np.int64)
-        if int(bins.max()) >= base_masses.size:
-            raise ValueError(f"bin index {int(bins.max())} exceeds the "
-                             f"{base_masses.size} stratum masses.")
+        if (base_masses.ndim != 1 or not np.all(np.isfinite(base_masses) & (base_masses >= 0.))
+                or not np.any(base_masses > 0.)):
+            raise ValueError("Pair stratum masses must be a non-negative finite vector with positive mass.")
+        bins = _index_vector(bin_indices, "bin_indices for stratum masses", storms.size, base_masses.size)
         strata = None
         n_strata = base_masses.size
     elif stratum_of_storm is not None:
         if bin_indices is None:
             raise ValueError("bin_indices is required when stratum_of_storm is given.")
         base_masses = None
-        strata = np.asarray(stratum_of_storm, dtype=np.int64)
-        bins = np.asarray(bin_indices, dtype=np.int64)
+        strata = _index_vector(stratum_of_storm, "stratum_of_storm", rates.size, rates.size)
         n_strata = int(strata.max()) + 1
+        bins = _index_vector(bin_indices, "bin_indices", storms.size, n_strata)
+        if not np.array_equal(bins, strata[storms]):
+            raise ValueError("bin_indices disagree with the storm partition.")
     else:
         base_masses = None
         strata = np.zeros(rates.size, dtype=np.int64)
         bins = np.zeros(storms.size, dtype=np.int64)
         n_strata = 1
-    if basin_rate is not None and not basin_rate > 0.0:
+    if basin_rate is not None and not (np.isfinite(basin_rate) and basin_rate > 0.0):
         raise ValueError("basin_rate must be positive.")
     base_exposure_mass = float(np.sum(rates))
 
