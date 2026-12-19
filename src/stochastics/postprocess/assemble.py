@@ -400,6 +400,8 @@ def _cell_curve(table: EventTable, measure: WaterYearCells, rows: slice, column:
     count = table.synthetic_years if table.synthetic_years else int(cells.max()) + 1
     if bool(np.any(cells < 0)):
         raise ValueError("The water-year cell measure needs every event in a pseudo-year (lay_cells).")
+    if table.weight_scope.startswith("fixed-quota"):
+        measure = measure._with_design_masses(table.stratum_id[rows][active], table.stratum_mass[rows][active])
     return measure.curve(values, table.weight[rows][active], table.log_weight[rows][active],
                          table.stratum_id[rows][active], cells, int(count), levels, aeps,
                          table.realization_rate(realization),

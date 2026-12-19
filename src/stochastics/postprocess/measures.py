@@ -951,7 +951,7 @@ class WaterYearCells:
     ``c``, pseudo-year ``k`` of ``M``). Each pseudo-year is a cell of equal target mass, the pseudo-years of one
     water year form a Monte Carlo group, and the AEP at a level is ``stochastics.sampling.cells.estimate_cells``:
     ``sum_c m_c (1 - exp(-lambda P_c))`` under the Poisson law, ``sum_c m_c P_c`` under the annual law. For a
-    fixed-quota recipe a stratum's target mass is the sum of its events' ``weight`` (the fixed-quota convention) and an
+    fixed-quota recipe each stratum keeps its design mass even when the sampled likelihood ratios vary. An
     event's relative weight within it is ``weight * exp(log_weight)`` (self-normalized) or its ``raw_weight``
     (ordinary: the exact likelihood ratio); events outside every stratum (``stratum_id < 0``) form one stratum. An
     ``iid-event`` recipe (Poisson years, re-laid over the cells) is one stratum whose relative weights are
@@ -973,7 +973,8 @@ class WaterYearCells:
         one under the proposal): a fixed-quota recipe's ``raw_weight`` (for example the site mixture's ``p / q``; a
         table without it is refused) or an ``iid-event`` recipe's ``exp(log_weight)``; it is unbiased.
     stratum_masses : sequence of float, optional
-        The strata's target masses in ascending stratum order (default: the sums of the events' ``weight``).
+        Target masses in ascending stratum order. Defaults to the recipe's design masses, falling back to
+        summed event weights for arrays without design masses.
 
     Raises
     ------
@@ -1007,6 +1008,13 @@ class WaterYearCells:
                     or not float(masses.sum()) > 0.0:
                 raise ValueError("stratum_masses must be finite non-negative masses with a positive sum; got "
                                  f"{self.stratum_masses!r}.")
+
+    def _with_design_masses(self, strata: np.ndarray, mass: np.ndarray) -> WaterYearCells:
+        """Use the declared mass once per stratum, including when resampling water years."""
+        if self.stratum_masses is not None or not strata.size or np.all(np.isnan(mass)):
+            return self
+        _, first = np.unique(strata, return_index=True)
+        return replace(self, stratum_masses=tuple(mass[first].tolist()))
 
     def inputs(self, weights: Any, log_weights: Any, strata: Any, cells: Any, cell_count: int, *,
                raw_weights: Any = None, weight_scope: str = "fixed-quota-event") -> dict[str, Any]:

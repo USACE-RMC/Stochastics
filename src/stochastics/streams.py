@@ -29,8 +29,8 @@ synthetic years from ``IndependentEvents:YearCounts`` and ``ParentEvents:YearCou
 ``ArrivalYears.Activity`` and ``ArrivalYears.Slots`` (the non-Poisson arrival years) are normative forcing rows, and so
 are the two ``ParametricYears:*`` streams of ``stochastics.recipe.sst.generate_sst_poisson_years``' empirical rule,
 ``stochastics.recipe.study.regional-z`` (the regional parent's Z simulations), ``SeasonalWholeYears.Counts`` (the
-seasonal whole-year layout) and ``EventDate.Day`` (the day within the month of a rainfall-frequency recipe's event
-dates).
+seasonal whole-year layout), ``EventDate.Day`` (the day within the month of a rainfall-frequency event) and
+``WaterYearCells.Layout`` (the allocation of ordered magnitude slices to water years).
 ``PROPOSED_STREAMS`` holds the streams that have no §8.1 row yet (none at present); ``resolve`` matches them only
 when ``include_proposed=True``.
 """
@@ -280,6 +280,9 @@ _FORCING = _rows("forcing", "forcing", [
      "SP table (one uniform per event); FU: seed vector, one Mersenne Twister per realization drawing its events' "
      "uniforms; stochastics-plan-v1: the plan's natural-variability assignments",
      "every event of a rainfall-frequency recipe with event dates, in event order, routed or not; package-only"),
+    ("WaterYearCells.Layout", "lay_cells: assign ordered probability slices to water years and pseudo-years",
+     "PCG64: generator(master_seed, WaterYearCells.Layout), shuffle row indices in ascending stratum order",
+     "stratified_in_probability with more than one pseudo-year in total; package-only"),
 ])
 
 _KNOWLEDGE = _rows("knowledge", "knowledge", [

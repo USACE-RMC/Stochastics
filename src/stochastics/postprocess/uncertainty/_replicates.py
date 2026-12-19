@@ -29,10 +29,9 @@ storms, ``F_y = sum_{j in y} f_j``, so the rate scales by the selection mass the
   replicate keeps each drawn cell's pseudo-years and events intact, and its AEP at a level is the multiplicity-weighted
   mean of the cells' annual probabilities, ``sum_c m_c a_c / sum_c m_c`` with ``a_c = 1 - exp(-lambda_b P_c)`` under
   the Poisson law and ``a_c = P_c`` under the annual law. Each cell's event exceedance ``P_c = sum_s pi_s share_cs``
-  keeps its within-stratum shares (self-normalized, or ordinary, inside each cell and stratum); the stratum target
-  masses ``pi`` are normalized across the cells (the sums of the events' ``weight``), so each replicate renormalizes
-  them over its own cells, ``pi_s ∝ sum_c m_c W_cs``; given ``stratum_masses`` (and the single stratum of an
-  ``iid-event`` recipe) are held.
+  keeps its within-stratum shares (self-normalized or ordinary inside each cell and stratum). Replicates
+  hold explicit or recipe-declared stratum masses fixed, as well as the single stratum of an ``iid-event``
+  recipe. For arrays without design masses, the replicate normalizes the sampled sums over its own cells.
 
 The annual measures read the generalized inverse of the weighted year survival (no further link). A year's
 maximum is taken over its routed events, negative values kept, as assembly takes it
@@ -274,6 +273,8 @@ class ReplicateContext:
             else math.nan
         if poisson and not (math.isfinite(rate) and rate > 0.0):
             raise ValueError("The Poisson cell replicates need a rate (the table's annualizing rate or the measure's).")
+        if table.weight_scope.startswith("fixed-quota"):
+            measure = measure._with_design_masses(table.stratum_id[rows][active], table.stratum_mass[rows][active])
         inputs = _Cells(measure=measure, values=table.values[rows, column][active].copy(), channel=channel[active].copy(),
                         weights=table.weight[rows][active].copy(), log_weights=table.log_weight[rows][active].copy(),
                         strata=table.stratum_id[rows][active].astype(np.int64), cells=cells, cell_count=cell_count,

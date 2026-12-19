@@ -246,7 +246,14 @@ def estimate_cells(cells: ArrayLike, values: ArrayLike, levels: ArrayLike, *, we
         cell_probability[:, j] = (masses * share).reshape(n_cells, n_strata).sum(axis=1)
         cell_variance[:, j] = (masses ** 2 * variance).reshape(n_cells, n_strata).sum(axis=1)
         exceeding = contribution[exceed]
-        ess_event[j] = exceeding.sum() ** 2 / np.dot(exceeding, exceeding) if exceeding.size else 0.0
+        # Replicates can have hits only in zero-mass strata. Scale positive contributions before
+        # squaring so even a single very small hit retains its effective size of one.
+        largest = exceeding.max(initial=0.0)
+        if largest > 0.0:
+            exceeding /= largest
+            ess_event[j] = exceeding.sum() ** 2 / np.dot(exceeding, exceeding)
+        else:
+            ess_event[j] = 0.0
 
     if prepared.count_law == "poisson":
         rates = prepared.rates[:, None]

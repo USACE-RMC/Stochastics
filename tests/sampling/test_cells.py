@@ -185,6 +185,21 @@ def test_ess_annual_is_the_binomial_equivalent_year_count() -> None:
     assert math.isnan(estimate.ess_annual[1])
 
 
+def test_one_positive_exceedance_still_has_one_effective_event_when_its_square_underflows() -> None:
+    result = estimate_cells([0, 0], [1., 0.], [.5], count_law="annual", weights=[1e-200, 1.])
+    assert result.probability[0] == pytest.approx(1e-200, rel=1e-12, abs=0.)
+    assert result.ess_event[0] == 1.
+
+
+def test_exceedances_only_in_a_zero_mass_stratum_have_zero_effective_size() -> None:
+    # A replicate reads one stratum at a time, assigning zero mass to the other strata.
+    with np.errstate(invalid="raise", divide="raise"):
+        result = estimate_cells([0] * 4, [0., 0., 2., 2.], [1.], count_law="annual",
+                                strata=[0, 0, 1, 1], stratum_masses=[1., 0.])
+    assert result.probability[0] == 0.
+    assert result.ess_event[0] == 0.
+
+
 def test_ess_event_is_the_kish_size_of_the_exceeding_contributions() -> None:
     # Arrange: two cells of equal mass; the exceeding events carry contributions 0.5/2, 0.5/2 and 0.5/4
     cells = np.array([0, 0, 1, 1, 1, 1])

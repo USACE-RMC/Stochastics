@@ -148,8 +148,8 @@ class EventTable:
         The int32 knowledge-uncertainty group of each event (a ``Predictive`` recipe's ``ku_group``): events of
         one group share one knowledge draw; None when the recipe carries none.
     raw_weight : numpy.ndarray or None
-        The float64 relative weight of each event (the recipe's ``raw_weight``; exact likelihood ratios for an
-        importance design), read by the ordinary water-year cell measure; None when the recipe carries none.
+        The float64 relative weights read by the ordinary water-year cell measure. None when absent or
+        when the recipe carries only a conditional ratio for a self-normalized magnitude proposal.
     cell_pseudo_years : int or None
         The pseudo-years of each water-year cell of a recipe laid by ``stochastics.recipe.cells.lay_cells`` (its
         ``water_year_cells`` block), which the water-year cell measure must read; None for a recipe laid over no
@@ -281,9 +281,14 @@ class EventTable:
         m = recipe.manifest
         # Annual fixed-quota rows integrate the annual curve directly: no Poisson link applies to them.
         annual_rows = m.weight_scope == "fixed-quota-annual"
+        layout = (m.configuration or {}).get("water_year_cells")
         lam = math.nan
-        if m.annualization is not None and m.annualization.get("lambda_basin") is not None and not annual_rows:
-            lam = float(m.annualization["lambda_basin"])
+        if m.annualization is not None and not annual_rows:
+            if m.annualization.get("lambda_basin") is not None:
+                lam = float(m.annualization["lambda_basin"])
+            elif layout and m.weight_scope in ("iid-event", "fixed-quota-event"):
+                # Parent-event products store their operative event rate under arrival_rate.
+                lam = float(m.annualization.get("arrival_rate", math.nan))
         rates = np.asarray(recipe.realizations["lambda_basin"], dtype=np.float64)
         realization_lambda = rates.copy() if (m.mode == "FullUncertainty" and not annual_rows
                                               and bool(np.any(np.isfinite(rates)))) else None
@@ -294,7 +299,6 @@ class EventTable:
         ku_group = None
         if m.mode == "Predictive" and "ku_group" in events.names:
             ku_group = np.asarray(events["ku_group"], dtype=np.int32)
-        layout = (m.configuration or {}).get("water_year_cells")
         return cls.from_inputs(inputs, lambda_basin=lam, realization_lambda=realization_lambda,
                                synthetic_years=m.counts.synthetic_years, event_lambda=event_lambda,
                                ku_group=ku_group,

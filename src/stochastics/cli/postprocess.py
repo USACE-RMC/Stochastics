@@ -3,7 +3,7 @@
 ``stochastics postprocess assemble --recipe DIR --responses FILE [FILE ...] --out STEM`` reads a recipe directory
 (``stochastics.recipe.parquet.read_recipe``) and the response Parquet chunks (``stochastics.responses.parquet``),
 joins them on ``event_index``, assembles every target (or the ``--target`` ones) with the measure the recipe's
-weight scope selects (or ``--measure``), and writes ``STEM.curves.parquet`` and its CSV twin in the
+layout and weight scope select (or ``--measure``), and writes ``STEM.curves.parquet`` and its CSV twin in the
 frequency-curve results contract 1.3. Uncertainty products need inputs the command line does not carry (an
 equivalent record length, a catalog-year universe) and are written through the Python surface.
 
@@ -22,7 +22,7 @@ from pathlib import Path
 __all__ = ["MEASURES", "add_commands", "run_parsed"]
 
 MEASURES = ("auto", "stratified-annual", "annual-maximum", "poisson-events", "enumerated-pairs")
-"""The ``--measure`` choices; ``auto`` follows the recipe's weight scope."""
+"""The ``--measure`` choices; ``auto`` follows the recipe's cell layout and weight scope."""
 
 DESCRIPTION = "Assemble frequency curves from a recipe and the responses a model routed from it."
 """The description of ``stochastics postprocess``."""
@@ -106,6 +106,10 @@ def _measure(name: str, table, policy: str, log_levels: bool):
     from stochastics.postprocess import measures  # noqa: PLC0415
 
     weight_scope = table.weight_scope
+    if name == "auto" and table.cell_pseudo_years is not None:
+        annual = weight_scope == "fixed-quota-annual" or table.design in ("rainfall-frequency", "volume-frequency")
+        return measures.WaterYearCells(pseudo_years=table.cell_pseudo_years,
+                                        count_law="annual" if annual else "poisson")
     stratified = name == "stratified-annual" or (name == "auto" and weight_scope in ("fixed-quota-event",
                                                                                       "fixed-quota-annual"))
     if stratified:

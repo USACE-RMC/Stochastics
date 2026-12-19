@@ -121,7 +121,7 @@ def test_the_seasonal_whole_year_stream_closes_the_forcing_rows() -> None:
 
 
 FRAGILITY_ROWS = ("Fragility.Capacity:{token}", "Fragility.Capacity:{token}.{mode}", "Fragility.Location:{segment}")
-APPENDED_FORCING_ROWS = ("ParameterSet.Event", "EventDate.Day")
+APPENDED_FORCING_ROWS = ("ParameterSet.Event", "EventDate.Day", "WaterYearCells.Layout")
 """Forcing rows appended after SeasonalWholeYears.Counts, in order (rows are appended, never reordered)."""
 
 
