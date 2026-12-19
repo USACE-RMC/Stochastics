@@ -1,156 +1,311 @@
 # Importance sampling against plain Monte Carlo
 
-This page retains synthetic regression and consistency results comparing sampling designs with plain Monte
-Carlo and their stated targets. Some targets use production enumeration, production distributions, or equations
-implemented within the same test suite. Those comparisons do not independently verify numerical correctness.
-The historical `truth` labels below name the target used by each experiment; they do not certify an external
-reference. The results also include biased quadrature rules, whose limitations must remain visible.
+**With 2,400 storms, band importance sampling reduced the run-to-run spread by 82%
+at the rarest tested event response.** In this synthetic example of parametric stochastic storm
+transposition (SST), the chance of exceeding 89.6 mm is **0.1795% per storm**. Across 200
+runs, the middle 80% of estimates ranged from **0.083% to 0.292%** with plain Monte
+Carlo (MC) and from **0.159% to 0.200%** with importance sampling (IS).
 
-Independent numerical acceptance needs a published reference, a trusted external package with documented
-conventions, or a predeclared recovery experiment against a known parent generated independently of the
-production path. See [Numerical qualification](../guides/numerical-qualification.md). Repeated replications
-can assess consistency and Monte Carlo spread, but do not establish coverage of uncertainty intervals or
-scientific applicability to a real basin. Those claims remain separately qualified.
+Plain MC draws storms in their usual proportions. Band IS draws more storms from the two
+most severe bands and weights each by its target probability divided by its sampling
+probability. At the rarest threshold, a plain run averaged only **4.2 exceedances**.
+The weighted estimate had the equivalent of **133 equally weighted exceedances** by
+the [Kish measure](#kish-effective-sample-size).
 
-## Method
+## Event frequency at the same storm budget
 
-Each problem fixes a model, a set of test levels and plain Monte Carlo at the same event budget, and is repeated
-over independent replications (fixed seeds). With `K_SE = 5` declared before any draw, the suite asserts at every
-level:
+![Event frequency curves with a narrow IS range at high responses and a wide plain MC range.](is-events.png)
 
-1. `|mean_design - truth| <= K_SE * se(mean_design)`, the standard error of the mean being the
-   between-replication standard deviation over the square root of the replication count;
-2. `|mean_design - mean_plain| <= K_SE * sqrt(se(mean_design)^2 + se(mean_plain)^2)`;
-3. the mean reported variance over the between-replication variance lies in `[1/3, 3]` (where the estimator
-   reports a standard error);
-4. the plain-to-design variance ratio at the same budget is at least a declared factor at the tail levels, for
-   the designs that target the tail.
+Read across at a fixed response. The dashed curve is the model target. Circles and
+diamonds show the means of the 200 runs. All three nearly coincide. The shaded ranges
+connect the 10th and 90th percentiles at each of the five tested responses. A narrower range means
+more repeatable estimates. The ranges describe variation from **one run to the next**.
+They do not measure uncertainty about the underlying rainfall model.
 
-The weights, standard errors, Kish effective sample sizes and plotting positions are the package's own
-(`stochastics.postprocess.measures`, `stochastics.postprocess.errors`, `stochastics.sampling.annual`); the tests
-add no estimator of their own.
+**Spread** is the standard deviation across runs divided by the target probability.
+Smaller is better. **Variance gain** is plain MC variance divided by IS variance.
+Above 1× favors IS. Below 1× favors plain MC.
 
-| Problem | Truth | Plain Monte Carlo | Designs |
-|---|---|---|---|
-| Nonparametric SST (`tests/transposition/test_designs_against_plain_monte_carlo.py`): 16 Gaussian storm cells with exposure windows of 20, 40 and 80 years on a 14 x 14 grid over a four-cell watershed | exact enumeration of every storm-placement pair, `TranspositionEnumeration.exceedance_masses` | `UniformTranspositionDesign(1)` with exposure-weighted storms | `UniformTranspositionDesign(4)` (depth-rank strata), `EnumeratedDepthDesign(5, 0.5, 2e-3)` (pair strata); read by `StratifiedAnnual` |
-| Parametric SST (`tests/sampling/test_samplers_against_plain_monte_carlo.py`): 12 storms on a 10 x 10 grid, a POT GPD event parent (threshold 10 mm, scale 8 mm, shape 0.1) aligned in three bands, response = magnitude times a fixed per-pattern factor in [0.6, 1.4] | the finite sum over bands and pairs of the parent survival (module docstring), `1 - exp(-lambda S)` for years | the nominal aligned sampler (unit likelihood ratios) | IID band proposals; IID parent-bin proposals at pattern exponents 0 and 1; fixed-quota parent strata under all four within-bin rules at both exponents; the driver's fixed-quota band design (`ParametricTranspositionDesign`); Poisson years under `PoissonEvents` ordinary and self-normalized |
-| Mode 2 magnitude (`tests/sampling/test_stratify_against_plain_monte_carlo.py`): a Gumbel(30, 8) annual magnitude, the screening stratification (20 Gumbel bins, 0.99 to 1e-8, 50 events per bin) | `1 - F(x)` | equal-weight uniform draws; its variance `S (1 - S) / n` exactly | the four within-bin rules, read by `StratifiedAnnual` |
+<!-- begin events -->
 
-## Results
+| Response (mm) | Target | MC spread | IS spread | Change in spread | Variance gain |
+|---:|---:|---:|---:|---:|---:|
+| 30.7 | 10.8069% | 6.0% | 5.1% | 16% less | 1.42× |
+| 43.6 | 3.5429% | 11.0% | 4.4% | 60% less | 6.21× |
+| 56.8 | 1.4018% | 17.0% | 6.4% | 62% less | 6.93× |
+| 73.0 | 0.5077% | 29.0% | 6.4% | 78% less | 20.6× |
+| 89.6 | 0.1795% | 48.4% | 8.6% | 82% less | 31.6× |
 
-`verification/python/is_vs_plain_monte_carlo.py` reruns the three problems with more replications (400 for the
-nonparametric problem, 200 for the parametric one, 1,000 for the magnitude rules) and writes the receipt
-`verification/python/receipts/is_vs_plain_monte_carlo.json`: per estimator and level the truth, the mean, the
-deviations in standard errors, the variance ratio, the reported-to-observed variance ratio and the Kish effective
-sample sizes of the exceeding events (`ESS (event)`) and of the exceeding years (`ESS (year)`). The summary below
-gives, per estimator, the largest deviations over the levels and the values at the rarest level.
+<!-- end events -->
 
-| Problem | Estimator | max abs z (truth) | max abs z (plain) | Rarest truth | Mean / truth - 1 there | Var ratio there | Reported / observed var (range) | ESS there (event / year) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| nonparametric SST | plain (uniform, 1 stratum) | 1.00 | 0.00 | 0.00128 | +0.011 | 1 | 0.90 to 1.04 | 3 |
-| nonparametric SST | uniform-4 | 1.63 | 1.57 | 0.00128 | +0.039 | 0.759 | 0.87 to 1.01 | 2 |
-| nonparametric SST | enumerated-5 | 1.94 | 1.33 | 0.00128 | +0.001 | 349 | 0.89 to 1.13 | 267 |
-| parametric SST, events | plain (nominal bands) | 0.63 | 0.00 | 0.0018 | -0.022 | 1 | 0.93 to 1.02 | 4 |
-| parametric SST, events | IID band proposal, ordinary | 1.06 | 0.65 | 0.0018 | +0.001 | 31.6 | 0.92 to 1.20 | 133 |
-| parametric SST, events | IID band proposal, self-normalized | 1.60 | 0.74 | 0.0018 | +0.004 | 25.9 | 0.90 to 1.22 | 133 |
-| parametric SST, events | IID parent bins, exponent 0, ordinary | 2.19 | 1.02 | 0.0018 | -0.029 | 6.24 | 0.92 to 1.22 | 25 |
-| parametric SST, events | IID parent bins, exponent 0, self-normalized | 2.19 | 1.03 | 0.0018 | -0.029 | 6.1 | 0.92 to 1.21 | 25 |
-| parametric SST, events | IID parent bins, exponent 1, ordinary | 1.60 | 0.73 | 0.0018 | -0.020 | 7.53 | 0.99 to 1.24 | 25 |
-| parametric SST, events | IID parent bins, exponent 1, self-normalized | 1.57 | 0.75 | 0.0018 | -0.020 | 7.09 | 0.95 to 1.21 | 25 |
-| parametric SST, events | fixed-quota parent strata, uniform_in_probability, exponent 0 | 2.65 | 0.74 | 0.0018 | -0.014 | 18.4 |  | 70 |
-| parametric SST, events | fixed-quota parent strata, uniform_in_probability, exponent 1 | 1.72 | 0.57 | 0.0018 | -0.011 | 18.7 |  | 71 |
-| parametric SST, events | fixed-quota parent strata, importance_weighted, exponent 0 | 2.56 | 0.60 | 0.0018 | -0.012 | 51.9 |  | 130 |
-| parametric SST, events | fixed-quota parent strata, importance_weighted, exponent 1 | 2.04 | 0.42 | 0.0018 | -0.011 | 39.2 |  | 132 |
-| parametric SST, events | fixed-quota parent strata, midpoint, exponent 0 | 325.52 | 48.28 | 0.0018 | -0.499 | 498 |  | 209 |
-| parametric SST, events | fixed-quota parent strata, midpoint, exponent 1 | 300.52 | 45.61 | 0.0018 | -0.500 | 424 |  | 208 |
-| parametric SST, events | fixed-quota parent strata, uniform_in_variate, exponent 0 | 81.80 | 25.14 | 0.0018 | +0.711 | 11.6 |  | 87 |
-| parametric SST, events | fixed-quota parent strata, uniform_in_variate, exponent 1 | 77.05 | 25.56 | 0.0018 | +0.718 | 8.66 |  | 89 |
-| parametric SST, events | fixed-quota band design | 1.71 | 0.79 | 0.0018 | +0.006 | 43 | 0.93 to 1.22 | 148 |
-| parametric SST, Poisson years | plain (nominal bands) | 1.57 | 0.00 | 0.00537 | +0.025 | 1 | 0.89 to 1.00 | year 22 |
-| parametric SST, Poisson years | IID band proposal, ordinary | 1.44 | 1.05 | 0.00537 | +0.018 | 1.6 | 0.91 to 1.08 | year 54 |
-| parametric SST, Poisson years | IID band proposal, self-normalized | 2.46 | 1.71 | 0.00537 | +0.033 | 1.36 | 0.78 to 1.05 | year 54 |
-| Mode 2 magnitude | uniform_in_probability | 0.58 |  | 5e-07 | +0.000 | 2.03e+06 | 0.92 to 1.13 |  |
-| Mode 2 magnitude | importance_weighted | 2.77 |  | 5e-07 | +0.001 | 1.42e+06 | 0.68 to 1.49 |  |
-| Mode 2 magnitude | uniform_in_variate | 56.25 |  | 5e-07 | +0.027 | 2.96e+06 | 0.95 to 1.07 |  |
-| Mode 2 magnitude | midpoint | deterministic |  | 5e-07 | +0.081 |  |  |  |
+At 89.6 mm the standard deviation fell from 0.0869 to 0.0155 percentage points.
+The **31.6× variance gain** corresponds to a factor of $`\sqrt{31.6} \approx 5.6`$
+in standard deviation. Projecting from the observed MC variance, plain MC would need
+roughly **76,000 independent storm draws** ($`2{,}400 \times 31.6`$) to match that
+precision at this threshold. This projection uses inverse sample-size scaling.
+It does not measure wall-clock savings.
 
-For the two quadrature rules the variance ratio compares the spread of a biased estimate and is not a measure of efficiency; `deterministic` marks a rule with no Monte Carlo spread.
+## Annual frequency with the same proposal
 
-Reading the table:
+Each run now represents **4,000 synthetic years** with a Poisson mean of three storms per
+year. Each year's response is its largest storm response. Both methods use the same
+storm counts. The annual IS weight multiplies the likelihood ratios of every storm in
+the year, including storms below the threshold.
 
-- Every design whose draws follow the target law agrees with the truth and with plain Monte Carlo within five
-  standard errors, under both the ordinary and the self-normalized estimator.
-- The enumerated-depth design reduces the variance by factors of 7 to 350 at exceedances of 0.03 and below; the
-  depth-rank strata of `UniformTranspositionDesign(K)` do not (they stratify by the storms' catalog depth, not the
-  basin response, and draw equal counts per stratum), and give no variance reduction on this problem.
-- The IID proposals and the fixed-quota parent strata reduce the event variance in the tail by factors of 6 to
-  50. Read as Poisson years, the same band proposal gives annual weights of large variance (a year's ratio is the
-  product of its events' ratios): the variance ratio falls below 1 at common levels and stays near 1 to 2 in the
-  tail, and at common levels the year effective sample size is a tenth of the plain one. Choose a proposal for the quantity that
-  is read.
-- The self-normalized Poisson-year estimate sits 1 to 3 % above the truth at 4,000 years (within its standard
-  errors): the ratio estimator's `O(1/N)` bias, which the ordinary estimator does not have.
-- `midpoint` and `uniform_in_variate` are quadrature rules, not samplers of the parent law within a bin. Their
-  estimate is exactly their own quadrature expectation (asserted), and that expectation departs from the truth
-  at a level inside a bin: at the screening configuration by 3 to 12 % for `uniform_in_variate` and up to 42 %
-  for the midpoint step function; with the parametric problem's 8 coarse parent bins, by up to 72 % and 50 %.
-  The departure is exact at a bin edge and shrinks as the bins narrow (asserted). `uniform_in_probability` and
-  `importance_weighted` carry no such error.
+![Annual frequency curves showing greater IS spread for common annual maxima and a modest gain at the rarest response.](is-years.png)
+
+<!-- begin years -->
+
+| Response (mm) | Target | MC spread | IS spread | Change in spread | Variance gain |
+|---:|---:|---:|---:|---:|---:|
+| 30.7 | 27.6899% | 2.6% | 11.6% | 340% more | 0.0517× |
+| 43.6 | 10.0834% | 4.7% | 12.1% | 157% more | 0.152× |
+| 56.8 | 4.1182% | 8.1% | 15.6% | 93% more | 0.269× |
+| 73.0 | 1.5116% | 13.4% | 12.8% | 4% less | 1.08× |
+| 89.6 | 0.5371% | 22.4% | 17.7% | 21% less | 1.6× |
+
+<!-- end years -->
+
+At 89.6 mm the variance gain drops to **1.60×**, a **21%** reduction in spread.
+At 30.7 mm the annual IS estimate has **4.4 times the standard deviation** of plain
+MC. Multiplying storm weights can concentrate most of the total weight in a few years.
+
+**Choose the proposal for the quantity you will report.** Check the gain at
+the annual probabilities you need before reducing a simulation budget.
+
+## All designs at the rarest tested response
+
+Compare rows within each table. Each group has the same budget and target. The **mean
+estimate** shows agreement with the target, while **spread** measures repeatability.
+The **effective hits** column reports the average effective number of exceeding
+storms or years. A dash indicates a statistic the experiment did not record.
+
+### Parametric SST events
+
+Target **0.1795%**. Each of the 200 runs uses **2,400 storms**. The first two rows
+give the comparison in the event plot.
+
+<!-- begin event-designs -->
+
+| Design | Mean estimate | Spread | Variance gain | Effective hits |
+|---|---:|---:|---:|---:|
+| Plain MC | 0.1756% | 48.4% | 1× | 4.2 |
+| Band IS, ordinary | 0.1797% | 8.6% | 31.6× | 133.0 |
+| Band IS, self-normalized | 0.1802% | 9.5% | 25.9× | 133.0 |
+| Parent-bin IS, ordinary, exponent 0 | 0.1744% | 19.4% | 6.24× | 24.6 |
+| Parent-bin IS, self-normalized, exponent 0 | 0.1743% | 19.6% | 6.1× | 24.6 |
+| Parent-bin IS, ordinary, exponent 1 | 0.1759% | 17.6% | 7.53× | 25.1 |
+| Parent-bin IS, self-normalized, exponent 1 | 0.1759% | 18.2% | 7.09× | 25.1 |
+| Fixed quotas, uniform in probability, exponent 0 | 0.1770% | 11.3% | 18.4× | 69.8 |
+| Fixed quotas, uniform in probability, exponent 1 | 0.1776% | 11.2% | 18.7× | 70.9 |
+| Fixed quotas, importance weighted, exponent 0 | 0.1773% | 6.7% | 51.9× | 129.9 |
+| Fixed quotas, importance weighted, exponent 1 | 0.1775% | 7.7% | 39.2× | 131.9 |
+| Fixed band quotas | 0.1805% | 7.4% | 43× | 148.5 |
+
+<!-- end event-designs -->
+
+The ordinary estimator divides by the draw count and the self-normalized estimator
+divides by the sum of weights. Fixed quotas assign a prescribed number of draws per
+band or parent bin. Exponent 0 uses nominal patterns and exponent 1 tilts the
+pattern selection toward greater depth. At this threshold the importance-weighted
+fixed quotas with exponent 0 give the largest gain among the sampling methods.
+
+### Parametric SST annual maxima
+
+Target **0.5371% annual exceedance probability (AEP)**. The 200 runs each cover
+**4,000 years**. Effective hits here are years.
+
+<!-- begin year-designs -->
+
+| Design | Mean estimate | Spread | Variance gain | Effective hits |
+|---|---:|---:|---:|---:|
+| Plain MC | 0.5505% | 22.4% | 1× | 22.0 |
+| Band IS, ordinary | 0.5468% | 17.7% | 1.6× | 53.8 |
+| Band IS, self-normalized | 0.5551% | 19.2% | 1.36× | 53.8 |
+
+<!-- end year-designs -->
+
+### Nonparametric SST events
+
+Target **0.1279%**. The 400 runs each use **2,000 storm placements**. Stratifying
+on the depth over the watershed for each storm and placement sharply narrows the
+spread here. Grouping storms by catalog depth alone increases it.
+
+<!-- begin catalog -->
+
+| Design | Mean estimate | Spread | Variance gain | Effective hits |
+|---|---:|---:|---:|---:|
+| Plain MC | 0.1294% | 62.3% | 1× | 2.6 |
+| Storm depth, 4 strata | 0.1329% | 71.5% | 0.759× | 2.2 |
+| Pair depth, 5 strata | 0.1280% | 3.3% | 349× | 266.8 |
+
+<!-- end catalog -->
+
+### Mode 2 annual magnitude
+
+Target **0.000050%**, one exceedance per two million independent draws on average.
+The 1,000 stratified runs use **1,000 draws** each. Plain MC would almost always see
+zero hits at this threshold. Its row uses the exact binomial variance
+$`p(1-p)/1000`$, which avoids dividing by a sampled variance of zero.
+
+<!-- begin magnitude -->
+
+| Design | Mean estimate | Spread | Variance gain | Effective hits |
+|---|---:|---:|---:|---:|
+| Plain MC (exact) | 0.000050% | 4,472.1% | 1× | — |
+| Uniform in probability | 0.00005001% | 3.1% | 2,030,000× | — |
+| Importance weighted | 0.00005003% | 3.8% | 1,420,000× | — |
+
+<!-- end magnitude -->
+
+The very large gains come from stratifying the magnitude that directly determines
+exceedance in this example. They cannot be transferred to a routed response that
+also depends on storm pattern, soil moisture or other variables.
+
+### When a small spread hides a wrong answer
+
+Midpoint and uniform-in-variate quadrature approximate the probability within a bin.
+They can return very similar results from run to run while missing the target.
+The table reports their **relative error in the mean** at the rarest tested level.
+A variance gain alone would reward biased results.
+
+<!-- begin quadrature -->
+
+| Experiment | Rule | Target | Mean estimate | Difference from target |
+|---|---|---:|---:|---:|
+| SST events | Fixed quotas, midpoint, exponent 0 | 0.1795% | 0.0899% | -49.9% |
+| SST events | Fixed quotas, midpoint, exponent 1 | 0.1795% | 0.0898% | -50.0% |
+| SST events | Fixed quotas, uniform in variate, exponent 0 | 0.1795% | 0.3071% | +71.1% |
+| SST events | Fixed quotas, uniform in variate, exponent 1 | 0.1795% | 0.3084% | +71.8% |
+| Mode 2 | Uniform in variate | 0.000050% | 0.00005137% | +2.7% |
+| Mode 2 | Midpoint | 0.000050% | 0.00005403% | +8.1% |
+
+<!-- end quadrature -->
+
+For example, the midpoint rule with eight parent bins estimates about half of the
+parametric SST target. Repeating the same coarse quadrature cannot remove that error.
+The tests check quadrature against its own expectation or refine the bins to check
+convergence.
+
+## What the tests check
+
+These are synthetic regression and consistency experiments. The targets use package
+enumeration, distributions or equations from the same suite. They do not independently
+certify numerical correctness, interval coverage or applicability to a real watershed.
+See [Numerical qualification](../guides/numerical-qualification.md) for the additional
+evidence required for those claims.
+
+| Experiment | Synthetic problem and target | Test module |
+|---|---|---|
+| Nonparametric SST | 16 Gaussian storms, unequal exposures, a 14 × 14 grid and a four-cell watershed. The target enumerates all storm and placement pairs. | `tests/transposition/test_designs_against_plain_monte_carlo.py` |
+| Parametric SST | 12 storms on a 10 × 10 grid. A generalized Pareto parent with threshold 10 mm, scale 8 mm and shape 0.1 is paired by rank in three bands. The fixed pattern factor ranges from 0.6 to 1.4. The target sums over bands and patterns. | `tests/sampling/test_samplers_against_plain_monte_carlo.py` |
+| Mode 2 | Gumbel(30, 8) annual magnitude, 20 Gumbel bins and 50 events per bin. The target comes from the parent survival function. | `tests/sampling/test_stratify_against_plain_monte_carlo.py` |
+
+The plots use ordinary band IS with sampling probabilities 40%, 30% and 30% from
+the lowest to the highest band. The corresponding nominal probabilities are about
+90%, 9% and 1%. For the event exceedance probability $`p`$, the annual target is
+$`1-\exp(-3p)`$.
+
+The regression tests use fewer replications than the tables. They check the following
+properties where applicable.
+
+1. The mean of the sampling estimates lies within five standard errors of the target.
+   For $`R`$ runs with standard deviation $`s`$, the standard error of the mean is
+   $`s/\sqrt{R}`$. The tables use $`s`$ to describe a single run.
+2. The distance from the plain MC mean stays within five times the root sum of
+   squared standard errors where plain MC can resolve the target. Methods reuse
+   seeds, so this is a regression tolerance. It does not account for covariance.
+3. Where checked, the mean reported variance lies between one third and three times
+   the observed variance across runs.
+4. The tail variance gain must reach 5× for enumerated pairs at event probabilities
+   up to 3%, 2× for the targeted parametric event designs up to 1%, and 10× for the
+   two Mode 2 sampling rules at AEPs up to 0.1%. There is no annual gain requirement.
+
+Across the 105 comparisons that use sampling rules, the largest absolute deviation
+from the target was 2.77 standard errors of the mean. The largest standardized
+difference from plain MC was 1.71 where available. Ratios of reported to observed
+variance ranged from 0.68 to 1.49. The [full results](#reproducing) also include
+the 32 quadrature comparisons. Self-normalized estimates can have finite-sample bias.
 
 ## Mode 2 recipes recover their inputs
 
-`tests/recipe/test_rainfall_recovery.py` reads the decisions of `generate_rainfall_frequency` back and checks
-that they reproduce the inputs that made them. The problem: a GEV point-depth curve (location 2.0 in, scale
-0.6 in, shape -0.1 in the Numerics convention) over a six-hour critical duration, a fixed areal-reduction factor
-of 0.85, the screening stratification (20 Gumbel bins, 0.99 to 1e-8), twelve month weights with none in
-November, and four two-subbasin storm patterns on a 24-step hourly window with selection weights 1, 2, 3 and 0.5
-and different month eligibilities. The declared constants are `K_SE = 5`, the reported-to-observed variance band
-`[1/3, 3]`, a family-wise chi-squared false-alarm probability of `1e-3` split over the module's twelve tests, and
-a round-off allowance of `1e-12` relative for the materialized depths.
+The rainfall-frequency tests check whether a generated recipe reproduces its
+declared inputs. The example in `tests/recipe/test_rainfall_recovery.py` uses a
+six-hour GEV point-depth curve with location 2.0 in, scale 0.6 in and shape −0.1
+in the Numerics convention. It uses a 0.85 areal reduction factor, 20 Gumbel bins
+from AEP 0.99 to 1e-8, and a 24-hour window. November has zero probability.
+Four two-subbasin patterns have selection weights of 1, 2, 3 and 0.5 and different
+eligible months.
 
-| Input | How it is read back | Assertion |
+| Input | Check | Passing result |
 |---|---|---|
-| The magnitude law | 200 recipes (master seeds `20261024 + r`); the response of each event is its target depth, read by `EventTable.from_recipe` and `assemble` with `StratifiedAnnual` at the six levels `0.85 x_p` for AEPs 0.05 to 5e-7 inside bins | `uniform_in_probability` and `importance_weighted`: mean = `S(x / 0.85)` within `K_SE` standard errors of the mean; `uniform_in_probability`: reported variance within the band |
-| The seasonality | the month column of a 10,000-event recipe | zero-weight months never drawn; Pearson's statistic below the chi-squared quantile |
-| The pattern selection | the pattern column of the same recipe, per drawn month | ineligible patterns never drawn; per month, Pearson's statistic against the normalized weights of the eligible patterns below its quantile |
-| Stream separation | the month, pattern and start columns under the four rules at one seed | bit-identical |
-| The areal reduction | a point curve with the fixed factor against the same curve read as basin average, at one seed; a duration curve | probabilities, magnitudes, weights, months and patterns bit-identical; `areal_factor` is the factor (the duration curve's at the critical duration); `target = magnitude * areal_factor` bit for bit |
-| The scaling | every routed event, both scaling modes | `scale_factor = target / peak_value` bit for bit; the materialized event is the prepared pattern times the factor (whole pattern, or the peak window with the rest untouched) bit for bit; its basin-average depth over the peak window is the target within `1e-12` relative |
+| Magnitude | Assemble target depths at six within-bin levels from AEP 0.05 to 5e-7 across 200 recipes | Both sampling rules recover the reduced depth curve within five standard errors. Uniform-in-probability draws also pass the variance check. |
+| Season | Read months from 10,000 events | No zero-weight months occur. The counts pass the chi-squared test. |
+| Storm pattern | Check selection within each sampled month | Every pattern is eligible and counts agree with the normalized eligible weights. |
+| Separate random streams | Change the within-bin rule while keeping the seed | Month, pattern and start columns match exactly. |
+| Areal reduction | Compare point and basin-average inputs at the same seed | Probabilities, magnitudes, weights, months and patterns match exactly. Target depth equals magnitude times the applicable factor. |
+| Storm scaling | Check each routed event in both scaling modes | The scale factor equals target divided by peak. The scaled pattern matches exactly. Basin-average depth over the peak window meets the target within 1e-12 relative error. |
 
-The two quadrature rules are checked against their documented behaviour, not for unbiasedness:
-`uniform_in_variate` equals its exact quadrature expectation within `K_SE` standard errors and lies above the
-truth by more than the replications resolve (+3 to +12 % at the six levels); `midpoint` places every event at its
-bin's midpoint (the magnitudes do not change with the seed) and reads exactly the sum of the masses of the bins
-whose midpoint lies above the level (-42 to +16 % against the truth at these levels).
+The magnitude test uses seeds `20261024 + r`, reads the responses through
+`EventTable.from_recipe` and `assemble` with `StratifiedAnnual`, and compares
+against the survival probability at the basin depth divided by 0.85. The
+chi-squared tests split a total false-alarm probability of 0.001 over 12 checks.
 
-Over the declared seed and five alternative seeds, the largest deviation was 2.3 standard errors for the two
-unbiased rules (relative departures of the mean below 1.2 %), the reported-to-observed variance ratio of
-`uniform_in_probability` lay in 0.89 to 1.23 (0.64 to 1.61 for `importance_weighted`, whose binomial form is
-approximate and is not asserted), the month statistic was at most half its quantile and every pattern statistic
-under 0.41 of its quantile. The module runs in about 15 seconds. This module is the generator's own
-statistical evidence, on a synthetic problem, and is not a validation of any rainfall-frequency study.
+The two quadrature rules have different targets. Across the six levels,
+`uniform_in_variate` matches its quadrature expectation within five standard
+errors but is 3% to 12% high relative to the parent curve. The deterministic
+`midpoint` rule sums the masses of the bins with midpoints above each level.
+Its errors range from −42% to +16%.
+
+Across the original seed and five alternative seeds, the two sampling rules
+differed from the target by at most 2.3 standard errors and less than 1.2%
+in relative terms. Reported variance divided by observed variance ranged from
+0.89 to 1.23 for `uniform_in_probability` and from 0.64 to 1.61 for
+`importance_weighted`. The latter uses an approximate binomial error estimate
+in this test, so the suite only asserts the variance bound for
+`uniform_in_probability`. The month statistic reached at most half its critical
+value and every pattern statistic stayed below 0.41 of its critical value.
 
 ## The tail bin
 
-`tests/sampling/test_tail_bin.py` checks the last bin drawn over its full mass (`tail_bin`, built with
-`MagnitudeStratification.with_tail_bin(1e-8, 0.99, 20, "gumbel", ...)`: 19 interior bins tiling AEP 0.99 to 1e-8
-and the tail bin beyond, 50 events per bin, 1,000 events). For a response monotone in the magnitude the read at
-AEP `a` in bin `j` is `sum_{k>j} pi_k + pi_j B / M` with `B` binomial, so its exact mean and standard deviation are
-closed forms. The test asserts the closed forms (unbiased at every AEP from 0.5 to 1e-12, zero variance at the
-inner edge) and runs 300 replications through `TotalProbabilityAssembler`: at AEPs 1e-2, 1e-6, 2e-8, 8e-9, 5e-9,
-2e-9 and 1e-9 the mean lies within `K_SE = 5` standard errors of the exact mean and the observed variance within
-`[1/3, 3]` of the exact variance (eight alternative seeds: no failure).
+A bounded last bin cannot draw a magnitude above its upper limit. At AEPs of
+1e-8 or less in this example it always returns zero. That gives zero spread and
+**100% underestimation**. Using the full upper tail removes this bias, but 50
+draws in the tail still leave considerable sampling variability.
 
-| AEP | Bounded last bin: bias / SD | Tail bin: bias / SD |
-|---|---|---|
-| 2e-8 | -20.8 % / 9.4 % | 0 / 6.5 % |
-| 1e-8 | -100 % / 0 | 0 / 0 |
-| 5e-9 | -100 % / 0 | 0 / 14.1 % |
-| 2e-9 | -100 % / 0 | 0 / 28.3 % |
-| 1e-9 | -100 % / 0 | 0 / 42.4 % |
-| 1e-10 | -100 % / 0 | 0 / 141 % |
+Both approaches use 1,000 events in 20 bins. With
+`MagnitudeStratification.with_tail_bin(1e-8, 0.99, 20, "gumbel", ...)`, 19 bins
+cover the interior and the last covers the entire tail. Bias and standard
+deviation below are percentages of the target AEP. The response increases
+monotonically with the magnitude.
 
-The interior pays one bin width: the RMS relative SD of the `uniform_in_probability` reads between AEPs 1e-7 and
+| Target AEP | Bounded bias | Bounded spread | Full-tail bias | Full-tail spread |
+|---:|---:|---:|---:|---:|
+| 2e-8 | −20.8% | 9.4% | 0% | 6.5% |
+| 1e-8 | −100% | 0% | 0% | 0% |
+| 5e-9 | −100% | 0% | 0% | 14.1% |
+| 2e-9 | −100% | 0% | 0% | 28.3% |
+| 1e-9 | −100% | 0% | 0% | 42.4% |
+| 1e-10 | −100% | 0% | 0% | 140.7% |
+
+`tests/sampling/test_tail_bin.py` computes the exact moments. For a target
+inside bin $`j`$, the estimate is the sum of the masses above it plus the bin's
+mass times its observed hit fraction. With $`M`$ draws in that bin and
+conditional hit probability $`q`$, the count follows a binomial distribution.
+
+```math
+\widehat p=\sum_{k\gt j}\pi_k+\pi_j\frac{B}{M},
+\qquad B\sim\mathrm{Binomial}(M,q),
+\qquad \mathrm{SD}(\widehat p)=\pi_j\sqrt{\frac{q(1-q)}{M}}.
+```
+
+The tests check the exact means down to AEP 1e-12 and zero variance at the inner
+edge. A separate 300-run experiment through `TotalProbabilityAssembler` checks
+seven levels from 1e-2 to 1e-9 against the same five-standard-error tolerance
+and variance bounds.
+
+Dedicating one bin to the full tail leaves fewer interior bins. The root mean square
+relative spread for `uniform_in_probability` between AEPs 1e-7 and
 1e-2 grows from 5.93 % to 6.23 % and the largest interior `uniform_in_variate` quadrature error from 13.05 % to
 14.5 %. On a Gumbel(30, 8) magnitude (Monte Carlo, 1,000 replications, levels read by the assembler's Normal-Z
 inversion) the level at AEP 1e-8 is read +0.17 high with SD 0.17 (bounded: -3.82, SD 0.57) and at 1e-9 +0.88 with
@@ -159,18 +314,37 @@ level read clamps.
 
 ## Kish effective sample size
 
-`ESS = (sum w)^2 / sum w^2` over the units exceeding the level: events for the event estimators and the
-stratified measure, synthetic years for `PoissonEvents`. Under plain Monte Carlo it is the count of exceeding
-units. The annual effective sample size (`ess_annual` of the results contract) is defined for the
-water-year cell measure ([technical reference](../technical-reference/water-year-cells.md)) and the stratified
-measure read without an annualizing rate
-([magnitude stratification](../technical-reference/magnitude-stratification.md#precision-reporting)); the per-year figures above are those of the Poisson-year reads.
+For each run and response threshold, restrict the sums to the observations
+that exceeded the threshold. Their effective sample size is
+
+```math
+N_{\mathrm{eff}} = \frac{(\sum_i w_i)^2}{\sum_i w_i^2}.
+```
+
+Equal weights give the actual exceedance count. Unequal weights reduce the
+effective count if a few observations carry much of the weight. The tables
+use storm weights for event estimates and year weights for `PoissonEvents`.
+This diagnostic describes weight concentration. Use the observed variance
+gain to compare precision.
+
+The separate `ess_annual` results field applies to [water-year cells](../technical-reference/water-year-cells.md)
+and [stratified estimates without an annualizing rate](../technical-reference/magnitude-stratification.md#precision-reporting).
 
 ## Reproducing
 
+The numerical record in `verification/python/receipts/is_vs_plain_monte_carlo.json`
+contains 137 results across 26 estimator and problem combinations. With the project's
+test environment and the `plots` extra installed, run the following from the repository
+root to repeat the long experiment and update this page.
+
 ```text
-python verification/python/is_vs_plain_monte_carlo.py --output receipt.json
+python verification/python/is_vs_plain_monte_carlo.py --output verification/python/receipts/is_vs_plain_monte_carlo.json
+python verification/python/sampling_report.py
 ```
 
-The script imports the suite modules, so it runs the code the suite runs. It took 80 seconds on a
-22-thread Windows workstation.
+The first command prints the event and annual comparisons. Add `--detail` for
+the per-level diagnostic table. The second command rebuilds the marked tables
+and both plots from the saved record. Run that command alone to redraw the figures
+without resampling. Use `--receipt` and `--page` with a copy of this page for a
+separate comparison. When changing the model, budget or thresholds, review the
+surrounding interpretation as well.

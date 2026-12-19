@@ -10,7 +10,8 @@ reported-to-observed variance ratio, and the Kish effective sample sizes of the 
 the exceeding years (Poisson years). The script reuses the suite's code, so the suite and this record test the
 same estimators on the same problems.
 
-Run from the repository root with ``--output receipt.json``. ``K_SE`` is the suite's five standard errors.
+Run from the repository root with ``--output receipt.json``. Use ``--detail`` for the diagnostics at every level.
+See ``sampling_report.py`` to rebuild the documentation tables and frequency plots.
 """
 
 from __future__ import annotations
@@ -161,6 +162,7 @@ def main() -> None:
     """Run every problem and write the receipt."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--detail", action="store_true", help="Print all per-level diagnostics instead of the summary")
     args = parser.parse_args()
     start = time.perf_counter()
     rows = nonparametric_rows() + parametric_rows() + magnitude_rows()
@@ -176,7 +178,15 @@ def main() -> None:
                "seconds": round(time.perf_counter() - start, 1), "rows": rows}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(markdown(rows))
+    if args.detail:
+        print(markdown(rows))
+    else:
+        from sampling_report import EVENTS, YEARS, comparison_table
+
+        print("Spread is the run standard deviation divided by the target. Variance gain = MC variance / IS variance.")
+        for title, problem in [("Event exceedance", EVENTS), ("Annual exceedance", YEARS)]:
+            print(f"\n## {title}\n")
+            print(comparison_table(rows, problem))
 
 
 if __name__ == "__main__":
