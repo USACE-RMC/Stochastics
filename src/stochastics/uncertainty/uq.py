@@ -210,6 +210,10 @@ def effective_sample_size(weights: np.ndarray) -> float:
     w = np.asarray(weights, dtype=np.float64)
     if not np.all(np.isfinite(w) & (w >= 0.)):
         raise ValueError("Weights must be finite and non-negative.")
+    square = float(np.dot(w, w))
+    if 0.0 < square < np.inf:
+        return effective_sample_size_of(w)
+    # The squares underflowed or overflowed: the size depends on the relative weights alone.
     peak = float(w.max(initial=0.))
     return effective_sample_size_of(w / peak) if peak else 0.0
 

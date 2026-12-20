@@ -30,13 +30,25 @@ def peaks_over_threshold(values: np.ndarray, first_day: np.datetime64, threshold
     threshold : float
         The threshold; Numerics compares strictly.
     min_steps_between_events : int
-        A cluster closes at the first non-exceedance more than this many days after its latest maximum. A separation of ``s`` days
+        Numerics' setting: a cluster stays open until a value lies more than this many steps after the cluster's peak, so a separation of ``s`` days
         between starts is ``s - 1`` steps.
 
     Returns
     -------
     tuple of numpy.ndarray
         Day offsets from ``first_day``, and the peaks.
+
+    Raises
+    ------
+    ValueError
+        If ``min_steps_between_events`` is not a non-negative integer or ``values`` is not a vector.
+
+    Notes
+    -----
+    Numerics follows the ``clust`` routine of the R package POT, which starts a cluster's running peak at the step
+    after the one that opens it. A cluster opened by a single step above the threshold therefore stays open while
+    the values that follow do not fall, and joins the next run. The fast site rule of ``site_pot`` selects the
+    study's storms; this function is its classical reference.
     """
     first = np.datetime64(first_day, "D")
     if (isinstance(min_steps_between_events, bool) or not isinstance(min_steps_between_events, (int, np.integer))
@@ -47,12 +59,8 @@ def peaks_over_threshold(values: np.ndarray, first_day: np.datetime64, threshold
         raise ValueError("values must be a daily vector.")
     if daily.size == 0:
         return np.empty(0, dtype=np.int64), daily.copy()
-    # Numerics 2.3 initializes the running peak at the step AFTER a run starts. Represent each day by
-    # two identical half-days so the tracker starts at the initiating depth, even for a one-day pulse.
-    # Its last equal maximum is the second copy. A dry day d days later starts 2*d-1 steps after it,
-    # so exceeding the doubled separation is equivalent to exceeding the original separation in days.
-    series = TimeSeries(np.repeat(daily, 2), TimeInterval.TWELVE_HOUR, start=first)
-    peaks = series.peaks_over_threshold(float(threshold), 2 * int(min_steps_between_events))
+    series = TimeSeries(daily, TimeInterval.ONE_DAY, start=first)
+    peaks = series.peaks_over_threshold(float(threshold), int(min_steps_between_events))
     offsets = (peaks.dates.astype("datetime64[D]") - first).astype(np.int64)
     return offsets, peaks.values
 

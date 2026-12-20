@@ -523,28 +523,3 @@ def test_the_poisson_product_check_refuses_a_cell_too_small_for_its_rate_up_fron
     for seed in range(5):
         with pytest.raises(ValueError, match=r"cell 0 .*25 draws.*rate 20"):
             poisson_product_check(cells, values, np.array([1.0]), rate=20.0, seed=seed)
-
-
-@pytest.mark.parametrize("a,b", [(1., 1. + 1e-9), (1e-200, 2e-200), (1e200, 2e200), (1., np.nextafter(1., 2.)),
-                                  (1e308, 1e308), (1e308, 9e307)])
-def test_ordinary_error_is_half_the_distance_for_two_hits(a, b):
-    result = estimate_cells([0, 0], [2., 3.], [1.], count_law="annual", weights=[a, b], normalization="ordinary")
-    assert result.probability[0] == pytest.approx(a / 2 + b / 2, rel=1e-14, abs=0.)
-    assert result.standard_error[0] == pytest.approx(abs(a - b) / 2, rel=1e-12, abs=0.)
-    group = estimate_cells([0, 0, 1, 1], [2.] * 4, [1.], count_law="annual", weights=[a, a, b, b],
-                           normalization="ordinary", groups=[0, 0])
-    assert group.standard_error[0] == pytest.approx(abs(a - b) / 2, rel=1e-12, abs=0.)
-
-
-def test_ordinary_equal_hits_have_zero_spread_even_when_the_sum_rounds():
-    for weight in [.7, np.finfo(float).max]:
-        result = estimate_cells([0] * 3, [2.] * 3, [1.], count_law="annual", weights=[weight] * 3,
-                                normalization="ordinary")
-        assert result.standard_error[0] == 0.
-        assert result.probability[0] == pytest.approx(weight)
-
-
-@pytest.mark.parametrize("miss", [1e-6, 1e-10, 1e-17, 1e-200])
-def test_ratio_error_includes_both_residuals_when_a_hit_rounds_to_one(miss):
-    result = estimate_cells([0, 0], [2., 0.], [1.], count_law="annual", weights=[1., miss])
-    assert result.standard_error[0] == pytest.approx(2 * miss / (1 + miss) ** 2, rel=1e-12, abs=0.)

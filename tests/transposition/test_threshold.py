@@ -353,32 +353,32 @@ def test_binned_fit_requires_an_observed_excess_and_whole_blocks():
         T.binned_counts([1.], [.5], bin_width=1., bins=3)
 
 
-def test_binned_fit_checks_edges_and_solver_status(monkeypatch):
+def test_binned_fit_checks_edges_and_refuses_a_fit_outside_the_support(monkeypatch):
     from types import SimpleNamespace
 
     counts = [0, 5, 4, 3, 0]
     with pytest.raises(ValueError, match="bin edge"):
         T.fit_binned_gpd(counts, .2, bin_width=1., bins=4)
-    failed = SimpleNamespace(success=False, value=2., parameters=np.array([0., .1]))
-    monkeypatch.setattr(T.NelderMead, "minimize", lambda self: failed)
-    with pytest.raises(ValueError, match="converge"):
+    outside = SimpleNamespace(success=True, value=1e300, parameters=np.array([0., .1]))
+    monkeypatch.setattr(T.NelderMead, "minimize", lambda self: outside)
+    with pytest.raises(ValueError, match="support"):
         T.fit_binned_gpd(counts, 0., bin_width=1., bins=4)
 
 
-def test_binned_fit_retries_only_if_both_ordinary_starts_fail(monkeypatch):
+def test_binned_fit_keeps_the_better_start_whatever_the_simplex_reports(monkeypatch):
     from types import SimpleNamespace
 
     calls = []
 
     def minimize(self):
         calls.append(self)
-        ok = len(calls) >= 3
-        return SimpleNamespace(success=ok, value=10. - len(calls) if ok else 0.,
-                               parameters=np.array([0., len(calls) / 100.]))
+        return SimpleNamespace(success=False, value=10. - len(calls), parameters=np.array([0., len(calls) / 100.]))
 
     monkeypatch.setattr(T.NelderMead, "minimize", minimize)
-    counts = [0, 5, 4, 3, 0]
-    assert T.fit_binned_gpd(counts, 0., bin_width=1., bins=4) == (0.04, 1.)
-    assert len(calls) == 4
-    assert T.fit_binned_gpd(counts, 0., bin_width=1., bins=4) == (0.06, 1.)
-    assert len(calls) == 6
+    assert T.fit_binned_gpd([0, 5, 4, 3, 0], 0., bin_width=1., bins=4) == (0.02, 1.)
+    assert len(calls) == 2
+
+
+def test_a_missing_uncensored_exceedance_is_a_fit_failure_the_threshold_search_reads_as_nan():
+    with pytest.raises(T._FitFailure, match="uncensored"):
+        T.fit_binned_gpd([0, 0, 0, 5], 0., bin_width=1., bins=3)

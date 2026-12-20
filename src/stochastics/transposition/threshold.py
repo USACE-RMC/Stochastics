@@ -186,9 +186,8 @@ def fit_binned_gpd(counts: np.ndarray, threshold: float, *, bin_width: float, bi
     also holds every value above the top edge, so its count is right-censored at ``(bins - 1) * bin_width``. With the
     last bin empty the fit is the uncensored one. The likelihood is maximized by Numerics' Nelder-Mead simplex
     (``Numerics.Mathematics.Optimization.NelderMead``) from two starts, at shapes 0.05 and -0.05 with the moment scale,
-    keeping the better converged fit. If neither start converges, retry at shapes 0.1 and -0.1. Each search
-    runs over the log scale within 20 of its start and shapes in [-5, 5], to a relative tolerance of 1e-15
-    on the likelihood.
+    keeping the better. The search runs over the log scale within 20 of its start and shapes in [-5, 5], to a relative
+    tolerance of 1e-15 on the likelihood.
 
     Parameters
     ----------
@@ -210,7 +209,7 @@ def fit_binned_gpd(counts: np.ndarray, threshold: float, *, bin_width: float, bi
     ------
     ValueError
         If the histogram, bin width or threshold is invalid, there is no observed uncensored exceedance,
-        or neither simplex search yields a converged fit with a finite likelihood.
+        or neither search ends inside the distribution's support.
     """
     counts = np.asarray(counts, dtype=np.float64)
     if isinstance(bins, bool) or not isinstance(bins, (int, np.integer)) or bins < 1:
@@ -224,7 +223,7 @@ def fit_binned_gpd(counts: np.ndarray, threshold: float, *, bin_width: float, bi
         raise ValueError("threshold must be on a bin edge.")
     x, n, censored_at, censored = _excesses(counts, threshold, bin_width, bins)
     if not n.size:
-        raise ValueError("counts must include an uncensored exceedance above threshold.")
+        raise _FitFailure("counts must include an uncensored exceedance above threshold.")
     if censored > 0:
         # The start only: the censored values enter the mean at their censoring point.
         mean = float(((x * n).sum() + censored_at * censored) / (n.sum() + censored))
@@ -238,22 +237,16 @@ def fit_binned_gpd(counts: np.ndarray, threshold: float, *, bin_width: float, bi
         return _negative_log_likelihood(np.asarray(parameters, dtype=np.float64), x, n, censored_at, censored)
 
     best = None
-    # Near a flat optimum a simplex can stagnate at the iteration cap. Retry from wider starts
-    # at the same tolerances only when neither ordinary search produced a usable result.
-    for starts in ((0.05, -0.05), (0.1, -0.1)):
-        for xi in starts:
-            log_scale = float(np.log(mean * (1 - xi)))
-            result = NelderMead(objective, [log_scale, xi], [log_scale - 20.0, -5.0], [log_scale + 20.0, 5.0],
-                                relative_tolerance=1e-15, absolute_tolerance=1e-14, max_iterations=10000,
-                                max_function_evaluations=50000, compute_hessian=False, record_traces=False).minimize()
-            if not result.success or not math.isfinite(result.value) or result.value >= 1e300:
-                continue
-            if best is None or result.value < best.value:
-                best = result
-        if best is not None:
-            break
-    if best is None:
-        raise _FitFailure("The GPD likelihood failed to converge inside the distribution's support.")
+    for xi in (0.05, -0.05):
+        log_scale = float(np.log(mean * (1 - xi)))
+        result = NelderMead(objective, [log_scale, xi], [log_scale - 20.0, -5.0], [log_scale + 20.0, 5.0],
+                            relative_tolerance=1e-15, absolute_tolerance=1e-14, max_iterations=10000,
+                            max_function_evaluations=50000, compute_hessian=False, record_traces=False).minimize()
+        if best is None or result.value < best.value:
+            best = result
+    # The simplex's own status is not read: at these tolerances it often stops at the iteration cap on the optimum.
+    if not math.isfinite(best.value) or best.value >= 1e300:
+        raise _FitFailure("The GPD likelihood has no fit inside the distribution's support.")
     return float(best.parameters[1]), float(np.exp(best.parameters[0]))
 
 

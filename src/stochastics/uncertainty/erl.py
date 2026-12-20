@@ -183,7 +183,7 @@ def effective_years(years: float, rho: float, heterogeneity: float) -> float:
         raise ValueError(f"rho {rho} and H {heterogeneity} are outside their ranges.")
     if rho >= 1.0 or math.isinf(heterogeneity):
         return float(years)
-    return years * ((1.0 - rho + heterogeneity) / (rho * (1.0 - rho) + heterogeneity))
+    return years * (1.0 - rho + heterogeneity) / (rho * (1.0 - rho) + heterogeneity)
 
 
 def varying(values: np.ndarray) -> np.ndarray:

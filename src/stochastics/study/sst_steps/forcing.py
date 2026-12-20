@@ -120,10 +120,15 @@ class ForcingRecord:
 
 
 def _area_shares(weights: object, count: int) -> np.ndarray:
-    """Normalize finite non-negative areas without overflowing their total."""
+    """Return finite non-negative areas as shares of their total."""
     areas = np.asarray(weights, dtype=np.float64)
     if areas.shape != (count,) or not np.all(np.isfinite(areas) & (areas >= 0.)) or not areas.any():
         raise ValueError("Area weights must be finite, non-negative and have a positive sum.")
+    with np.errstate(over="ignore"):
+        total = areas.sum()
+    if np.isfinite(total):
+        return areas / total
+    # The total overflowed: the shares depend on the relative areas alone.
     scaled = areas / areas.max()
     return scaled / scaled.sum()
 
