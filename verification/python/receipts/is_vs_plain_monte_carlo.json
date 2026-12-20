@@ -1,6 +1,6 @@
 {
   "script": "verification/python/is_vs_plain_monte_carlo.py",
-  "revision": "6051d0b61a04990dfa3bff07ec1f0387283f6c53",
+  "revision": "6c1157abf8d6dd466219259d235b970d41075017",
   "python": "3.12.10",
   "numpy": "2.5.5",
   "platform": "Windows-11-10.0.26300-SP0",
@@ -16,7 +16,7 @@
     "poisson_years": 4000,
     "magnitude_draws": 1000
   },
-  "seconds": 128.6,
+  "seconds": 73.3,
   "rows": [
     {
       "problem": "nonparametric SST",
