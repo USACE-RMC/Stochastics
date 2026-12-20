@@ -7,7 +7,7 @@ load for each routed event. The method follows the RMC report on system-response
 
 | Step | Module | What it does |
 |---|---|---|
-| Curves | `stochastics.fragility.curves` | The response-curve record (contract `stochastics.fragility.response-curve` 1.0 for tables and 1.1 for compositions), its capacity inverse, and the combinations: failure modes at one location (`combine_modes`), a segment curve spread over its breach sites (`downscale`) and the SQRA step (`sqra_step`) |
+| Curves | `stochastics.fragility.curves` | The response-curve record (contract `stochastics.fragility.response-curve` 1.0 for tables and 0.1.1 for compositions), its capacity inverse, and the combinations: failure modes at one location (`combine_modes`), a segment curve spread over its breach sites (`downscale`) and the SQRA step (`sqra_step`) |
 | Readers | `stochastics.fragility.readers` | The cloud-compute fragility plugin's JSON and CSV (`read_plugin_curves`), System-Response output (`read_system_response`) and the system-response-function XML (`read_response_function_xml`) |
 | Draws | `stochastics.recipe.fragility` | `add_fragility`: one capacity uniform per structure and synthetic year, in one of four designs (`FRAGILITY_DESIGNS`: `independent`, `competing-risks`, `segment-pick-one`, `segment-downscale`) |
 | Triggers | `stochastics.apply.fragility` | `trigger_elevations` (each event's trigger load), `governing_modes`, `annual_failure_flags`, and `failure_elevations` for the cloud-compute runners |
@@ -57,9 +57,8 @@ the rows are conditional integration samples. Compare each load to `trigger_elev
 union over structures **within each event**, and integrate those indicators with `estimate_cells`.
 Annual flags reject cell layouts.
 
-When upgrading, regenerate the trigger elevations and reroute any hydraulic runs affected by
-multi-site, multi-mode or lower-endpoint changes. Original mode tables can be reused. A flattened
-table of previously combined probabilities cannot recover the individual mode laws.
+A flattened table of combined probabilities cannot recover the individual mode laws, so a composition
+is built from the original mode tables.
 
 ## API
 

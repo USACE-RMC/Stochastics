@@ -2859,7 +2859,7 @@ reservoir's own content token, the one its `seed__ReservoirUncertainty:{token}` 
 `configuration.fragility` records the design and the structures.
 
 `stochastics.fragility.response-curve` 1.0 stores a tabulated curve. Stand-alone derived curves
-use version 1.1 with `contract`, `version`, `operation` (`de-morgan`, `sum` or `downscale`),
+use version 0.1.1 with `contract`, `version`, `operation` (`de-morgan`, `sum` or `downscale`),
 `sites` (one for a mode combination) and `curves` (the ordered source records, one for
 downscaling). Reconstruct from the sources to preserve the between-node law. The ordinary
 recipe path records its original mode tables and site counts, so no conversion of 1.0 inputs

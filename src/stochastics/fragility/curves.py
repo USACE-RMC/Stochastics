@@ -5,11 +5,12 @@ or stage elevation, or a percent of levee height. It is read as the cumulative d
 capacity, so sampling a capacity is the curve's inverse at a uniform deviate.
 
 - ``ResponseCurve`` holds strictly increasing loads and nondecreasing probabilities in [0, 1], with linear interpolation
-  inside a table (record 1.0) and exact pointwise evaluation of composed curves (record 1.1).
+  inside a table (record 1.0) and exact pointwise evaluation of composed curves (record 0.1.1).
 - ``ResponseCurve.inverse`` returns the lowest load whose probability reaches u, ``inf{x : F(x) >= u}``: the first
   load when u is at or below the first probability, the left edge of a plateau, and ``+inf`` (the structure
   never fails) when u exceeds the curve's top probability. A table uses the ``CurveInversion.InvertThreshold``
-  interpolation ``x0 + (u - p0) * (x1 - x0) / (p1 - p0)``. A composition inverts its pointwise probability law.
+  interpolation ``x0 + (u - p0) * (x1 - x0) / (p1 - p0)``. A composition inverts its pointwise probability law,
+  segment by segment between the union of its curves' nodes.
 - ``combine_modes`` combines the failure modes of one location on the union of their nodes: De Morgan's rule
   ``1 - prod(1 - F_k)`` (report Equation 25, for unadjusted QRA and SQRA curves) or the direct sum (report Table 7,
   for adjusted LST curves).
@@ -31,9 +32,12 @@ from typing import Any
 import numpy as np
 from pynumerics.data import Linear
 
+from stochastics._kernels.fragility import de_morgan_segment_inverse
+
 __all__ = [
     "KINDS",
     "LOAD_UNITS",
+    "COMPOSED_CURVE_VERSION",
     "RESPONSE_CURVE_CONTRACT",
     "RESPONSE_CURVE_VERSION",
     "ResponseCurve",
@@ -46,7 +50,16 @@ RESPONSE_CURVE_CONTRACT = "stochastics.fragility.response-curve"
 """The contract identifier of the response-curve record."""
 
 RESPONSE_CURVE_VERSION = "1.0"
-"""The record version for an ordinary table. Compositions use version 1.1."""
+"""The record version of an ordinary table."""
+
+COMPOSED_CURVE_VERSION = "0.1.1"
+"""The record version of a composed curve (a mode combination or a downscaled curve), which holds its source curves."""
+
+_SETTLED = 2.0 ** -50
+"""The relative step below which a segment inverse has settled."""
+
+_NEWTON_STEPS = 12
+"""The Newton steps of a composed curve's segment inverse before bisection finishes what still moves."""
 
 KINDS = ("fragility", "system-response", "sqra-step")
 """The curve kinds: a fragility curve, a system response curve, or an SQRA critical-load step."""
@@ -140,6 +153,8 @@ class ResponseCurve:
     _sources: tuple[ResponseCurve, ...] = ()
     _operation: str = ""
     _sites: int = 1
+    _segments: tuple[np.ndarray, np.ndarray] | None = None
+    _knot_survival: np.ndarray | None = None
 
     def __init__(self, loads: Any, probabilities: Any, *, kind: str = "fragility", load_units: str,
                  structure: str, mode: str | None = None, toe: float | None = None,
@@ -257,48 +272,103 @@ class ResponseCurve:
         flat = values.ravel()
         if np.any(~((flat >= 0.0) & (flat <= 1.0))):
             raise ValueError("u must be uniform deviates within [0, 1].")
+        if self._sources:
+            return self._composed_inverse(flat).reshape(values.shape)
         x, p = self.loads, self.probabilities
         result = np.full(flat.shape, np.inf)
         index = np.searchsorted(p, flat, side="left")
         first = flat <= p[0]
         result[first] = x[0]
         inner = ~first & (index < p.size)
-        if self._sources and np.any(inner):
-            # Capacities repeat over the storms of a year. Solve each distinct quantile once.
-            unique, positions = np.unique(flat[inner], return_inverse=True)
-            result[inner] = self._composed_inverse(unique)[positions]
-            return result.reshape(values.shape)
         upper = index[inner]
         lower = upper - 1
         result[inner] = x[lower] + (flat[inner] - p[lower]) * (x[upper] - x[lower]) / (p[upper] - p[lower])
         return result.reshape(values.shape)
 
-    def _composed_inverse(self, u: np.ndarray) -> np.ndarray:
-        """Left inverse on the union of knots, including jumps and flat stretches."""
-        right = np.searchsorted(self.probabilities, u, side="left")
-        result = self.loads[right].copy()
-        between = u < self.probabilities[right]
-        if not np.any(between):
+    def _composed_inverse(self, target: np.ndarray, complement: np.ndarray | None = None) -> np.ndarray:
+        """Left inverse of a composition on the union of knots, including jumps and flat stretches.
+
+        ``target`` is the probability to reach. ``complement`` is the survival ``1 - target`` where a caller knows
+        it more closely than the subtraction (a downscaled curve inverting its segment curve); a De Morgan
+        combination of tables then reads the upper half of its range on the survival side, where a probability
+        near one keeps its digits. Without it every decision is made on the probabilities, so a deviate equal to
+        a knot's probability returns that knot.
+        """
+        x, p = self.loads, self.probabilities
+        result = np.full(target.shape, np.inf)
+        index = np.searchsorted(p, target, side="left")
+        first = target <= p[0]
+        upper = np.zeros(target.shape, dtype=bool)
+        if complement is None:
+            complement = 1.0 - target
+        elif self._knot_survival is not None:
+            upper = target > 0.5
+            index[upper] = np.searchsorted(-self._knot_survival, -complement[upper], side="left")
+            first = np.where(upper, complement >= self._knot_survival[0], first)
+        result[first] = x[0]
+        inner = np.flatnonzero(~first & (index < p.size))
+        right = index[inner]
+        result[inner] = x[right]
+        between = target[inner] < p[right]
+        if upper.any():
+            between = np.where(upper[inner], complement[inner] > self._knot_survival[right], between)
+        rows, right = inner[between], right[between]
+        if not rows.size:
             return result
-        if self._operation == "downscale" and not self._sources[0]._sources:
-            # U_site -> F_segment, avoiding cancellation for small U_site.
-            mapped = -np.expm1(self._sites * np.log1p(-u[between]))
-            result[between] = self._sources[0].inverse(np.minimum(mapped, self._sources[0].probabilities[-1]))
-            return result
-        # Jump at the first knot of a later mode? Bisection retains the first qualifying
-        # load, even where interpolation of an inverse function would smear the jump.
-        hi = result[between]
-        lo = self.loads[right[between] - 1]
-        target = u[between]
-        while True:
-            mid = lo * .5 + hi * .5
-            if not np.any((lo < mid) & (mid < hi)):
-                break
-            hit = self.probability(mid) >= target
-            hi = np.where(hit, mid, hi)
-            lo = np.where(hit, lo, mid)
-        result[between] = hi
+        low, high = x[right - 1], x[right]
+        if self._operation == "downscale":
+            # U_site -> F_segment through the log survival, which keeps both a small probability and a small
+            # survival; the segment curve inverts itself.
+            source = self._sources[0]
+            with np.errstate(divide="ignore"):
+                log_survival = self._sites * np.where(target[rows] <= 0.5, np.log1p(-target[rows]),
+                                                      np.log(complement[rows]))
+            mapped = -np.expm1(log_survival)
+            capacity = source._composed_inverse(mapped, np.exp(log_survival)) if source._sources \
+                else source.inverse(np.minimum(mapped, source.probabilities[-1]))
+            result[rows] = np.clip(capacity, low, high)
+        elif self._segments is not None:
+            result[rows] = self._segment_inverse(target[rows], complement[rows], upper[rows], right - 1)
+        else:
+            # A nested law with no closed form on a segment. Bisection keeps the first qualifying load, even
+            # where interpolating an inverse would smear a jump. Capacities repeat over the storms of a year,
+            # so each distinct quantile is solved once.
+            wanted, positions = np.unique(target[rows], return_inverse=True)
+            one = np.unique(positions, return_index=True)[1]
+            lo, hi = low[one], high[one]
+            while True:
+                mid = lo * .5 + hi * .5
+                if not np.any((lo < mid) & (mid < hi)):
+                    break
+                hit = self.probability(mid) >= wanted
+                hi = np.where(hit, mid, hi)
+                lo = np.where(hit, lo, mid)
+            result[rows] = hi[positions]
         return result
+
+    def _segment_inverse(self, target: np.ndarray, complement: np.ndarray, upper: np.ndarray,
+                         segment: np.ndarray) -> np.ndarray:
+        """Invert a combination of tabulated modes inside the segments that start at the knots ``segment``.
+
+        Every mode is linear inside a segment, so the direct sum is linear there and De Morgan's rule is a
+        concave increasing product, solved by the compiled Newton iteration of
+        ``stochastics._kernels.fragility``; ``upper`` marks the deviates read on the survival side. A deviate
+        above the segment's left limit at its end is the jump of a mode that starts there, and reads as the end.
+        """
+        start, end = self._segments
+        if self._operation == "de-morgan":
+            out = np.empty(target.size)
+            de_morgan_segment_inverse(target, complement, upper, segment, start, end, self.loads, _SETTLED,
+                                      _NEWTON_STEPS, out)
+            return out
+        x0, x1 = self.loads[segment], self.loads[segment + 1]
+        base, slope = np.zeros(target.size), np.zeros(target.size)
+        for a, e in zip(start, end, strict=True):
+            base += a[segment]
+            slope += e[segment] - a[segment]
+        inside = (slope > 0.0) & (target <= base + slope)
+        t = np.where(inside, (target - base) / np.where(inside, slope, 1.0), 1.0)
+        return np.where(t >= 1.0, x1, np.minimum(x0 + t * (x1 - x0), x1))
 
     def as_percent_height(self) -> ResponseCurve:
         """Return the curve with its loads in percent of levee height, ``100 (x - toe) / (top - toe)``.
@@ -361,12 +431,12 @@ class ResponseCurve:
         -------
         dict
             The contract, version, labels, ``toe`` and ``top`` (None when absent) and the loads and
-            probabilities as lists of floats for a table (1.0). A composition (1.1) records its operation,
+            probabilities as lists of floats for a table (1.0). A composition (0.1.1) records its operation,
             site count and original curves so the exact interpolation rule survives a round trip.
         """
         if self._sources:
             # A table alone cannot encode a product of piecewise linear survivals.
-            return {"contract": RESPONSE_CURVE_CONTRACT, "version": "1.1", "operation": self._operation,
+            return {"contract": RESPONSE_CURVE_CONTRACT, "version": COMPOSED_CURVE_VERSION, "operation": self._operation,
                     "sites": self._sites, "curves": [curve.to_dict() for curve in self._sources]}
         return {
             "contract": RESPONSE_CURVE_CONTRACT,
@@ -406,7 +476,7 @@ class ResponseCurve:
             raise TypeError("payload must be a mapping.")
         if payload.get("contract") != RESPONSE_CURVE_CONTRACT:
             raise ValueError(f"payload contract must be {RESPONSE_CURVE_CONTRACT!r}; got {payload.get('contract')!r}.")
-        if payload.get("version") == "1.1":
+        if payload.get("version") == COMPOSED_CURVE_VERSION:
             parts = payload.get("curves")
             if not isinstance(parts, (list, tuple)) or not parts:
                 raise ValueError("A composed curve needs its source curves.")
@@ -421,7 +491,8 @@ class ResponseCurve:
                 return combine_modes(curves, method=operation)
             raise ValueError("Invalid composed curve operation or site count.")
         if payload.get("version") != RESPONSE_CURVE_VERSION:
-            raise ValueError(f"payload version must be {RESPONSE_CURVE_VERSION!r}; got {payload.get('version')!r}.")
+            raise ValueError(f"payload version must be {RESPONSE_CURVE_VERSION!r} (a table) or "
+                             f"{COMPOSED_CURVE_VERSION!r} (a composition); got {payload.get('version')!r}.")
         try:
             return cls(payload["loads"], payload["probabilities"], kind=payload["kind"],
                        load_units=payload["load_units"], structure=payload["structure"], mode=payload["mode"],
@@ -449,7 +520,8 @@ def _combined_probability(curves: tuple[ResponseCurve, ...], method: str, sites:
                              "are not additive.")
         return np.minimum(values, 1.0)
     with np.errstate(divide="ignore"):
-        return -np.expm1(sum(_log_survival(curve, loads) for curve in curves) / sites)
+        # Subtracting from zero keeps a zero probability positive.
+        return 0.0 - np.expm1(sum(_log_survival(curve, loads) for curve in curves) / sites)
 
 
 def _compose(curves: tuple[ResponseCurve, ...], method: str, sites: int = 1) -> ResponseCurve:
@@ -462,7 +534,37 @@ def _compose(curves: tuple[ResponseCurve, ...], method: str, sites: int = 1) -> 
     object.__setattr__(result, "_operation", method)
     object.__setattr__(result, "_sources", curves)
     object.__setattr__(result, "_sites", sites)
+    tables = None if method == "downscale" else _tables(curves, method)
+    if tables is not None:
+        # Each table's probability at a segment's start and its left limit at the segment's end: zero until the
+        # table's first load, where a positive first probability is a jump.
+        at = [np.interp(loads, table.loads, table.probabilities, left=0.0) for table in tables]
+        ends = [np.where(loads[:-1] >= table.loads[0], value[1:], 0.0) for table, value in zip(tables, at, strict=True)]
+        object.__setattr__(result, "_segments", (np.array([value[:-1] for value in at]), np.array(ends)))
+        if method == "de-morgan":
+            survival = np.ones(loads.size)
+            for value in at:
+                survival = survival * (1.0 - value)
+            object.__setattr__(result, "_knot_survival", survival)
     return result
+
+
+def _tables(curves: tuple[ResponseCurve, ...], method: str) -> tuple[ResponseCurve, ...] | None:
+    """Return the tabulated curves a combination reduces, or None where a nested law is not one of them.
+
+    De Morgan's rule over De Morgan combinations is one product over all their tables. Any other nesting has no
+    closed form inside a segment.
+    """
+    tables: list[ResponseCurve] = []
+    for curve in curves:
+        if not curve._sources:
+            tables.append(curve)
+            continue
+        inner = _tables(curve._sources, method) if method == curve._operation == "de-morgan" else None
+        if inner is None:
+            return None
+        tables.extend(inner)
+    return tuple(tables)
 
 
 def combine_modes(curves: Sequence[ResponseCurve], *, method: str = "de-morgan") -> ResponseCurve:

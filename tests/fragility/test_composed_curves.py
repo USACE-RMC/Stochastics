@@ -78,7 +78,42 @@ def test_multiple_mode_downscaling_keeps_small_survivals_before_rounding():
 @pytest.mark.parametrize("sites", [True, 1.0, None])
 @pytest.mark.parametrize("operation", ["downscale", "de-morgan"])
 def test_composed_records_require_an_integer_site_count(operation, sites):
-    record = {"contract": "stochastics.fragility.response-curve", "version": "1.1",
+    record = {"contract": "stochastics.fragility.response-curve", "version": "0.1.1",
               "operation": operation, "sites": sites, "curves": [_line("a").to_dict()]}
     with pytest.raises(ValueError, match="sites"):
         ResponseCurve.from_dict(record)
+
+
+def test_a_composed_record_is_version_0_1_1_and_a_table_stays_1_0():
+    line = _line("a")
+    assert line.to_dict()["version"] == "1.0"
+    for curve in (downscale(line, 3), combine_modes([line, _line("b")])):
+        record = curve.to_dict()
+        assert record["version"] == "0.1.1" and set(record) == {"contract", "version", "operation", "sites", "curves"}
+        assert ResponseCurve.from_dict(record) == curve
+        with pytest.raises(ValueError, match="version"):
+            ResponseCurve.from_dict(record | {"version": "1.1"})
+
+
+def test_three_modes_invert_to_the_closed_form_between_knots_and_at_a_jump():
+    # Three unit lines: F(x) = 1 - (1 - x)^3, so the capacity at u is 1 - (1 - u)^(1/3).
+    cube = combine_modes([_line("a"), combine_modes([_line("b"), _line("c")])])
+    u = np.array([1e-12, 1e-6, .01, .3, .5, .9, .999999, 1.])
+    with np.errstate(divide="ignore"):
+        np.testing.assert_allclose(cube.inverse(u), -np.expm1(np.log1p(-u) / 3.), rtol=1e-12, atol=0.)
+    # A mode that starts at 1 with a 0.2 atom: deviates inside the jump return the load 1 exactly.
+    first = ResponseCurve([0., 2.], [0., .4], load_units="m", structure="reach")
+    second = ResponseCurve([1., 2.], [.2, .4], load_units="m", structure="reach")
+    merged = combine_modes([first, second])
+    below, at = .2, 1. - .8 * .8
+    np.testing.assert_array_equal(merged.inverse([below + 1e-9, .3, at]), [1., 1., 1.])
+    np.testing.assert_allclose(merged.inverse([.1, below]), [.5, 1.], rtol=1e-15)
+    inside = np.linspace(1.05, 1.95, 7)
+    np.testing.assert_allclose(merged.inverse(merged.probability(inside)), inside, rtol=1e-14)
+
+
+def test_a_downscaled_combination_inverts_through_its_survival_near_one():
+    site = downscale(combine_modes([_line("a"), _line("b")]), 2)
+    x = 1. - np.array([1e-3, 1e-7, 1e-10, 1e-13])
+    np.testing.assert_allclose(site.inverse(x), x, rtol=0., atol=1e-15)
+    assert not np.signbit(site.probabilities).any()
