@@ -54,9 +54,13 @@ def fit_gpd(counts: np.ndarray, threshold: float) -> tuple[float, float]:
     Returns
     -------
     tuple of float
-        The shape ``xi`` (positive is a heavy tail, Numerics' ``-kappa``) and the scale ``sigma``.
+        The shape ``xi`` (positive is a heavy tail, Numerics' ``-kappa``) and the scale ``sigma``; NaN for both where
+        the counts hold no uncensored exceedance of the threshold or the likelihood has no fit inside the support.
     """
-    return _threshold.fit_binned_gpd(counts, threshold, bin_width=BIN_IN, bins=BINS)
+    try:
+        return _threshold.fit_binned_gpd(counts, threshold, bin_width=BIN_IN, bins=BINS)
+    except _threshold._FitFailure:
+        return math.nan, math.nan
 
 
 def modified_scale(xi: float, sigma: float, threshold: float) -> float:
@@ -134,6 +138,8 @@ def ladder(table: np.ndarray, thresholds: tuple[float, ...], *, years: float, pl
     -------
     list of dict
         ``u``, ``pairs``, ``rate``, ``xi``, ``sigma``, ``scale_star``, with ``_lo`` and ``_hi`` of the last three's band and of the rate.
+        A resample with no fit at a threshold (no block drawn holds an exceedance) is left out of that threshold's bands; a band
+        with no fitted resample is NaN.
     """
     rng = np.random.default_rng(seed)
     blocks = table.shape[0]
@@ -161,7 +167,12 @@ def ladder(table: np.ndarray, thresholds: tuple[float, ...], *, years: float, pl
         row = {"u": u, "pairs": int(pooled[edge + 1:].sum()), "rate": float(pooled[edge + 1:].sum() / (years * placements)), "xi": xi, "sigma": sigma,
                "scale_star": modified_scale(xi, sigma, u)}
         for name, values in (("rate", draws_rate), ("xi", draws_xi), ("scale_star", draws_star)):
-            row[f"{name}_lo"], row[f"{name}_hi"] = (float(v) for v in column_percentiles(np.reshape(values, (-1, 1)), [0.05, 0.95])[0][:, 0])
+            fitted = np.asarray(values, dtype=np.float64)
+            fitted = fitted[np.isfinite(fitted)]
+            if fitted.size:
+                row[f"{name}_lo"], row[f"{name}_hi"] = (float(v) for v in column_percentiles(np.reshape(fitted, (-1, 1)), [0.05, 0.95])[0][:, 0])
+            else:
+                row[f"{name}_lo"], row[f"{name}_hi"] = math.nan, math.nan
         rows.append(row)
     return rows
 

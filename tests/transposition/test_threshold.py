@@ -382,3 +382,9 @@ def test_binned_fit_keeps_the_better_start_whatever_the_simplex_reports(monkeypa
 def test_a_missing_uncensored_exceedance_is_a_fit_failure_the_threshold_search_reads_as_nan():
     with pytest.raises(T._FitFailure, match="uncensored"):
         T.fit_binned_gpd([0, 0, 0, 5], 0., bin_width=1., bins=3)
+    # Every value above 2 sits in the open last bin, so a fit there has no uncensored exceedance.
+    table = np.zeros((6, 5))
+    table[:, 1], table[:, 2], table[:, 4] = 9., 4., 3.
+    path = T.threshold_path(table, [0., 1., 2., 3.], bin_width=1., bins=4)
+    assert [u for u, _ in path] == [0., 1., 2.]
+    assert math.isnan(path[2][1])
