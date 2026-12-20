@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 identifiers and versions ([Data contracts](docs/contracts.md)); a package release never changes the bytes
 of an existing contract version.
 
-## 0.1.1 - Unreleased (alpha)
+## 0.1.1 - 2026-12-21 (alpha)
 
 ### Fixed
 

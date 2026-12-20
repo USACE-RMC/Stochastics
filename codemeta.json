@@ -5,7 +5,7 @@
   "alternateName": "stochastics",
   "description": "A free and open-source Python package for stochastic rainfall forcing in flood simulation: storm catalogs from the AORC archive, stochastic storm transposition designs with exact placement depths and importance weights, arrival-rate calibration, precipitation-frequency inputs, and forcing uncertainty products.",
   "version": "0.1.1",
-  "dateModified": "2026-12-19",
+  "dateModified": "2026-12-21",
   "license": "https://spdx.org/licenses/0BSD",
   "codeRepository": "https://github.com/USACE-RMC/Stochastics",
   "issueTracker": "https://github.com/USACE-RMC/Stochastics/issues",
