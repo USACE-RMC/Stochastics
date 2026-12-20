@@ -22,11 +22,12 @@ def test_invalid_integer_columns_are_refused_before_narrowing(column, value):
             survival.prepare([1.], [1.], [0], [value])
 
 
-def test_annual_likelihoods_require_an_explicit_choice():
+def test_annual_likelihoods_warn_without_an_explicit_choice():
     weights = [.2, .2, 2.6]
     options = dict(year_id=[0, 1, 2], synthetic_years=3, weight_scope="annual-maximum")
-    with pytest.raises(ValueError, match="log_weight"):
-        EventTable.from_arrays([1., 2., 10.], weights, **options)
+    with pytest.warns(UserWarning, match="log_weight"):
+        nominal = EventTable.from_arrays([1., 2., 10.], weights, **options)
+    np.testing.assert_array_equal(nominal.log_weight, np.zeros(3))
     for logs, expected in [(np.zeros(3), 1 / 3), (np.log(weights), 2.6 / 3)]:
         table = EventTable.from_arrays([1., 2., 10.], weights, log_weight=logs, **options)
         result = assemble(table, measures.AnnualMaximum(), levels=[5], aeps=[.5])

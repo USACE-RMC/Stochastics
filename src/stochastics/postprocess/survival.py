@@ -919,14 +919,14 @@ def _parent_standard_errors(values: np.ndarray, weights: np.ndarray, parent: np.
         # The influence vector at each level is base * H/O + scale * w * I(hit).
         base = w - total * (a / a.sum()) - scale * w * observed
         x = values[at][valid]
-        order = np.argsort(x)
+        order = np.argsort(x, kind="stable")
         offset = np.searchsorted(x[order], levels, side="right")
 
         def hit_sum(items: np.ndarray) -> np.ndarray:
             return np.r_[np.cumsum(items[valid][order][::-1])[::-1], 0.][offset]
 
         fraction = hit_sum(w) / kept
-        squares = (fraction ** 2 * np.dot(base, base) + scale ** 2 * hit_sum(w * w)
+        squares = (fraction ** 2 * (base * base).sum() + scale ** 2 * hit_sum(w * w)
                    + 2 * scale * fraction * hit_sum(w * base))
         variance += w.size / (w.size - 1) * np.maximum(squares, 0.)
     return np.sqrt(variance)

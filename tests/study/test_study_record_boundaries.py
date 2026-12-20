@@ -9,12 +9,13 @@ import pytest
 from stochastics.study.sst_steps import bootstrap, forcing, kernels, pot_fit, pot_score, pot_series
 
 
-def test_resamples_require_positive_drawn_mass_and_a_finite_tally():
+def test_resamples_read_an_empty_draw_as_nan_and_require_a_finite_tally():
     years = np.array([[1., 1., 2., 0.], [0., 2., 0., 1.], [0., 0., 0., 0.]])
     curves = bootstrap.replicate_survival(years, [[1, 1, 1], [0, 3, 0]])
     np.testing.assert_allclose(curves, [[6 / 7, 3 / 7, 1 / 7], [1., 1 / 3, 1 / 3]])
-    with pytest.raises(ValueError, match="replicate 0"):
-        bootstrap.replicate_survival(years, [[0, 0, 3]])
+    assert np.isnan(bootstrap.replicate_survival(years, [[0, 0, 3]])).all()
+    with pytest.raises(ValueError, match="whole draw counts"):
+        bootstrap.replicate_survival(years, [[0, .5, 3]])
     tally = years[None, :, None, :]
     pooled = tally.sum(axis=1, keepdims=True)
     assert bootstrap.gate_tally(tally, pooled) == 0.
@@ -46,7 +47,7 @@ def test_dispersion_uses_every_complete_water_year_in_the_record(monkeypatch, op
     monkeypatch.setattr(pot_series, "threshold_path", lambda *args: [])
     counts = [first] + [rest] * 44
     dates = [np.datetime64("1979-04-11")] * int(opening)
-    dates.extend(np.datetime64(f"{1980 + i}-01-15") + 8 * j for i, n in enumerate(counts) for j in range(n))
+    dates.extend(np.datetime64(f"{1980 + i}-01-15") + np.timedelta64(8 * j, "D") for i, n in enumerate(counts) for j in range(n))
     dates.append(np.datetime64("2024-11-01"))
     stream = dict(hist_72=None, sampled=np.array([0]), event_site_72=np.zeros(len(dates), int),
                   event_start_72=(np.array(dates) - np.datetime64(pot_score.FIRST_DAY)).astype(int) * 24,

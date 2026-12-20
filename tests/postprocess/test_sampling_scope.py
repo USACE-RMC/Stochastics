@@ -95,10 +95,11 @@ def test_cell_metadata_distinguishes_normalizations_and_mass_overrides():
 
 def test_cell_metadata_identifies_effective_rate_and_pseudo_year_count():
     t = _table(lay_cells(_sst(World()), water_years=[2001, 2002], pseudo_years=2))
-    with pytest.raises(ValueError, match="rate"):
-        assemble(t, WaterYearCells(pseudo_years=2, rate=3.), levels=[1.], aeps=[.1])
+    with pytest.warns(UserWarning, match="replaces the recipe's rate"):
+        warned = assemble(t, WaterYearCells(pseudo_years=2, rate=3.), levels=[1.], aeps=[.1])
     scenario = WaterYearCells(pseudo_years=2, rate=3., allow_rate_override=True)
     result = assemble(t, scenario, levels=[1.], aeps=[.1])
+    np.testing.assert_array_equal(warned.aep_at_level, result.aep_at_level)
     meta = metadata_for(result, t)
     assert meta.get("cell_rate") == 3. and meta["pseudo_years"] == 2 and meta["count_law"] == "poisson"
 

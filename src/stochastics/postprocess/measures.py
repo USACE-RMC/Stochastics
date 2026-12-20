@@ -30,6 +30,7 @@ the recessions of a daily flow record (``RecessionSegment``).
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
@@ -305,8 +306,11 @@ def simulation_effective_years(probability: Any, standard_error: Any) -> np.ndar
     se = np.asarray(standard_error, dtype=np.float64)
     valid = (p > 0.0) & (p < 1.0) & np.isfinite(se) & (se > 0.0)
     safe = np.where(valid, se, 1.0)
-    with np.errstate(over="ignore", invalid="ignore"):
-        return np.where(valid, (p * (1.0 - p) / safe) / safe, math.nan)
+    with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
+        square = safe * safe
+        # Where the squared error underflows or overflows, divide twice.
+        years = np.where((square > 0.0) & np.isfinite(square), p * (1.0 - p) / square, (p * (1.0 - p) / safe) / safe)
+        return np.where(valid, years, math.nan)
 
 
 @dataclass(frozen=True)
@@ -985,8 +989,8 @@ class WaterYearCells:
         Target masses in ascending stratum order. Defaults to the recipe's design masses, falling back to
         summed event weights for arrays without design masses.
     allow_rate_override : bool, default False
-        Explicitly evaluate a different Poisson rate on the same cell layout. The effective rate is recorded
-        in the curve metadata.
+        State that ``rate`` is meant to replace the recipe's Poisson rate on the same cell layout; without it a
+        differing rate warns. The effective rate is recorded in the curve metadata.
 
     Raises
     ------
@@ -1212,7 +1216,8 @@ def _validate_layout(table: Any, measure: object) -> None:
     if measure.rate is not None and not measure.allow_rate_override:
         rates = table.realization_lambda if table.realization_lambda is not None else [table.lambda_basin]
         if any(math.isfinite(r) and r != measure.rate for r in rates):
-            raise ValueError("The cell rate must match the recipe rate unless allow_rate_override=True.")
+            warnings.warn(f"The measure's rate {measure.rate!r} replaces the recipe's rate on the same cell layout; "
+                          "pass allow_rate_override=True to state that this is intended.", UserWarning, stacklevel=3)
 
 
 def from_weight_scope(weight_scope: str, **options: Any) -> StratifiedAnnual | AnnualMaximum | PoissonEvents:

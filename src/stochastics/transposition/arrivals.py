@@ -1734,8 +1734,11 @@ class WaterYearCoupledArrivals(_CountModel):
             raise ValueError(f"conditional_class_survivals must end in shape ({self.water_years.size}, "
                              f"{self.class_count + 1}); got {values.shape}.")
         masses = np.r_[self.uncoupled_mass, self.class_masses]
-        if not np.all(np.isfinite(values) & (values >= 0.) & (values <= masses)):
+        # A conditional survival assembled as a weighted mean can round a few units in the last place above its
+        # class mass; that much is read as the mass.
+        if not np.all(np.isfinite(values) & (values >= 0.) & (values <= masses * (1.0 + 1e-9))):
             raise ValueError("conditional_class_survivals must lie between zero and each class mass.")
+        values = np.minimum(values, masses)
         logs = self._class_log_factor(values)  # (..., n_W, n_W): water year rows against water year parameters
         diagonal = np.diagonal(logs, axis1=-2, axis2=-1)
         log_f = _log_mean_exp(diagonal, self.water_years.size)

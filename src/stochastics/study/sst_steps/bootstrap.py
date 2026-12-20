@@ -145,7 +145,13 @@ def replicate_survival(year_mass: np.ndarray, design: np.ndarray) -> np.ndarray:
     Returns
     -------
     numpy.ndarray
-        The survivals normalized for the drawn mass, ``(replicates, bins)``.
+        The survivals normalized for the drawn mass, ``(replicates, bins)``; NaN for a replicate that draws no mass.
+
+    Raises
+    ------
+    ValueError
+        If the masses are not finite and non-negative, the draw counts are not whole and non-negative, or the
+        shapes disagree.
     """
     year_mass = np.asarray(year_mass, dtype=np.float64)
     design = np.asarray(design, dtype=np.float64)
@@ -153,11 +159,9 @@ def replicate_survival(year_mass: np.ndarray, design: np.ndarray) -> np.ndarray:
             or not np.all(np.isfinite(year_mass) & (year_mass >= 0.))
             or not np.all(np.isfinite(design) & (design >= 0.) & (design == np.floor(design)))):
         raise ValueError("year_mass needs finite non-negative masses and design needs whole draw counts per year.")
-    total = design @ year_mass.sum(axis=1)
-    invalid = np.flatnonzero(~np.isfinite(total) | (total <= 0.))
-    if invalid.size:
-        raise ValueError(f"design replicate {invalid[0]} has no finite positive drawn mass.")
-    return design @ survival_at_edges(year_mass) / total[:, None]
+    # A replicate that draws no mass (every drawn year empty) has no survival: its row is NaN.
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return design @ survival_at_edges(year_mass) / (design @ year_mass.sum(axis=1))[:, None]
 
 
 def replicate_rate(curve: np.ndarray, ams: np.ndarray, counts: np.ndarray, anchors: np.ndarray) -> float:

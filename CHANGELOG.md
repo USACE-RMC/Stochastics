@@ -10,21 +10,21 @@ of an existing contract version.
 
 ### Fixed
 
-- Saved water-year layouts reject incompatible measures. Supply `allow_rate_override=True` with
-  a different Poisson rate for an explicit scenario. Annual and IID tables built from unequal
-  event contributions require explicit `log_weight` values.
+- Saved water-year layouts reject a measure with another pseudo-year count or count law. A different
+  Poisson rate on the same layout warns unless `allow_rate_override=True` states the scenario. Annual
+  and IID tables built from unequal event contributions without `log_weight` values warn.
 - Year resampling retains annual likelihoods, distinguishes signed maxima from empty years and
   evaluates count ratios in log space. Cell interval estimates use the observed annual jumps.
   Recompute affected curves, bands and deletion diagnostics from saved responses.
-- Predictive summaries retain missing and skipped mass. Cell standard errors, rare-event effective
-  sizes, coupled probabilities and large-trial binomial masses handle extreme scales.
+- Predictive summaries retain missing and skipped mass. Rare-event effective sizes, coupled
+  probabilities and large-trial binomial masses handle extreme scales.
 - Coupled year layouts document allocation given the shared years, activities and class totals.
   Binomial rate limits now identify their conditioning on the fitted trial count.
 - Validate grid registration, integer identifiers, dates, selection and proposal support, tail
   samples, harmonic orders, consistent capacity seeds and spatial lag availability before use.
 - Hourly forcing reads validate timestamps, columns, masks and counts, and preserve unaffected
-  sub-basins when filling gaps. Basin averages validate their areas. Storm diagnostics retain
-  isolated peaks and include complete years without storms. Recompute affected diagnostics.
+  sub-basins when filling gaps. Basin averages validate their areas. Storm diagnostics include
+  complete years without storms. Recompute affected diagnostics.
 - Water-year cell estimates for stratified SST and rainfall-frequency recipes retain the full within-bin
   importance correction. Point estimates and year resampling use the design's bin probabilities. Ordinary
   estimation refuses a conditional pattern ratio when the magnitude correction is self-normalized.
@@ -38,8 +38,9 @@ of an existing contract version.
   estimator refuses to replace an explicitly different arrival law.
 - Event effective size handles both zero target mass and contributions whose squares underflow.
 - Fragility probabilities and capacity triggers evaluate independent modes and site downscaling at
-  the requested load. A positive first probability is an atom at the first load. Composed curves
-  retain their components when saved. Reroute simulations that used affected triggers.
+  the requested load. A positive first probability is an atom at the first load. A composed curve
+  is saved with its components as record version 0.1.1 of `stochastics.fragility.response-curve`;
+  a table stays 1.0. Reroute simulations that used affected triggers.
 - Actual year layouts of nominal single-stratum SST recipes use their assigned rate and year maxima.
   Integration cells reject predictive mixtures and the annual any-hit reduction. RRFT record weather
   respects each cell's water year.
@@ -47,8 +48,8 @@ of an existing contract version.
   pattern tilt, including redistribution of missing responses. Cell results identify normalization,
   count law, pseudo-years, effective rate and explicit mass overrides.
 - Bootstrap weighting validates storm indices, exposures, counts and stratum assignments before use.
-  Arrival probabilities, AEP grids, inversion, cell weights and effective sizes handle extreme tails
-  and weight scales.
+  Arrival probabilities, AEP grids below 1e-16, inversion, cell weights and effective sizes handle
+  extreme tails and weight scales.
 
 ## 0.1.0 - 2026-12-16 (alpha)
 

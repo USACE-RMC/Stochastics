@@ -369,8 +369,8 @@ def threshold_tables(stream, *, years: float, placements: int, fit_workers: int 
     event_start, event_depth = stream["event_start_72"][by_site], stream["event_depth_72"][by_site]
     # Establish exposure from the start calendar, including complete years without sampled events.
     first = np.datetime64(FIRST_DAY, "D")
-    stop = first + int(round(years * 365.25))
-    event_years = day_water_years(first + (event_start // 24))
+    stop = first + np.timedelta64(int(round(years * 365.25)), "D")
+    event_years = day_water_years(first + (event_start // 24).astype("timedelta64[D]"))
     first_year = int(day_water_years(first))
     if first > np.datetime64(f"{first_year - 1}-10-01"):
         first_year += 1

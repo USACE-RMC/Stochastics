@@ -163,10 +163,14 @@ def test_selection_multiplicities_are_discrete_nonnegative_counts(bad):
         build_selection_table(make_catalog([1., 1.]), [0, 1], multiplicities=[bad, 1.])
 
 
-@pytest.mark.parametrize("bad", [0., -1., 1.1, np.nan, np.inf])
+@pytest.mark.parametrize("bad", [-1., 1.1, np.nan, np.inf])
 def test_selection_rejects_ratios_outside_the_conditional_probability_domain(bad):
     with pytest.raises(ValueError, match="member_ratios"):
         build_selection_table(make_catalog([1., 1.]), [0, 1], member_ratios=[bad, 1.])
+
+
+def test_a_zero_ratio_leaves_its_member_unselectable():
+    assert build_selection_table(make_catalog([1., 1.]), [0, 1], member_ratios=[0., 1.]).tolist() == [0., 1.]
 
 
 def test_selection_refuses_nonfinite_rates_and_retains_empty_draws():

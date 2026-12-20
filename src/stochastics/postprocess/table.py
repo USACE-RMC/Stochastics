@@ -29,6 +29,7 @@ excluded), which the year-block bootstrap and the jackknife resample.
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -456,7 +457,9 @@ class EventTable:
         w = _float_column(weight, n, "weight", 0.0)
         if log_weight is None and weight_scope in ("annual-maximum", "nominal-year", "iid-event") and n \
                 and np.any(w != w[0]):
-            raise ValueError("Supply log_weight for unequal weights in annual or IID reads (zeros for nominal draws).")
+            warnings.warn("The weights are unequal and no log_weight was given: annual and IID reads take every "
+                          "event's likelihood ratio as one. Supply log_weight (zeros for nominal draws).",
+                          UserWarning, stacklevel=2)
         if channel is None:
             cells = np.where(np.isnan(array), CHANNEL_MISSING, CHANNEL_ROUTED).astype(np.int8)
         else:

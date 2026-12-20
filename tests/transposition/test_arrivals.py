@@ -640,6 +640,9 @@ def test_coupled_split_roundtrips_through_the_conditional_link(masses):
     law = WaterYearCoupledArrivals(2., np.arange(k), masses, np.ones((2, k), int), [1, 2], [math.inf] * k)
     split = law.class_survivals(np.ones(2))
     assert law.annual_aep_conditional(split) == pytest.approx(-math.expm1(-2.), rel=1e-14)
+    # A weighted mean can round a unit in the last place above the class mass; that reads as the mass.
     split[0, 1] = np.nextafter(masses[0], np.inf)
+    assert law.annual_aep_conditional(split) == pytest.approx(-math.expm1(-2.), rel=1e-14)
+    split[0, 1] = masses[0] * 1.001
     with pytest.raises(ValueError, match="class mass"):
         law.annual_aep_conditional(split)
