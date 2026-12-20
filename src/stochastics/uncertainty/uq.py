@@ -210,12 +210,12 @@ def effective_sample_size(weights: np.ndarray) -> float:
     w = np.asarray(weights, dtype=np.float64)
     if not np.all(np.isfinite(w) & (w >= 0.)):
         raise ValueError("Weights must be finite and non-negative.")
-    square = float(np.dot(w, w))
-    if 0.0 < square < np.inf:
-        return effective_sample_size_of(w)
-    # The squares underflowed or overflowed: the size depends on the relative weights alone.
     peak = float(w.max(initial=0.))
-    return effective_sample_size_of(w / peak) if peak else 0.0
+    if not peak:
+        return 0.0
+    # The size depends on the relative weights alone. Scaling by a power of two is exact, so the result keeps its
+    # bits while neither the sum's square nor the squares can underflow or overflow.
+    return effective_sample_size_of(np.ldexp(w, -np.frexp(peak)[1]))
 
 
 def _index_vector(values, name: str, size: int, limit: int) -> np.ndarray:

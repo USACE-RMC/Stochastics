@@ -21,9 +21,11 @@ def test_empirical_count_law_retains_small_probabilities(counts):
     assert law.annual_aep(1e-20) == pytest.approx(1e-20, abs=1e-34)
 
 
-def test_extreme_aep_grid_has_positive_separated_interior_points():
-    grid = aep_grid_driver(min_aep=1e-20, nodes=7)
+@pytest.mark.parametrize("low,nodes", [(1e-20, 7), (1e-17, 100), (1e-18, 400), (1e-300, 250)])
+def test_extreme_aep_grid_has_positive_separated_interior_points(low, nodes):
+    grid = aep_grid_driver(min_aep=low, nodes=nodes)
     assert (grid > 0).all() and (np.diff(grid) < 0).all()
+    assert grid[0] == .99 and grid[-1] == low
 
 
 def test_extreme_aep_inverse_resolves_and_flags_outside_support():
@@ -33,7 +35,7 @@ def test_extreme_aep_inverse_resolves_and_flags_outside_support():
     assert np.isnan(levels[2]) and flags[2] == errors.FLAG_AT_CEILING
 
 
-@pytest.mark.parametrize("scale", [1e-200, 1e200, 1e-310])
+@pytest.mark.parametrize("scale", [1e-200, 1e200, 1e-310, 1e-160, 1e153, 1e160])
 @pytest.mark.parametrize("path", ["uncertainty", "cells"])
 def test_ess_uses_only_relative_weights(scale, path):
     w = np.array([scale, 2 * scale])
@@ -82,3 +84,23 @@ def test_bad_bootstrap_data_is_rejected_before_arithmetic(changes):
     args = {"storm_indices": [0, 1], "multiplicities": [[1, 2]], "exposure_years": [1., 1.]}
     with np.errstate(all="raise"), pytest.raises(ValueError, match="multiplicities|exposure|bin_indices"):
         replicate_event_weights(**(args | changes))
+
+
+@pytest.mark.parametrize("scale", [1e-160, 1e153, 1e160])
+def test_equal_weights_have_the_sample_size_at_any_scale(scale):
+    # The squares of these weights are subnormal, or the square of their sum overflows.
+    assert effective_sample_size(np.full(100, scale)) == pytest.approx(100., rel=1e-12)
+    assert cell_diagnostics(np.zeros(100, int), np.full(100, scale))["ess"][0] == pytest.approx(100., rel=1e-12)
+    with np.errstate(over="ignore", invalid="ignore"):
+        # Only the size is read: the variance of weights this large is not representable.
+        result = estimate_cells(np.zeros(10, int), np.full(10, 2.), [1.], count_law="annual",
+                                weights=np.full(10, scale), normalization="ordinary")
+    assert result.ess_event[0] == pytest.approx(10., rel=1e-12)
+
+
+def test_simulation_years_square_the_error_at_any_scale():
+    from stochastics.postprocess.measures import simulation_effective_years
+
+    # The squared errors are 1e-320 (subnormal), 1e-400 (below the smallest double) and 1e300.
+    years = simulation_effective_years([1e-300, .5, .5], [1e-160, 1e-200, 1e150])
+    np.testing.assert_allclose(years, [1e20, np.inf, 2.5e-301], rtol=1e-12)

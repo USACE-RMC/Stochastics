@@ -282,6 +282,11 @@ def assemble(table: EventTable, measure: StratifiedAnnual | AnnualMaximum | Pois
         ``StratifiedAnnual`` or ``WaterYearCells(count_law="annual")`` without an annualizing rate, or a
         ``WaterYearCells`` measure reads another pseudo-year count than the recipe's cell layout.
 
+    Warns
+    -----
+    UserWarning
+        If a ``WaterYearCells`` measure gives a rate other than the recipe's without ``allow_rate_override=True``.
+
     Notes
     -----
     ``fixed-quota-annual`` rows are annual maxima drawn in strata of the annual non-exceedance: their weights

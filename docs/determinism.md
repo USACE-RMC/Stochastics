@@ -241,7 +241,7 @@ Later sections (frequency) are added as their kernels land.
 | `survival.levels_at` | `OrderedPairedData.GetXFromY(a)` over (levels descending, positions ascending) in Z space: the same three operations from the same segment end point as Numerics' `Linear` over (positions, levels); the atom's floor above its threshold |
 | `survival.tail_effective_sample_size` | NumPy reversed `cumsum` of `w / max(w)` and of its squares |
 | `grids.level_grid_driver`, `level_grid_scoped` | `Stratify.XValues` midpoints (RMC.Numerics); the scoped pad `0.25 (max - min)` or `(max/min)^0.25` |
-| `grids.aep_grid_driver` | `z_i = z_min + (z_max - z_min) i / (n - 1)` sequentially, `1 - Normal(0, 1).CDF(z)` through RMC.Numerics, ends pinned |
+| `grids.aep_grid_driver` | `z_i = z_min + (z_max - z_min) i / (n - 1)` sequentially, `1 - Normal(0, 1).CDF(z)` through RMC.Numerics, ends pinned; with `min_aep` below 1e-16, `z_max = -InverseCDF(min_aep)` and the nodes above the median are `CDF(-z)` |
 | `grids.annual_grid_sst` | `exp(log(min) + step i)` with `math` (the platform C library, as .NET `Math`), ends pinned |
 | `grids.per_storm_grid` | `-Tools.Log1p(-AEP) / lambda`, capped at the largest double below 1 |
 | `measures.annualize` | `-Tools.Expm1(-lambda s)` below intensity 1e-4, `-(exp(-lambda s) - 1)` above, `s` clamped at 1 |
@@ -261,3 +261,10 @@ Later sections (frequency) are added as their kernels land.
 | `uncertainty.beta.beta_limits_at_erl` | `annual_beta_quantiles`: `BetaDistribution.InverseCDF` (RMC.Numerics) of `Beta((n + 1)(1 - p), (n + 1) p)`, one distribution per element; limits by the curve's own annual read at `1 - u` |
 | `uncertainty.jackknife` | Deletion states read as the bootstrap's replicates (multiplicities 0/1, `n - d` years); the frozen algebra of `RainfallJackknifeIntervals` (compensated sums of logs, running maxima, the cap); the influence mean by `AddCompensated` of `x_j / n` |
 | `postprocess.results` fingerprints | SHA-256 of little-endian bytes: the level grids then the AEP grid; the event table's columns in a fixed order then the target ids |
+
+## Fragility curves
+
+| Quantity | Reduction |
+|---|---|
+| `fragility.combine_modes`, `downscale`: probability at a load | Each tabulated mode through RMC.Numerics `Linear` at the load (zero below its first load); De Morgan and downscaling as `0 - expm1(sum_k log1p(-F_k) / K)`, the log survivals added in the modes' order from zero; a direct sum adds the modes in that order |
+| `ResponseCurve.inverse` of a composition | The knot by a left `searchsorted` on the knot probabilities (on the knot survivals for a segment curve's upper half, inside a downscaled curve). Inside a segment: De Morgan over tables by the compiled Newton iteration of `stochastics._kernels.fragility` from the segment's start (`F <- F + p_k S`, `S <- S (1 - p_k)` in the modes' order, at most 12 steps, then bisection for a deviate that still moves); a direct sum in closed form; a downscaled curve through its segment curve at `-expm1(K log1p(-u))`; any other nesting by bisection on the probability |

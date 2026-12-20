@@ -2,7 +2,8 @@
 
 The functions here are numba-compiled versions of loops the public modules used to run in Python
 or as large NumPy temporaries. Each one performs the same floating-point operations in the same
-order as the code it replaces, so every result is bit-identical:
+order as the code it replaces, so every result is bit-identical (``fragility`` is the one module that
+states its own algorithm, a per-deviate root, under the same rules):
 
 - every reduction is a plain sequential loop from a zero accumulator (``fastmath`` is off, so
   the compiler may neither reassociate nor contract a multiply and an add);

@@ -265,16 +265,13 @@ def estimate_cells(cells: ArrayLike, values: ArrayLike, levels: ArrayLike, *, we
         cell_probability[:, j] = (masses * share).reshape(n_cells, n_strata).sum(axis=1)
         cell_variance[:, j] = (masses ** 2 * variance).reshape(n_cells, n_strata).sum(axis=1)
         exceeding = contribution[exceed]
-        # Replicates can have hits only in zero-mass strata. Where the squares underflow or overflow, scale
-        # the contributions first, so even a single very small hit keeps its effective size of one.
+        # Replicates can have hits only in zero-mass strata. The size depends on the relative contributions alone:
+        # scaling by a power of two is exact, so the result keeps its bits while the squares can neither underflow
+        # nor overflow, and even a single very small hit keeps its effective size of one.
         largest = exceeding.max(initial=0.0)
         if largest > 0.0:
-            with np.errstate(over="ignore", under="ignore"):
-                square = np.dot(exceeding, exceeding)
-            if not 0.0 < square < np.inf:
-                exceeding /= largest
-                square = np.dot(exceeding, exceeding)
-            ess_event[j] = exceeding.sum() ** 2 / square
+            scaled = np.ldexp(exceeding, -np.frexp(largest)[1])
+            ess_event[j] = scaled.sum() ** 2 / np.dot(scaled, scaled)
         else:
             ess_event[j] = 0.0
 
@@ -506,16 +503,12 @@ def _diagnostic_rows(rows: list[tuple[int, int, np.ndarray]]) -> dict[str, np.nd
     for c, s, values in rows:
         with np.errstate(over="ignore"):
             total = float(values.sum())
-            square = float(np.dot(values, values))
-        if total > 0.0 and 0.0 < square < math.inf and total < math.inf:
-            ess = total ** 2 / square
-            share = float(values.max()) / total
-        elif total > 0.0:
-            # The sum or the squares underflowed or overflowed: both depend on the relative weights alone.
-            scaled = values / values.max()
+        if total > 0.0:
+            # Both depend on the relative weights alone, and scaling by a power of two is exact.
+            scaled = np.ldexp(values, -np.frexp(float(values.max()))[1])
             scaled_sum = float(scaled.sum())
             ess = scaled_sum ** 2 / float(np.dot(scaled, scaled))
-            share = 1.0 / scaled_sum
+            share = float(scaled.max()) / scaled_sum
         else:
             ess, share = 0.0, math.nan
         ratio = ess / values.size if values.size else math.nan

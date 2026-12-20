@@ -117,3 +117,16 @@ def test_a_downscaled_combination_inverts_through_its_survival_near_one():
     x = 1. - np.array([1e-3, 1e-7, 1e-10, 1e-13])
     np.testing.assert_allclose(site.inverse(x), x, rtol=0., atol=1e-15)
     assert not np.signbit(site.probabilities).any()
+
+
+def test_a_direct_sum_never_inverts_below_its_segment():
+    # A deviate one rounding above a knot's probability stays at or above that knot.
+    a = ResponseCurve([118., 119., 129.], [.15, .28, .34], load_units="m", structure="reach")
+    b = ResponseCurve([110., 114., 125.], [0., .02, .17], load_units="m", structure="reach")
+    total = combine_modes([a, b], method="sum")
+    for knot in total.loads[:-1]:
+        level = float(total.probability(knot))
+        above = np.nextafter(level, 1.)
+        assert total.inverse(level) <= knot
+        assert total.inverse(above) >= knot
+        assert total.probability(total.inverse(above)) >= level

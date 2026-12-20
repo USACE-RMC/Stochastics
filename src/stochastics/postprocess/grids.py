@@ -194,13 +194,15 @@ def aep_grid_driver(max_aep: float = 0.99, min_aep: float = 1e-8, nodes: int = 1
         raise ValueError(f"The AEP bounds must satisfy 0 < min_aep < max_aep < 1; got {min_aep!r}, {max_aep!r}.")
     normal = Normal(0.0, 1.0)
     z_min = float(normal.inverse_cdf(1.0 - high))
-    # Below about 1e-16 the complement 1 - AEP rounds to 1, so that tail alone is read by the Normal's symmetry.
-    z_max = float(normal.inverse_cdf(1.0 - low)) if low >= 1e-16 else -float(normal.inverse_cdf(low))
+    # Below about 1e-16 the complement 1 - AEP rounds to 1. Such a grid reads its rare half, the nodes above the
+    # median, by the Normal's symmetry, so they stay distinct and descending; any other grid is 1 - CDF(z) throughout.
+    rare = low < 1e-16
+    z_max = -float(normal.inverse_cdf(low)) if rare else float(normal.inverse_cdf(1.0 - low))
     z = np.array([z_min + (z_max - z_min) * i / (count - 1) for i in range(count)], dtype=np.float64)
     grid = 1.0 - np.asarray(normal.cdf(z), dtype=np.float64)
-    lost = grid < 1e-16
-    if lost.any():
-        grid[lost] = np.asarray(normal.cdf(-z[lost]), dtype=np.float64)
+    if rare:
+        upper = z > 0.0
+        grid[upper] = np.asarray(normal.cdf(-z[upper]), dtype=np.float64)
     grid[0] = high
     grid[count - 1] = low
     return grid

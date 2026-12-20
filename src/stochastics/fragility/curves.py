@@ -367,7 +367,8 @@ class ResponseCurve:
             base += a[segment]
             slope += e[segment] - a[segment]
         inside = (slope > 0.0) & (target <= base + slope)
-        t = np.where(inside, (target - base) / np.where(inside, slope, 1.0), 1.0)
+        # A deviate a rounding below the segment's start reads as the start.
+        t = np.where(inside, np.maximum((target - base) / np.where(inside, slope, 1.0), 0.0), 1.0)
         return np.where(t >= 1.0, x1, np.minimum(x0 + t * (x1 - x0), x1))
 
     def as_percent_height(self) -> ResponseCurve:
@@ -505,9 +506,7 @@ def _log_survival(curve: ResponseCurve, loads: np.ndarray) -> np.ndarray:
     """Keep the survival of nested independent modes even if their CDF rounds to one."""
     if curve._operation in ("de-morgan", "downscale"):
         return sum(_log_survival(item, loads) for item in curve._sources) / curve._sites
-    p = (curve.probability(loads) if curve._sources else
-         np.interp(loads, curve.loads, curve.probabilities, left=0.0))
-    return np.log1p(-p)
+    return np.log1p(-curve.probability(loads))
 
 
 def _combined_probability(curves: tuple[ResponseCurve, ...], method: str, sites: int,
@@ -538,7 +537,7 @@ def _compose(curves: tuple[ResponseCurve, ...], method: str, sites: int = 1) -> 
     if tables is not None:
         # Each table's probability at a segment's start and its left limit at the segment's end: zero until the
         # table's first load, where a positive first probability is a jump.
-        at = [np.interp(loads, table.loads, table.probabilities, left=0.0) for table in tables]
+        at = [table.probability(loads) for table in tables]
         ends = [np.where(loads[:-1] >= table.loads[0], value[1:], 0.0) for table, value in zip(tables, at, strict=True)]
         object.__setattr__(result, "_segments", (np.array([value[:-1] for value in at]), np.array(ends)))
         if method == "de-morgan":

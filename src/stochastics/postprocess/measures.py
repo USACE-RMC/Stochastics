@@ -306,11 +306,13 @@ def simulation_effective_years(probability: Any, standard_error: Any) -> np.ndar
     se = np.asarray(standard_error, dtype=np.float64)
     valid = (p > 0.0) & (p < 1.0) & np.isfinite(se) & (se > 0.0)
     safe = np.where(valid, se, 1.0)
-    with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
-        square = safe * safe
-        # Where the squared error underflows or overflows, divide twice.
-        years = np.where((square > 0.0) & np.isfinite(square), p * (1.0 - p) / square, (p * (1.0 - p) / safe) / safe)
-        return np.where(valid, years, math.nan)
+    # The error is squared at a power-of-two scale, which is exact, so the square neither underflows nor overflows
+    # and an ordinary result keeps its bits.
+    exponent = np.frexp(safe)[1]
+    scaled = np.ldexp(safe, -exponent)
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        years = np.ldexp(p * (1.0 - p) / (scaled * scaled), -2 * exponent)
+    return np.where(valid, years, math.nan)
 
 
 @dataclass(frozen=True)

@@ -444,6 +444,12 @@ class EventTable:
             If an integer column (strata, realizations, years, blocks, storms, placements) holds non-integers.
         ValueError
             If the shapes disagree or a column is outside its domain.
+
+        Warns
+        -----
+        UserWarning
+            If an annual or IID scope is given unequal weights and no ``log_weight``: those reads take every event's
+            likelihood ratio as one.
         """
         array = np.asarray(values, dtype=np.float64)
         if array.ndim == 1:

@@ -6,6 +6,10 @@ iteration from ``t = 0`` rises to the root without passing it. ``F`` comes from 
 survival ``S`` from the running product ``S <- S (1 - p_k)``, in the modes' order from ``F = 0`` and ``S = 1``, so
 neither a small probability nor a small survival loses its digits. Each deviate is one sequential loop; nothing is
 reordered.
+
+This kernel is its own algorithm, not a compiled copy of a Python loop: the root is found here, per deviate, because
+a capacity is drawn for every structure and year and a root finder called through the .NET boundary once per deviate
+costs far more than the solve.
 """
 
 from __future__ import annotations

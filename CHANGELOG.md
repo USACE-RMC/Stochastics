@@ -24,7 +24,8 @@ of an existing contract version.
   samples, harmonic orders, consistent capacity seeds and spatial lag availability before use.
 - Hourly forcing reads validate timestamps, columns, masks and counts, and preserve unaffected
   sub-basins when filling gaps. Basin averages validate their areas. Storm diagnostics include
-  complete years without storms. Recompute affected diagnostics.
+  complete years without storms, and the threshold ladder leaves a block resample with no exceedance
+  out of that threshold's bands. Recompute affected diagnostics.
 - Water-year cell estimates for stratified SST and rainfall-frequency recipes retain the full within-bin
   importance correction. Point estimates and year resampling use the design's bin probabilities. Ordinary
   estimation refuses a conditional pattern ratio when the magnitude correction is self-normalized.
