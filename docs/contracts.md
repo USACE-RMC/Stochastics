@@ -1463,6 +1463,10 @@ event-scale keys read back unchanged; a 1.2 or 1.3 reader reads a 1.4 artifact's
 
 ### 12.6 Revision 1.5: the storm-rate interval and the parametric refit band
 
+Water-year cell results from 0.1.1 include optional metadata for `normalization`, `count_law`,
+`pseudo_years`, the effective Poisson `cell_rate` and any explicit `stratum_masses` (a compact
+JSON array). The table schema is unchanged. Earlier results can lack these keys.
+
 Revision 1.5 keeps the 1.3 table, column for column, and adds two values of `uncertainty_method`:
 
 - **`storm-rate`**, the storm-count rate interval of an SST curve: at AEP `p`, with `Lambda_p = -ln(1 - p)`, the rate is
@@ -2354,6 +2358,12 @@ event column and side table, adds `year_id`, `counts.synthetic_years` and the st
 "stream_seed", "master_seed", "years", "events", "arrival_rate", "effective_rate": N / Y, "year_id_sha256"}`, the last
 the SHA-256 of the little-endian int32 `year_id` column. A year may hold no event.
 
+A one-stratum nominal fixed-quota source retains its forcing scope when laid over actual years.
+New assignments update `annualization.lambda_basin` to the requested rate. For both Poisson
+and other explicit arrival layouts, the joined analysis table uses `nominal-year` and reads
+`arrival_rate` from the assignment block. This also handles earlier files that retained the
+catalog rate. An integration layout (`water_year_cells`) has different semantics.
+
 **Arrival-model years.** A count law other than Poisson (`stochastics.transposition.arrivals`: the families
 `negative-binomial`, `binomial`, `empirical` and `water-year-coupled`) records `configuration.arrival_model` in place
 of `configuration.poisson_years`; a Poisson model, or none, writes `poisson_years` exactly as above. The block opens
@@ -2848,9 +2858,18 @@ year:
 reservoir's own content token, the one its `seed__ReservoirUncertainty:{token}` column carries.
 `configuration.fragility` records the design and the structures.
 
+`stochastics.fragility.response-curve` 1.0 stores a tabulated curve. Stand-alone derived curves
+use version 0.1.1 with `contract`, `version`, `operation` (`de-morgan`, `sum` or `downscale`),
+`sites` (one for a mode combination) and `curves` (the ordered source records, one for
+downscaling). Reconstruct from the sources to preserve the between-node law. The ordinary
+recipe path records its original mode tables and site counts, so no conversion of 1.0 inputs
+is needed. A positive first probability gives a point mass at the first load.
+
 **Consumers.** `stochastics.apply.fragility` turns the uniforms into trigger elevations
 (`trigger_elevations`, through the structure's response-curve inverse with `CurveInversion` semantics) and reads
-annual failure flags from routed peaks (`annual_failure_flags`). A model's recipe replay reads
+annual failure flags from routed peaks (`annual_failure_flags`) for actual years.
+Water-year cells require integration of event failure indicators and reject the annual flag
+reduction. A model's recipe replay reads
 `u__Fragility:{token}` as an optional column. Each event's reservoir realization inverts the uniform through the
 reservoir's own fragility curve in place of its per-event breach-capacity draw, and every other reservoir draw
 keeps the event seed. A recipe without the column replays as before. A model holding one combined curve per
@@ -2913,7 +2932,7 @@ and a holder whose own antecedent offset differs refuses the recipe.
 | Design | `temperature_date` |
 |---|---|
 | storm transposition | the day of `driver_date`, the storm's `storm_date` (Δ = 0). A recipe without event-date columns gains `driver_date`, `driver_position` (-1) and `driver_source` (3, catalog) from its catalog; a recipe with initial conditions keeps them, and its `resampled_date` is not read |
-| rainfall frequency with event dates | `resampled_date`, D' of Section 30.11, when the recipe has initial conditions: the starting states and the weather come from one day. Without them D' is drawn here on the stream `EventDate.Window` (the layout of Section 30.11) and written as `resampled_date` too: the candidates are the record's days d whose span (below, with t0 = d) the record covers, within the `date` window (`half_width`, default 14) or the `season` window of D, sorted by date, and the event takes candidate `min(floor(u n), n - 1)`; an unrouted event whose window holds no candidate keeps `resampled_date` and `temperature_date` -1 |
+| rainfall frequency with event dates | For a water-year cell restrict candidates to the assigned anchor year of Section 30.11. Use `resampled_date`, D' of Section 30.11, when the recipe has initial conditions: the starting states and the weather come from one day. Without them D' is drawn here on the stream `EventDate.Window` (the layout of Section 30.11) and written as `resampled_date` too: the candidates are the record's days d whose span (below, with t0 = d) the record covers, within the `date` window (`half_width`, default 14) or the `season` window of D, sorted by date, and the event takes candidate `min(floor(u n), n - 1)`; an unrouted event whose window holds no candidate keeps `resampled_date` and `temperature_date` -1 |
 
 **Coverage.** With `t0` the moved window's start, `Δt` = `time_step_hours` and `n` = `window_steps`, the required
 whole days of an event are

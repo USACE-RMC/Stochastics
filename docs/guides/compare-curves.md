@@ -1,14 +1,15 @@
 # Comparing an importance run with its naive run
 
-An importance-sampling design spends its events where the rare outcomes are, so it reaches small AEPs with far
-fewer events than naive Monte Carlo. The check that it targets the same law is a comparison with a naive run of that
-law: where the naive run has enough events to estimate a node, the two estimates must agree within their Monte Carlo
-standard errors. `stochastics.postprocess.compare.compare_curves` makes that comparison, target by target and node by
-node, and `write_curve_comparison` records it (contract `stochastics.postprocess.curve-comparison` 1.0,
+Importance sampling can reduce the number of storms needed to estimate rare exceedances.
+The [frequency overlays and precision tables](../reference/sampling-verification.md) show how the
+benefit varies with the threshold and the choice of storm or annual maximum. To check that two
+runs target the same law, compare their results where plain Monte Carlo has enough exceedances
+to estimate the probability. `stochastics.postprocess.compare.compare_curves` compares each target
+at each node, and `write_curve_comparison` records it (contract `stochastics.postprocess.curve-comparison` 1.0,
 [Section 53](../contracts.md#53-curve-comparison-stochasticspostprocesscurve-comparison-10)).
 
-The comparison is a report, not a verdict. It never fails a run; it states the differences and their standard
-errors, and leaves the judgement to the reader.
+The comparison reports differences and their standard errors. The reader decides whether the
+differences warrant investigation.
 
 ## 1. Two runs of one law
 

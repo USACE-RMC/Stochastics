@@ -57,8 +57,9 @@ warm = add_initial_conditions(dated, None, record)             # D' around each 
 ```
 
 The event dates then serve as the driver dates of the initial conditions, exactly as storm dates do for storm
-transposition. One water year per synthetic year and depth-weighted state pools belong to storm transposition and are
-refused for rainfall-frequency recipes.
+transposition. For shared record years, apply `lay_cells` to the dated recipe first. Then call
+`add_initial_conditions(laid, None, record, per_year=True)` to restrict each draw to its assigned water year.
+Without a cell layout, rainfall frequency reads states per event. Depth-weighted state pools still require SST.
 
 ## Temperature at the event date
 
@@ -86,6 +87,10 @@ hot = with_record_temperature(sst_recipe, calendar, catalog=catalog)   # storm t
   come from one day. Declare the temperature after the initial conditions. Without initial conditions, D' is drawn
   here on the same stream (`EventDate.Window`), within 14 days of the event date (`mode="date"`) or in its calendar
   month (`mode="season"`), among the days whose window the record covers.
+  Lay out the cells before either date draw. For RRFT cells the stand-alone temperature draw uses
+  the same water-year anchoring as the initial conditions, even when a date window crosses 1 October.
+  If the assigned year has no eligible window for a routed event, generation fails. With initial
+  conditions, weather reuses the selected state date.
 
 Each routed event's window, moved to its temperature date and starting at t0 with n steps of length dt, must lie on
 valid record steps over the whole calendar days [day(t0 - dt), ceil_day(t0 + (n - 1) dt)): the day before the window

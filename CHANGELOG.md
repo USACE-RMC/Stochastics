@@ -6,6 +6,52 @@ All notable changes to this project are documented in this file. The format foll
 identifiers and versions ([Data contracts](docs/contracts.md)); a package release never changes the bytes
 of an existing contract version.
 
+## 0.1.1 - 2026-12-21 (alpha)
+
+### Fixed
+
+- Saved water-year layouts reject a measure with another pseudo-year count or count law. A different
+  Poisson rate on the same layout warns unless `allow_rate_override=True` states the scenario. Annual
+  and IID tables built from unequal event contributions without `log_weight` values warn.
+- Year resampling retains annual likelihoods, distinguishes signed maxima from empty years and
+  evaluates count ratios in log space. Cell interval estimates use the observed annual jumps.
+  Recompute affected curves, bands and deletion diagnostics from saved responses.
+- Predictive summaries retain missing and skipped mass. Rare-event effective sizes, coupled
+  probabilities and large-trial binomial masses handle extreme scales.
+- Coupled year layouts document allocation given the shared years, activities and class totals.
+  Binomial rate limits now identify their conditioning on the fitted trial count.
+- Validate grid registration, integer identifiers, dates, selection and proposal support, tail
+  samples, harmonic orders, consistent capacity seeds and spatial lag availability before use.
+- Hourly forcing reads validate timestamps, columns, masks and counts, and preserve unaffected
+  sub-basins when filling gaps. Basin averages validate their areas. Storm diagnostics include
+  complete years without storms, and the threshold ladder leaves a block resample with no exceedance
+  out of that threshold's bands. Recompute affected diagnostics.
+- Water-year cell estimates for stratified SST and rainfall-frequency recipes retain the full within-bin
+  importance correction. Point estimates and year resampling use the design's bin probabilities. Ordinary
+  estimation refuses a conditional pattern ratio when the magnitude correction is self-normalized.
+- Ordered probability slices are assigned with a separate seeded shuffle within each stratum. Regenerate
+  affected multi-cell recipes before routing. Existing event rows and forcing draws keep their order.
+- Dated rainfall-frequency recipes can read antecedent conditions from their assigned water years.
+  Lay out cells before drawing initial conditions or fragility capacities. Reassigning existing draws
+  to different years is refused. Estimate with the source recipe when routing through a view.
+- Automatic CLI postprocessing respects the recipe's water years, pseudo-years and annual or Poisson law.
+  Parent-event products supply their saved event rate and probability boundaries. The Poisson cell
+  estimator refuses to replace an explicitly different arrival law.
+- Event effective size handles both zero target mass and contributions whose squares underflow.
+- Fragility probabilities and capacity triggers evaluate independent modes and site downscaling at
+  the requested load. A positive first probability is an atom at the first load. A composed curve
+  is saved with its components as record version 0.1.1 of `stochastics.fragility.response-curve`;
+  a table stays 1.0. Reroute simulations that used affected triggers.
+- Actual year layouts of nominal single-stratum SST recipes use their assigned rate and year maxima.
+  Integration cells reject predictive mixtures and the annual any-hit reduction. RRFT record weather
+  respects each cell's water year.
+- SST standard errors account for the normalized parent magnitude shares under a conditional
+  pattern tilt, including redistribution of missing responses. Cell results identify normalization,
+  count law, pseudo-years, effective rate and explicit mass overrides.
+- Bootstrap weighting validates storm indices, exposures, counts and stratum assignments before use.
+  Arrival probabilities, AEP grids below 1e-16, inversion, cell weights and effective sizes handle
+  extreme tails and weight scales.
+
 ## 0.1.0 - 2026-12-16 (alpha)
 
 The first public release of Stochastics (distribution `hydrostochastics`, import package and command `stochastics`).

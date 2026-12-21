@@ -35,9 +35,17 @@ run does not qualify adaptation.
 1. **Join.** `EventTable.from_recipe` joins the recipe and the responses on `event_index` (contracts
    [Section 31.1](../contracts.md#311-the-join)) and gives every (event, target) cell a channel: routed, missing,
    skipped mass, skipped draw or none. `EventTable.from_arrays` builds the same table from plain arrays.
-2. **Measure.** The caller passes the measure; `measures.from_weight_scope` returns the one a recipe's weight
-   scope selects (`fixed-quota-event` `StratifiedAnnual`, `iid-event` `PoissonEvents`, `annual-maximum`,
-   `fixed-quota-annual` and `nominal-year` `AnnualMaximum`). `EnumeratedPairs` is chosen explicitly.
+   The `weight` column describes event contributions. Annual and IID reads use `log_weight`, summed by year.
+   Supply it for unequal contributions. For example, use `log_weight=np.log([0.2, 0.2, 2.6])` if these are
+   likelihood ratios for three one-event years, or `log_weight=np.zeros(3)` if those years are nominal draws.
+2. **Measure.** For tables without water-year cells, `measures.from_weight_scope` selects
+   `StratifiedAnnual` for `fixed-quota-event` and `fixed-quota-annual`. Annual quotas integrate annual
+   probabilities directly. The `iid-event` scope selects `PoissonEvents`. The `annual-maximum` and
+   `nominal-year` scopes select `AnnualMaximum`. Choose `EnumeratedPairs` explicitly.
+   A saved water-year layout requires `WaterYearCells` with the saved pseudo-year count and count law.
+   Use `--measure auto` on the command line. Annual quotas and rainfall or volume frequency cells use the
+   annual link. Event cells use the Poisson link at the saved rate. To evaluate a separate rate scenario,
+   supply both `rate` and `allow_rate_override=True` and retain the reported `cell_rate`.
 3. **Grids.** Without explicit nodes, 100 levels over each target's observed range (`grids.level_grid_driver`, or
    `grids.level_grid_scoped` under full uncertainty) and 100 AEPs from 0.99 to 1e-8 uniform in the
    standard-normal variate (`grids.aep_grid_driver`), or 1e-4 to 0.5 log-spaced (`grids.annual_grid_sst`) for a
@@ -75,6 +83,10 @@ all weigh zero, adds its mass to `unaccounted_mass`; under `treat_as_non_exceedi
   (Gringorten); importance-weighted years use `F_i = (c_i − α w_i) / (W + (1 − 2α) W / n)`, `c_i` the running
   weight. The unweighted order-statistic read at an AEP `a` takes the `(n − floor(a n))`-th smallest maximum in
   exact arithmetic, so `a = k / n` reads the `(n − k)`-th exactly.
+  The raw order statistic always gives each year one vote. For maxima 1, 2, 10 and likelihoods 1, 1, 98,
+  the self-normalized strict AEP at 5 is 0.98. At AEP 0.5 the raw order statistic is 2, the weighted
+  Weibull plotting-position interpolation is about 8.10309 and the weighted generalized inverse is 10.
+  The latter is the first observed level whose strict survival is at most 0.5. State which inverse you use.
 - **Year maxima:** `M_y` is the largest value of the routed events of year `y`, negative values kept. A
   non-routed event (skipped mass, a skipped draw, a missing value under `"treat_as_non_exceeding"`) keeps its log
   weight in `W_y` but never raises `M_y`. A year without a routed event has `M_y = -inf`: under strict exceedance it
@@ -89,6 +101,10 @@ all weigh zero, adds its mass to `unaccounted_mass`; under `treat_as_non_exceedi
   `AnnualMaximum`) is read from `W_y / max W = exp(log W_y − max log W)`, so it holds at any log-weight scale
   (`stochastics.sampling.annual.self_normalized_exceedance`); the ordinary estimate refuses (`ValueError`) weights
   `exp(log W)` that overflow or all underflow.
+- **Annual maximum replicates** multiply the baseline year likelihood by the multiplicities of its active
+  events, then normalize across years for the empirical replicate distribution. This normalization also
+  applies when the point curve reports ordinary importance sampling. A zero product removes the year.
+  A replicate with no remaining mass reads the empty curve. A routed zero or negative maximum has support.
 - **Poisson-events bootstrap marks:** a replicate with year multiplicities `m_y` weighs event `e` by
   `log w_e + log m_(y(e)) − log E_f[m]`, `E_f[m] = Σ_s f_s m_(y(s)) / Σ_s f_s` over every catalog storm `s` under the
   nominal mark law `f` (`CatalogYears.storm_weights`, uniform when absent; `CatalogYears.from_history` sets it to
@@ -97,7 +113,7 @@ all weigh zero, adds its mass to `unaccounted_mass`; under `treat_as_non_exceedi
 - **Enumerated pairs:** `AEP(x) = 1 − exp(−λ S(x))` exactly over the enumerated pairs; the level is
   `inf {x : AEP(x) ≤ p}`; no Monte Carlo error.
 - **Predictive mixture:** `AEP(x) = Σ_g (W_g / W) (1 − exp(−λ_g S_g(x)))` over the `ku_group` groups, each
-  group's weights renormalized to its total `W_g`.
+  group's weights renormalized to its total `W_g`. Missing and skipped mass diagnostics use the same group shares.
 - **Beta limits (annual scale):** with `n` the ERL in years and `p = 1/T`, `(u_L, u_U)` are the
   `Beta((n + 1)(1 − p), (n + 1) p)` quantiles at `α` and `1 − α`, `α = (1 − level)/2`, of the annual
   non-exceedance probability (at a Weibull position the exact law of an order statistic of `n` annual maxima;
@@ -115,8 +131,9 @@ all weigh zero, adds its mass to `unaccounted_mass`; under `treat_as_non_exceedi
 - **Water-year cell replicates:** the block is the record water year (`EventTable.cell_water_years`, paired with the
   complete years by label). A replicate keeps each drawn cell's pseudo-years and events, and its AEP is
   `sum_c m_c a_c / sum_c m_c` with `a_c = 1 - exp(-lambda_b P_c)` (Poisson law) or `P_c` (annual law); each cell's
-  within-stratum shares are fixed, and the stratum target masses, normalized across cells, are renormalized over the
-  drawn cells (held when `stratum_masses` is given or the recipe has one stratum).
+  within-stratum shares are fixed. Recipe design masses remain fixed. For arrays with no declared masses,
+  the replicate recomputes stratum shares from drawn cells. Bootstrap and jackknife quantiles invert the
+  annual jumps at routed values. Point curves and Beta limits retain Normal-quantile grid interpolation.
 - **Bootstrap seed:** with a master seed `M`, the year draws are seeded by `derive_seed(M, "postprocess:bootstrap")`
   (the FNV-1a funnel of every named stream); an explicit `seed` is used as given.
 - **Circular jackknife:** with `n` complete years and deletion count `d`, `se = √((n − d)/(d m) Σ_j (log x_(−j)

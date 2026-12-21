@@ -583,3 +583,66 @@ def test_a_quadrature_that_misses_its_tolerance_warns_and_returns_its_estimate()
     with pytest.warns(integrate.IntegrationWarning):  # the same 400-subinterval limit, so the same estimate
         reference = integrate.quad(wave, 0.0, 1.0, epsabs=0.0, epsrel=1e-13, limit=400)[0]
     assert _same(value, reference)
+
+
+@pytest.mark.parametrize("model", [PoissonArrivals(1.), NegativeBinomialArrivals(1., 2.),
+                                    BinomialArrivals(1., 4), EmpiricalYearArrivals(1., [1, 2])])
+@pytest.mark.parametrize("bad", [1.9, -1, np.inf, np.nan, 2**63])
+def test_counts_are_checked_before_narrowing(model, bad):
+    with pytest.raises(ValueError, match="counts"):
+        model.count_pmf(bad)
+    with pytest.raises(ValueError, match="counts"):
+        model.count_log_likelihood([bad])
+
+
+def test_large_binomial_retains_unit_mass():
+    model = BinomialArrivals(2., 10**9)
+    assert model.count_pmf(np.arange(50)).sum() == pytest.approx(1., abs=1e-12)
+    assert model.count_pmf(1) == pytest.approx(2 * math.exp((10**9 - 1) * math.log1p(-2e-9)), rel=1e-12)
+
+
+def test_conditional_binomial_rate_limits_hold_the_fitted_trials():
+    record = [0, 1, 1, 2, 3, 1, 0, 1, 2, 2, 1, 1]
+    fit = fit_arrival_model(record, [1.], "binomial")
+    assert fit.to_dict()["rate_interval_method"] == "conditional-on-fitted-trials"
+    for rate in fit.rate_interval:
+        ll = stats.binom.logpmf(record, 3, rate / 3).sum()
+        assert 2 * (fit.log_likelihood - ll) == pytest.approx(stats.chi2.ppf(.95, 1), abs=1e-7)
+    upper = fit.rate_interval[1]
+    assert stats.binom.logpmf(record, 5, upper / 5).sum() > ll
+
+
+def test_coupled_poisson_limit_is_stable_at_zero_and_in_the_tail():
+    law = WaterYearCoupledArrivals(1, [0], [1], [[1], [1]], [2000, 2001], [math.inf])
+    for s in [0., 1e-20, 1e-10, .1, 1.]:
+        expected = -math.expm1(-s)
+        assert law.annual_aep(s) == pytest.approx(expected, abs=0., rel=1e-12)
+        assert law.annual_aep_conditional([[0, s], [0, s]]) == pytest.approx(expected, abs=0., rel=1e-12)
+        assert law.aep_standard_error(s, 1.) == pytest.approx(math.exp(-s))
+    for row in [[0, -.5], [0, 2.], [0, np.nan], [.1, .5]]:
+        with pytest.raises(ValueError, match="class mass"):
+            law.annual_aep_conditional([row, row])
+
+
+@pytest.mark.parametrize("mean", [5000, 100_000])
+def test_large_binomial_body_remains_normalized_above_small_counts(mean):
+    trials = 10**9
+    width = int(12 * math.sqrt(mean))
+    k = np.arange(mean - width, mean + width + 1)
+    values = BinomialArrivals(mean, trials).count_pmf(k)
+    assert math.fsum(values) == pytest.approx(1., abs=2e-10)
+    np.testing.assert_allclose(values, stats.binom.pmf(k, trials, mean / trials), rtol=2e-9, atol=1e-50)
+
+
+@pytest.mark.parametrize("masses", [[.3, .1], [.7, .2, .1], [.35, .15, .05]])
+def test_coupled_split_roundtrips_through_the_conditional_link(masses):
+    k = len(masses)
+    law = WaterYearCoupledArrivals(2., np.arange(k), masses, np.ones((2, k), int), [1, 2], [math.inf] * k)
+    split = law.class_survivals(np.ones(2))
+    assert law.annual_aep_conditional(split) == pytest.approx(-math.expm1(-2.), rel=1e-14)
+    # A weighted mean can round a unit in the last place above the class mass; that reads as the mass.
+    split[0, 1] = np.nextafter(masses[0], np.inf)
+    assert law.annual_aep_conditional(split) == pytest.approx(-math.expm1(-2.), rel=1e-14)
+    split[0, 1] = masses[0] * 1.001
+    with pytest.raises(ValueError, match="class mass"):
+        law.annual_aep_conditional(split)

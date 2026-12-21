@@ -7,13 +7,12 @@ Failures remain failures and require approval before scientific corrections.
 This completes the concrete numerical inventory of #128 without accepting
 real-catalog calibration or UQ coverage. The source and dependencies are unchanged.
 
-1. GEV inverse near the documented 1e-10 shape threshold: hydrologic shapes
-   [-2e-10,-5e-11,0,5e-11,2e-10], rates [.2,20], preserve_shape false/true,
+1. GEV inverse near a zero shape: hydrologic shapes
+   [-2e-10,-5e-11,0,5e-11,2e-10], rates [.2,20], one case per shape and rate,
    location10 mm and scale3 mm. Use independently generated SciPy GEV quantiles
-   at Poisson zero-count CDFs for event survivals [.05,.25,.5,.9,.99]. When the
-   documented default collapses |shape|<1e-10, generate the external input law
-   with shape0. Otherwise use the declared shape, including preserve_shape true.
-   Require returned shape exactly the declared supported policy and recovered
+   at Poisson zero-count CDFs for event survivals [.05,.25,.5,.9,.99]. The inverse
+   preserves every supplied shape, so the external input law uses the supplied shape.
+   Require returned shape exactly the supplied shape and recovered
    SciPy GPD survival within relative2e-10/absolute2e-12, the already declared
    conversion criteria. A failure is not permission to switch algorithms.
 2. Maximum estimable AEP: rates [.01,1,20], compare directly with SciPy

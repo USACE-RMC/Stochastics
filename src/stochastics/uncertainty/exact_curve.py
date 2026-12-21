@@ -682,8 +682,7 @@ class LinkedRainfallMeasure:
     def _link(self, survival: float, split: np.ndarray | None) -> float:
         """Return the annual exceedance of a total survival or a class split."""
         if split is not None:
-            n_w = self._model.water_years.size
-            return float(self._model.annual_aep_conditional(np.broadcast_to(split, (n_w, split.size))))
+            return float(self._model._aep_for_class_split(split))
         return float(self._model.annual_aep(min(survival, 1.0)))
 
     def _atom_aep(self, index: int, strict: bool) -> float:

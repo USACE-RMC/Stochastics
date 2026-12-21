@@ -352,6 +352,10 @@ def metadata_for(curve: CurveResult, table: EventTable, *, uncertainty: Any = No
     for key in ("normalization", "positions", "missing_event_policy"):
         if key in provenance:
             document[key] = str(provenance[key])
+    if curve.measure == "water-year-cells":
+        for key in ("count_law", "pseudo_years", "cell_rate", "stratum_masses"):
+            if key in provenance:
+                document[key] = provenance[key]
     if math.isfinite(table.lambda_basin):
         document["lambda_basin"] = float(table.lambda_basin)
     if "stream" in product and "seed_stream" not in product:

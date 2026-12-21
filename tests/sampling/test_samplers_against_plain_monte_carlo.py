@@ -240,14 +240,24 @@ def design_estimate(problem: World, design: ParametricTranspositionDesign, event
 
 
 def summarize(estimates: list[np.ndarray], reported: list[np.ndarray] | None = None) -> dict[str, np.ndarray]:
-    """Mean, between-replication variance, standard error of the mean and mean reported variance."""
+    """Pointwise run percentiles, mean, sampling variance, error of the mean and mean reported variance."""
     values = np.array(estimates)
     variance = values.var(axis=0, ddof=1)
-    summary = {"mean": values.mean(axis=0), "variance": variance,
+    low, high = np.percentile(values, [10, 90], axis=0)
+    summary = {"mean": values.mean(axis=0), "variance": variance, "p10": low, "p90": high,
                "standard_error_of_mean": np.sqrt(variance / values.shape[0])}
     if reported is not None:
         summary["reported_variance"] = (np.array(reported) ** 2).mean(axis=0)
     return summary
+
+
+def test_frequency_bands_use_individual_runs_at_each_level() -> None:
+    """Run percentiles should retain skew and variation across levels."""
+    runs = np.array([[.4, .1]] * 9 + [[.4, .3], [.4, 1.]])
+    result = summarize(list(runs))
+    np.testing.assert_allclose(result["p10"], [.4, .1])
+    np.testing.assert_allclose(result["p90"], [.4, .3])
+    np.testing.assert_allclose(result["standard_error_of_mean"], runs.std(axis=0, ddof=1) / np.sqrt(len(runs)))
 
 
 def iid_replications(problem: World, draw, columns: int, replications: int = REPLICATIONS,
@@ -361,11 +371,17 @@ def design_summary(runs: list[dict[str, np.ndarray]]) -> dict[str, np.ndarray]:
     return result
 
 
+def fixed_quota_band_design(problem: World) -> ParametricTranspositionDesign:
+    """Use the same rank bands as the finite target in the tests and the long-run report."""
+    design = ParametricTranspositionDesign(problem.parent_definition, "mm", list(BAND_ENDS), pattern_pairing="rank-band")
+    design.prepare(problem.catalog, problem.kernels)
+    return design
+
+
 def test_the_fixed_quota_band_design_agrees_and_reduces_tail_variance(plain: dict[str, np.ndarray]) -> None:
     problem = world()
     truth = problem.event_truth(problem.levels)
-    design = ParametricTranspositionDesign(problem.parent_definition, "mm", list(BAND_ENDS), pattern_pairing="rank-band")
-    design.prepare(problem.catalog, problem.kernels)
+    design = fixed_quota_band_design(problem)
     runs = [design_estimate(problem, design, EVENTS, SEED + r) for r in range(REPLICATIONS)]
     result = design_summary(runs)
     assert_agreement("fixed-quota band design", result, truth, plain)

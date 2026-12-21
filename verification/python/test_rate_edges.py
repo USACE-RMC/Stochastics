@@ -16,17 +16,15 @@ def versions(record_property):
 
 @pytest.mark.parametrize("shape", [-2e-10, -5e-11, 0., 5e-11, 2e-10])
 @pytest.mark.parametrize("arrival_rate", [.2, 20.])
-@pytest.mark.parametrize("preserve", [False, True])
-def test_inverse_near_shape_threshold(shape, arrival_rate, preserve, record_property):
-    supported_shape = shape if preserve or abs(shape) >= 1e-10 else 0.
+def test_inverse_near_shape_threshold(shape, arrival_rate, record_property):
+    supported_shape = shape
     external = stats.genextreme(c=-supported_shape, loc=10., scale=3.)
     expected = np.array([.05, .25, .5, .9, .99])
     depths = external.ppf(stats.poisson.pmf(0, mu=arrival_rate*expected))
-    threshold, scale, actual_shape = rate.poisson_gpd_from_gev(10., 3., shape, arrival_rate,
-                                                            preserve_shape=preserve)
+    threshold, scale, actual_shape = rate.poisson_gpd_from_gev(10., 3., shape, arrival_rate)
     actual = stats.genpareto(c=actual_shape, loc=threshold, scale=scale).sf(depths)
     record_property("comparison", json.dumps({"shape": shape, "rate": arrival_rate,
-        "preserve": preserve, "threshold": threshold, "scale": scale,
+        "threshold": threshold, "scale": scale,
         "actual": actual.tolist(), "expected": expected.tolist(),
         "max_absolute_error": float(np.max(np.abs(actual-expected)))}, allow_nan=False))
     assert actual_shape == supported_shape

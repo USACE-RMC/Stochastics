@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata from this file."
 type: software
 title: "Stochastics: Stochastic Hydrologic Forcing and Frequency Analysis"
-version: "0.1.0"
-date-released: "2026-12-16"
+version: "0.1.1"
+date-released: "2026-12-21"
 license: 0BSD
 repository-code: "https://github.com/USACE-RMC/Stochastics"
 url: "https://github.com/USACE-RMC/Stochastics"

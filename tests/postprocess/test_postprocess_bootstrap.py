@@ -254,7 +254,7 @@ def test_replicate_year_maxima_include_events_as_assembly_does() -> None:
     from stochastics.postprocess.uncertainty._replicates import ReplicateContext, replicate_read
 
     table = EventTable.from_arrays([9.0, 1.0, 2.0, 3.0], [0.0, 1.0, 1.0, 1.0], year_id=[0, 1, 2, 3], synthetic_years=4,
-                                   storm_id=[0, 1, 2, 3], weight_scope="annual-maximum")
+                                   storm_id=[0, 1, 2, 3], log_weight=np.zeros(4), weight_scope="annual-maximum")
     years = CatalogYears.from_storm_years([2000, 2001, 2002, 2003], [2000, 2001, 2002, 2003])
     assembled = assemble(table, measures.AnnualMaximum(), levels=[5.0], aeps=[0.5])
     context = ReplicateContext.build(table, measures.AnnualMaximum(), years, 0)

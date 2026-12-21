@@ -113,8 +113,24 @@ class ForcingRecord:
         numpy.ndarray
             The basin-average depth of each step, inches.
         """
-        weights = np.array([areas[name] for name in self.subbasins], dtype=np.float64)
-        return self.precipitation @ (weights / weights.sum())
+        if any(name not in areas for name in self.subbasins):
+            raise ValueError("areas must include every sub-basin.")
+        weights = _area_shares([areas[name] for name in self.subbasins], len(self.subbasins))
+        return self.precipitation @ weights
+
+
+def _area_shares(weights: object, count: int) -> np.ndarray:
+    """Return finite non-negative areas as shares of their total."""
+    areas = np.asarray(weights, dtype=np.float64)
+    if areas.shape != (count,) or not np.all(np.isfinite(areas) & (areas >= 0.)) or not areas.any():
+        raise ValueError("Area weights must be finite, non-negative and have a positive sum.")
+    with np.errstate(over="ignore"):
+        total = areas.sum()
+    if np.isfinite(total):
+        return areas / total
+    # The total overflowed: the shares depend on the relative areas alone.
+    scaled = areas / areas.max()
+    return scaled / scaled.sum()
 
 
 def load_record(path: Path) -> ForcingRecord:
@@ -128,7 +144,8 @@ def load_record(path: Path) -> ForcingRecord:
     Returns
     -------
     ForcingRecord
-        The record, missing rain set to zero and missing temperature interpolated.
+        The record, missing rain set to zero and missing temperature interpolated. An invalid row flag
+        affects every sub-basin. Within a valid row only non-finite components are filled.
 
     Raises
     ------
@@ -147,30 +164,52 @@ def load_record(path: Path) -> ForcingRecord:
     if float(meta["step_hours"]) != 1.0 or meta.get("time_basis") != "utc":
         raise ValueError("The forcing record is not an hourly UTC record.")
     names = list(meta["series"])
+    if not all(isinstance(name, str) for name in names) or len(names) != len(set(names)):
+        raise ValueError("The forcing series names must be unique strings.")
     columns = meta["columns"]
     if columns["precipitation"] != columns["temperature"]:
         raise ValueError("The precipitation and temperature columns differ.")
     if meta["units"]["precipitation"] != "in" or meta["units"]["temperature"] != "degF":
         raise ValueError("The forcing record must carry inches and degrees Fahrenheit.")
-    arrays = np.load(io.BytesIO(data))
+    labels = columns["precipitation"]
+    if (not isinstance(labels, list) or not labels or not all(isinstance(label, str) and label.strip() for label in labels)
+            or len(labels) != len(set(labels))):
+        raise ValueError("The forcing columns need distinct nonempty sub-basin names.")
+    arrays = np.load(io.BytesIO(data), allow_pickle=False)
     p_index, t_index = names.index("precipitation"), names.index("temperature")
-    precipitation = np.array(arrays[f"values_{p_index}"], dtype=np.float64)
-    temperature = np.array(arrays[f"values_{t_index}"], dtype=np.float64)
-    ticks = np.asarray(arrays["calendar_ticks"], dtype=np.int64)
-    if not np.all(np.diff(ticks) == TICKS_PER_HOUR):
-        raise ValueError("The forcing calendar is not regular hourly.")
+    with arrays:
+        try:
+            precipitation = np.array(arrays[f"values_{p_index}"], dtype=np.float64)
+            temperature = np.array(arrays[f"values_{t_index}"], dtype=np.float64)
+            ticks = arrays["calendar_ticks"]
+            p_valid, t_valid = arrays[f"valid_{p_index}"], arrays[f"valid_{t_index}"]
+        except KeyError as exc:
+            raise ValueError(f"Missing forcing array {exc}.") from exc
+    if (ticks.ndim != 1 or not ticks.size or ticks.dtype.kind not in "iu" or int(ticks.min()) < 0
+            or int(ticks.max()) > 3155378975999999999 - TICKS_PER_HOUR
+            or not np.all(np.diff(ticks.astype(np.int64)) == TICKS_PER_HOUR)):
+        raise ValueError("The forcing calendar is not regular hourly with integer calendar_ticks.")
+    shape = (ticks.size, len(labels))
+    if precipitation.shape != shape or temperature.shape != shape:
+        raise ValueError(f"Both forcing variables must have shape {shape}, one row per tick and column per sub-basin.")
+    for valid in (p_valid, t_valid):
+        if valid.shape != ticks.shape or valid.dtype.kind not in "biu" or not np.all(np.isin(valid, [0, 1])):
+            raise ValueError("Forcing validity masks must hold one flag per hour.")
     first = int(ticks[0]) + TICKS_PER_HOUR
     gaps = []
-    p_missing = ~np.asarray(arrays[f"valid_{p_index}"], dtype=bool) | ~np.isfinite(precipitation).all(axis=1)
-    for lo, hi in gap_runs(p_missing):
-        gaps.append(Gap("precipitation", _stamp(first, lo), hi - lo + 1, "set to zero (HEC-HMS 'Set Missing Data "
-                                                                            "to Default: Yes' for precipitation)"))
+    # A false flag invalidates the entire row. Within a valid row only the missing components need filling.
+    p_missing = ~p_valid.astype(bool)[:, None] | ~np.isfinite(precipitation)
+    for lo, hi in gap_runs(p_missing.any(axis=1)):
+        gaps.append(Gap("precipitation", _stamp(first, lo), hi - lo + 1, "missing sub-basin values set to zero"))
     precipitation[p_missing] = 0.0
-    t_missing = ~np.asarray(arrays[f"valid_{t_index}"], dtype=bool) | ~np.isfinite(temperature).all(axis=1)
-    for lo, hi in gap_runs(t_missing):
-        if lo == 0 or hi == temperature.shape[0] - 1:
-            raise ValueError("The forcing temperature is missing at the record's first or last hour.")
-        temperature[lo - 1:hi + 2] = interpolate_gap(temperature[lo - 1:hi + 2])
+    t_missing = ~t_valid.astype(bool)[:, None] | ~np.isfinite(temperature)
+    if t_missing[[0, -1]].any():
+        raise ValueError("The forcing temperature is missing at the record's first or last hour.")
+    for column in np.flatnonzero(t_missing.any(axis=0)):
+        for lo, hi in gap_runs(t_missing[:, column]):
+            block = temperature[lo - 1:hi + 2, column:column + 1]
+            block[:] = interpolate_gap(block)
+    for lo, hi in gap_runs(t_missing.any(axis=1)):
         gaps.append(Gap("temperature", _stamp(first, lo), hi - lo + 1,
                         "linearly interpolated per sub-basin (Numerics TimeSeries.InterpolateMissingData)"))
     return ForcingRecord(first, tuple(columns["precipitation"]), precipitation, temperature,

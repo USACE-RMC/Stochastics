@@ -29,6 +29,7 @@ excluded), which the year-block bootstrap and the jackknife resample.
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -74,6 +75,9 @@ def _int_column(values: object, n: int, name: str, fill: int, dtype: type = np.i
         raise ValueError(f"{name} must be one-dimensional with {n} entries; got shape {array.shape}.")
     if array.size and array.dtype.kind not in "iu":
         raise TypeError(f"{name} must hold integers; got dtype {array.dtype}.")
+    bounds = np.iinfo(dtype)
+    if array.size and (int(array.min()) < bounds.min or int(array.max()) > bounds.max):
+        raise ValueError(f"{name} must fit in {np.dtype(dtype)}.")
     return array.astype(dtype, copy=True)
 
 
@@ -148,8 +152,8 @@ class EventTable:
         The int32 knowledge-uncertainty group of each event (a ``Predictive`` recipe's ``ku_group``): events of
         one group share one knowledge draw; None when the recipe carries none.
     raw_weight : numpy.ndarray or None
-        The float64 relative weight of each event (the recipe's ``raw_weight``; exact likelihood ratios for an
-        importance design), read by the ordinary water-year cell measure; None when the recipe carries none.
+        The float64 relative weights read by the ordinary water-year cell measure. None when absent or
+        when the recipe carries only a conditional ratio for a self-normalized magnitude proposal.
     cell_pseudo_years : int or None
         The pseudo-years of each water-year cell of a recipe laid by ``stochastics.recipe.cells.lay_cells`` (its
         ``water_year_cells`` block), which the water-year cell measure must read; None for a recipe laid over no
@@ -157,6 +161,8 @@ class EventTable:
     cell_water_years : tuple of int or None
         The record water year of each cell of a cell-laid recipe, in cell order (the layout's ``water_years``): the
         block a water-year cell bootstrap or jackknife resamples. None for a recipe laid over no cells.
+    parent_weight : numpy.ndarray or None
+        Normalized parent magnitude shares before tilting the pattern distribution, when needed.
 
     Raises
     ------
@@ -193,6 +199,7 @@ class EventTable:
     raw_weight: np.ndarray | None = None
     cell_pseudo_years: int | None = None
     cell_water_years: tuple[int, ...] | None = None
+    parent_weight: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         """Check the shapes and domains."""
@@ -210,11 +217,13 @@ class EventTable:
         for name in ("channel", "values"):
             if np.shape(getattr(self, name)) != (n, k):
                 raise ValueError(f"{name} must have shape ({n}, {k}); got {np.shape(getattr(self, name))}.")
-        if n > 1 and not bool(np.all(np.diff(self.event_index) > 0)):
+        if np.any(np.isnan(self.log_weight) | np.isposinf(self.log_weight)):
+            raise ValueError("log_weight must be finite or -inf for a draw of zero likelihood.")
+        if n > 1 and not bool(np.all(self.event_index[1:] > self.event_index[:-1])):
             raise ValueError("event_index must be strictly ascending.")
-        if n > 1 and not bool(np.all(np.diff(self.realization_id) >= 0)):
+        if n > 1 and not bool(np.all(self.realization_id[1:] >= self.realization_id[:-1])):
             raise ValueError("The rows of each realization must be contiguous (realization_id non-decreasing).")
-        if not bool(np.all(np.isin(self.channel, _CHANNELS))):
+        if self.channel.dtype.kind not in "iuf" or not np.all(np.isin(self.channel, _CHANNELS)):
             raise ValueError(f"channel codes must be among {_CHANNELS}.")
         if not bool(np.all(np.isfinite(self.weight) & (self.weight >= 0.0))):
             raise ValueError("Event weights must be finite and non-negative.")
@@ -230,6 +239,11 @@ class EventTable:
             if rate is not None and bool(np.any(np.isinf(rate))):
                 raise ValueError(f"{name} must be finite, or NaN where the table carries no rate; got an infinite "
                                  "rate.")
+        if self.parent_weight is not None:
+            if np.shape(self.parent_weight) != (n,) or not np.all(np.isfinite(self.parent_weight)
+                                                               & (self.parent_weight > 0.)):
+                raise ValueError("parent_weight must hold one positive finite share per event.")
+            self.parent_weight.flags.writeable = False
         if self.raw_weight is not None and (
                 np.shape(self.raw_weight) != (n,)
                 or not bool(np.all(np.isfinite(self.raw_weight) & (self.raw_weight >= 0.0)))):
@@ -281,9 +295,18 @@ class EventTable:
         m = recipe.manifest
         # Annual fixed-quota rows integrate the annual curve directly: no Poisson link applies to them.
         annual_rows = m.weight_scope == "fixed-quota-annual"
+        layout = (m.configuration or {}).get("water_year_cells")
         lam = math.nan
-        if m.annualization is not None and m.annualization.get("lambda_basin") is not None and not annual_rows:
-            lam = float(m.annualization["lambda_basin"])
+        if m.annualization is not None and not annual_rows:
+            if m.annualization.get("lambda_basin") is not None:
+                lam = float(m.annualization["lambda_basin"])
+            elif layout and m.weight_scope in ("iid-event", "fixed-quota-event"):
+                # Parent-event products store their operative event rate under arrival_rate.
+                lam = float(m.annualization.get("arrival_rate", math.nan))
+        if inputs.weight_scope == "nominal-year" and m.weight_scope == "fixed-quota-event":
+            config = m.configuration or {}
+            years = config.get("poisson_years") or config["arrival_model"]
+            lam = float(years["arrival_rate"])
         rates = np.asarray(recipe.realizations["lambda_basin"], dtype=np.float64)
         realization_lambda = rates.copy() if (m.mode == "FullUncertainty" and not annual_rows
                                               and bool(np.any(np.isfinite(rates)))) else None
@@ -294,7 +317,6 @@ class EventTable:
         ku_group = None
         if m.mode == "Predictive" and "ku_group" in events.names:
             ku_group = np.asarray(events["ku_group"], dtype=np.int32)
-        layout = (m.configuration or {}).get("water_year_cells")
         return cls.from_inputs(inputs, lambda_basin=lam, realization_lambda=realization_lambda,
                                synthetic_years=m.counts.synthetic_years, event_lambda=event_lambda,
                                ku_group=ku_group,
@@ -354,6 +376,7 @@ class EventTable:
                    synthetic_years=synthetic_years,
                    event_lambda=None if event_lambda is None else np.asarray(event_lambda, dtype=np.float64).copy(),
                    ku_group=None if ku_group is None else np.asarray(ku_group, dtype=np.int32).copy(),
+                   parent_weight=None if inputs.parent_weight is None else inputs.parent_weight.copy(),
                    raw_weight=None if inputs.raw_weight is None
                    else np.asarray(inputs.raw_weight, dtype=np.float64).copy(),
                    cell_pseudo_years=cell_pseudo_years,
@@ -385,7 +408,9 @@ class EventTable:
             value is finite and missing where it is NaN.
         stratum_id, realization_id, event_index, log_weight, year_id, block_id, storm_id, placement_id : array_like, optional
             The per-event columns; defaults: stratum 0, realization 0, ``event_index`` 0..n-1, log weight 0,
-            year and block -1, storm and placement -1.
+            year and block -1, storm and placement -1. Annual and IID reads sum log likelihood ratios per
+            year. Supply them explicitly for unequal row weights, including explicit zeros for nominal sampling.
+            The contribution column ``weight`` is never interpreted as an annual likelihood ratio.
         multiplier, stratum_mass : array_like, optional
             Per-event floats; default NaN.
         design, mode, weight_scope, normalization : str, optional
@@ -419,6 +444,12 @@ class EventTable:
             If an integer column (strata, realizations, years, blocks, storms, placements) holds non-integers.
         ValueError
             If the shapes disagree or a column is outside its domain.
+
+        Warns
+        -----
+        UserWarning
+            If an annual or IID scope is given unequal weights and no ``log_weight``: those reads take every event's
+            likelihood ratio as one.
         """
         array = np.asarray(values, dtype=np.float64)
         if array.ndim == 1:
@@ -430,6 +461,11 @@ class EventTable:
         if len(names) != k:
             raise ValueError(f"{len(names)} target ids were given for {k} value columns.")
         w = _float_column(weight, n, "weight", 0.0)
+        if log_weight is None and weight_scope in ("annual-maximum", "nominal-year", "iid-event") and n \
+                and np.any(w != w[0]):
+            warnings.warn("The weights are unequal and no log_weight was given: annual and IID reads take every "
+                          "event's likelihood ratio as one. Supply log_weight (zeros for nominal draws).",
+                          UserWarning, stacklevel=2)
         if channel is None:
             cells = np.where(np.isnan(array), CHANNEL_MISSING, CHANNEL_ROUTED).astype(np.int8)
         else:
@@ -438,6 +474,8 @@ class EventTable:
                 cells = np.repeat(cells[:, None], k, axis=1)
             if cells.shape != (n, k):
                 raise ValueError(f"channel must have shape ({n},) or ({n}, {k}); got {cells.shape}.")
+            if cells.dtype.kind not in "iuf" or not np.all(np.isin(cells, _CHANNELS)):
+                raise ValueError(f"channel codes must be among {_CHANNELS}.")
             cells = cells.astype(np.int8, copy=True)
             cells[(cells == CHANNEL_ROUTED) & np.isnan(array)] = CHANNEL_MISSING
         array = np.where(cells == CHANNEL_ROUTED, array, np.nan)

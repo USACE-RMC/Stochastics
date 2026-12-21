@@ -1,10 +1,11 @@
-"""Lay a single-pass SST recipe over enumerated water-year cells and their pseudo-years.
+"""Lay a single-pass SST or frequency recipe over enumerated water-year cells and their pseudo-years.
 
 The water-year cell estimator (``stochastics.sampling.cells``) enumerates the record water years ``W`` that a
 per-year SST draws, and samples only the event law inside each. The storm law does not depend on ``W`` (the
 year's initial conditions do), so the events of one recipe, drawn independently from any proposal, can be split
 across the cells without changing their law: each stratum's rows go to the cells in proportion to an allocation
-(equal by default, or shares the caller gives), by largest remainder and in row order.
+(equal by default, or shares the caller gives), by largest remainder. Ordered probability slices are permuted
+within each stratum using a separate seeded stream to avoid sorting the water years by severity.
 
 Inside a cell the events are dealt round-robin over ``M`` pseudo-years. A pseudo-year is the unit that shares one
 draw of every per-year random quantity the recipe carries afterwards: the fragility capacity uniforms of
@@ -12,11 +13,9 @@ draw of every per-year random quantity the recipe carries afterwards: the fragil
 ``counts.synthetic_years`` becomes ``C * M``. ``add_initial_conditions(..., per_year=True,
 cell_years=cell_years(recipe))`` then reads each pseudo-year's state inside its cell's water year.
 
-The layout draws nothing: the assignment is deterministic, and the rows were already independent draws. The
-estimator reads the result through ``cell_inputs``. A recipe whose years only group independent draws, an
-``iid-event`` recipe over Poisson years or an annual-strata recipe (``fixed-quota-annual``, one draw of its stratum a
-row), may be re-laid with ``replace_years=True``; its routing view is
-``stochastics.recipe.importance.routing_recipe``.
+The layout preserves event order. The estimator reads the result through ``cell_inputs``. A recipe whose
+synthetic years only group independent draws (``iid-event`` over Poisson years or ``fixed-quota-annual``)
+may be re-laid with ``replace_years=True`` before attaching initial conditions and capacities.
 """
 
 from __future__ import annotations
@@ -29,7 +28,8 @@ from typing import Any
 
 import numpy as np
 
-from stochastics.recipe.model import Recipe, RecipeValidationError
+from stochastics.random import generator
+from stochastics.recipe.model import Recipe, RecipeValidationError, StreamRecord
 
 __all__ = ["CELL_LAYOUT", "ORDINARY_DESIGNS", "REPLACEABLE_SCOPES", "WATER_YEAR_CELLS", "cell_inputs", "cell_years",
            "lay_cells"]
@@ -50,6 +50,38 @@ REPLACEABLE_SCOPES = ("iid-event", "fixed-quota-annual")
 independent draws (Poisson years of IID events; annual strata of one draw a row)."""
 
 
+_LAYOUT_STREAM = "WaterYearCells.Layout"
+
+
+def _magnitude_rule(recipe: Recipe) -> str | None:
+    """Read the frequency design's magnitude rule or the SST parent design's nested rule."""
+    config = recipe.manifest.configuration or {}
+    if recipe.manifest.design == "sst-parametric":
+        config = config.get("design") or {}
+    return (config.get("magnitude") or {}).get("rule")
+
+
+def _self_normalized_magnitude(recipe: Recipe) -> bool:
+    """A fixed-quota magnitude proposal can carry a density correction outside raw_weight."""
+    return recipe.manifest.weight_scope.startswith("fixed-quota") and _magnitude_rule(recipe) == "importance_weighted"
+
+
+def _stratum_masses(recipe: Recipe) -> np.ndarray:
+    """Target mass in strata-table order. Parent products store sums after pattern tilting."""
+    config = recipe.manifest.configuration or {}
+    if config.get(WATER_YEAR_CELLS) and config.get("source") == "stochastics.sst.parent-events":
+        # Use the full-support boundaries saved in the product, even for previously serialized recipes.
+        ends = np.asarray(config["product"]["parent_probability_ends"], dtype=np.float64)
+        return np.diff(np.r_[0.0, ends])[recipe.strata["stratum_id"]]
+    return np.asarray(recipe.strata["mass"], dtype=np.float64)
+
+
+def _require_source_recipe(recipe: Recipe) -> None:
+    """Routing views substitute weights or year ids. Only the source defines the estimator."""
+    if ((recipe.manifest.configuration or {}).get("importance") or {}).get("recipe_fingerprint"):
+        _fail("Use the source recipe for estimation. Join routed responses to its events by event_index.")
+
+
 def lay_cells(recipe: Recipe, *, water_years: Sequence[int], pseudo_years: int = 1,
               allocation: Sequence[float] | None = None, replace_years: bool = False) -> Recipe:
     """Return the recipe with its events spread over enumerated water-year cells and pseudo-years.
@@ -57,9 +89,9 @@ def lay_cells(recipe: Recipe, *, water_years: Sequence[int], pseudo_years: int =
     Parameters
     ----------
     recipe : Recipe
-        A materialized single-pass recipe without synthetic years, of independent rows: an ``iid-event`` recipe
+        A materialized ``PointEstimate`` recipe without synthetic years, of independent rows: an ``iid-event`` recipe
         (one stratum, likelihood ratios in ``log_weight``) or a fixed-quota recipe (strata in ``stratum_id``,
-        relative ratios in ``raw_weight``). With ``replace_years`` also one laid over synthetic years whose scope is
+        relative weights in ``weight`` or ``raw_weight``). With ``replace_years`` also one laid over years whose scope is
         one of ``REPLACEABLE_SCOPES``.
     water_years : sequence of int
         The record water year of each cell, distinct (for example ``record_water_years(record)``).
@@ -86,8 +118,8 @@ def lay_cells(recipe: Recipe, *, water_years: Sequence[int], pseudo_years: int =
         If ``recipe`` is not a ``Recipe``.
     RecipeValidationError
         With code ``cell-layout`` for a recipe of several realizations, one already laid over years (over cells,
-        or without ``replace_years``, or of a scope whose years cannot be replaced), or a stratum that leaves a cell
-        fewer than two events in each pseudo-year.
+        or without ``replace_years``, or of a scope whose years cannot be replaced), one with initial conditions or
+        capacities or resampled weather already attached, or a stratum that leaves a cell fewer than two events in each pseudo-year.
     ValueError
         If the water years, pseudo-year count or allocation are malformed.
 
@@ -112,8 +144,17 @@ def lay_cells(recipe: Recipe, *, water_years: Sequence[int], pseudo_years: int =
     m = recipe.manifest
     if m.counts.realizations != 1:
         _fail("Cells lay out a single pass; the recipe holds several realizations.")
-    if (m.configuration or {}).get(WATER_YEAR_CELLS):
+    config = m.configuration or {}
+    if config.get(WATER_YEAR_CELLS):
         _fail("The recipe is already laid over water-year cells.")
+    if m.mode != "PointEstimate":
+        _fail("Water-year cells require a PointEstimate pass. A predictive mixture needs its knowledge groups "
+              "and conditional annual rates.")
+    if config.get("temperature", {}).get("date") == "resampled-date":
+        _fail("Lay cells before drawing record temperature dates so they belong to the assigned years.")
+    if config.get("fragility") or config.get("event_dependence"):
+        _fail("Lay cells before attaching initial conditions or fragility capacities. Existing draws would "
+              "belong to the wrong years.")
     replaced = None
     events = recipe.events()
     if m.counts.synthetic_years:
@@ -123,7 +164,11 @@ def lay_cells(recipe: Recipe, *, water_years: Sequence[int], pseudo_years: int =
         if m.weight_scope not in REPLACEABLE_SCOPES:
             _fail(f"The synthetic years of a {m.weight_scope} recipe do not only group independent draws; only "
                   f"{REPLACEABLE_SCOPES} recipes are re-laid.")
-        below = (m.configuration or {}).get("below_threshold_events") or {}
+        family = (config.get("arrival_model") or {}).get("family")
+        if family not in (None, "poisson"):
+            _fail(f"The cell event estimator requires Poisson arrivals. Replacing {family} years would "
+                  "change the count law.")
+        below = config.get("below_threshold_events") or {}
         if int(below.get("events", 0)) > 0:
             # Those events arrive at the rest of the storm rate beside the parent's: one cell rate cannot read both.
             _fail("The Poisson years hold catalog events below the parent threshold, drawn at a rate beside the "
@@ -134,12 +179,21 @@ def lay_cells(recipe: Recipe, *, water_years: Sequence[int], pseudo_years: int =
     strata = (np.zeros(events.rows, dtype=np.int64) if m.weight_scope == "iid-event"
               else np.asarray(events["stratum_id"], dtype=np.int64))
     year_id = np.empty(events.rows, dtype=np.int32)
+    streams = m.streams
+    rng = None
+    order = "in row order"
+    if cells * count > 1 and _magnitude_rule(recipe) == "stratified_in_probability":
+        rng = generator(m.seeds.master_seed, _LAYOUT_STREAM)
+        streams = (*streams, StreamRecord(_LAYOUT_STREAM, m.seeds.stream_layout, "water-year cell assignment"))
+        order = f"after a seeded permutation within each stratum ({_LAYOUT_STREAM})"
     for s in np.unique(strata).tolist():
         rows = np.flatnonzero(strata == s)
         quota = _largest_remainder(rows.size, share)
         if bool(np.any(quota < 2 * count)):
             _fail(f"Stratum {s} holds {rows.size} events: every cell needs at least two in each of its "
                   f"{count} pseudo-years.")
+        if rng is not None:
+            rng.shuffle(rows)
         start = 0
         for c in range(cells):
             members = rows[start:start + quota[c]]
@@ -148,11 +202,11 @@ def lay_cells(recipe: Recipe, *, water_years: Sequence[int], pseudo_years: int =
     configuration = {**dict(m.configuration), WATER_YEAR_CELLS: {
         "water_years": [int(y) for y in years], "pseudo_years": count,
         "allocation": [float(a) for a in share],
-        "rule": "each stratum's rows split over the cells by largest remainder of the allocation, in row order; "
+        "rule": f"each stratum's rows split over the cells by largest remainder of the allocation, {order}; "
                 "a cell's rows dealt round-robin over its pseudo-years; year_id = cell * pseudo_years + pseudo-year",
         **({"replaced_years": replaced} if replaced is not None else {})}}
-    manifest = replace(m, counts=replace(m.counts, synthetic_years=cells * count), configuration=configuration,
-                       chunks=(), members={})
+    manifest = replace(m, counts=replace(m.counts, synthetic_years=cells * count), streams=streams,
+                       configuration=configuration, chunks=(), members={})
     return recipe._with_events(manifest, {**{name: events[name] for name in events.names}, "year_id": year_id})
 
 
@@ -180,18 +234,17 @@ def cell_years(recipe: Recipe) -> np.ndarray:
 
 ORDINARY_DESIGNS = ("sst-uniform", "sst-site-mixture", "sst-parametric")
 """The designs whose recipes carry exact likelihood ratios (``raw_weight`` or ``log_weight``), as the ordinary cell
-estimator needs: unit raw weights, the site mixture's ``p / q`` and the parametric conditional pattern ratio."""
+estimator needs, except when a fixed-quota magnitude proposal also needs a self-normalized density correction."""
 
 
 def cell_inputs(recipe: Recipe, *, normalization: str = "self-normalized") -> dict[str, Any]:
     """Return the cell estimator's sampling inputs read from a cell-laid recipe.
 
     Each pseudo-year is an estimator cell of mass ``1 / (C M)``; the pseudo-years of one water year form a Monte
-    Carlo group (their per-year draws are exchangeable). For a fixed-quota recipe the stratum masses are the sums
-    of the recipe's assembled weights over each stratum and the relative weights are ``raw_weight``; for an
-    ``iid-event`` recipe there is one stratum and the weights are ``exp(log_weight)``. Under the ordinary estimator
-    the weights must be exact likelihood ratios: ``raw_weight`` of a fixed-quota recipe of one of
-    ``ORDINARY_DESIGNS``, with the strata table's masses, or ``exp(log_weight)`` unshifted.
+    Carlo group (their per-year draws are exchangeable). Fixed quotas use the design masses in the strata table.
+    A self-normalized magnitude proposal needs the combined event weight within each stratum. Its conditional
+    pattern ratio alone cannot be used for ordinary estimation. Other ordinary designs carry exact likelihood
+    ratios in ``raw_weight``. An ``iid-event`` recipe has one stratum with ratios ``exp(log_weight)``.
 
     Parameters
     ----------
@@ -210,46 +263,54 @@ def cell_inputs(recipe: Recipe, *, normalization: str = "self-normalized") -> di
     Raises
     ------
     RecipeValidationError
-        If the recipe is not laid over cells, its weight scope is not supported, or the ordinary estimator is asked of
+        If the recipe is not a ``PointEstimate`` pass laid over cells, its weight scope is not supported, or the ordinary estimator is asked of
         a design whose weights are not exact likelihood ratios.
     ValueError
         If the normalization is unknown.
     """
-    from stochastics.sampling.cells import NORMALIZATIONS  # noqa: PLC0415  (kept out of the import cycle)
+    from stochastics.sampling.cells import NORMALIZATIONS, _relative_weights  # noqa: PLC0415  (kept out of the import cycle)
 
     if normalization not in NORMALIZATIONS:
         raise ValueError(f"normalization must be one of {NORMALIZATIONS}; got {normalization!r}.")
     ordinary = normalization == "ordinary"
-    if ordinary and recipe.manifest.design not in ORDINARY_DESIGNS:
-        _fail(f"The ordinary estimator needs exact likelihood ratios; {recipe.manifest.design} recipes carry relative "
-              f"weights (designs {ORDINARY_DESIGNS} carry exact ones).")
+    _require_source_recipe(recipe)
+    if recipe.manifest.mode != "PointEstimate":
+        _fail("Cell inputs require a PointEstimate pass. Use predictive assembly for grouped rates.")
+    scope = recipe.manifest.weight_scope
+    tilted = _self_normalized_magnitude(recipe)
+    if ordinary and (recipe.manifest.design not in ORDINARY_DESIGNS or tilted):
+        _fail(f"The ordinary estimator needs exact likelihood ratios for the full draw. This {recipe.manifest.design} "
+              "recipe carries relative weights. Use self-normalized estimation.")
     block = _block(recipe)
     count, cells = int(block["pseudo_years"]), len(block["water_years"])
     events = recipe.events()
     pseudo = np.asarray(events["year_id"], dtype=np.int64)
-    scope = recipe.manifest.weight_scope
     if scope.startswith("fixed-quota"):
         strata = np.asarray(events["stratum_id"], dtype=np.int64)
         labels, strata = np.unique(strata, return_inverse=True)
+        if ordinary and "raw_weight" not in events.names:
+            _fail("The ordinary estimator needs exact likelihood ratios in raw_weight. This product only "
+                  "supplies integration weights. Use self-normalized estimation.")
         weight = np.asarray(events["weight"], dtype=np.float64)
-        if ordinary and recipe.strata.rows:
+        if recipe.strata.rows:
             table = recipe.strata.columns
-            lookup = dict(zip(np.asarray(table["stratum_id"]).tolist(), np.asarray(table["mass"]).tolist()))
+            lookup = dict(zip(np.asarray(table["stratum_id"]).tolist(), _stratum_masses(recipe).tolist()))
             absent = [int(k) for k in labels.tolist() if int(k) not in lookup]
             if absent:
                 _fail(f"The recipe's events name strata {absent[:5]} that its strata table does not hold; the "
-                      "ordinary estimator reads each stratum's mass from that table.")
+                      "cell estimator reads each stratum's mass from that table.")
             masses = np.array([lookup[int(k)] for k in labels.tolist()], dtype=np.float64)
         else:
             masses = np.array([weight[strata == k].sum() for k in range(labels.size)])
         masses = masses / masses.sum()
-        raw = np.asarray(events["raw_weight"], dtype=np.float64) if "raw_weight" in events.names \
-            else np.ones(events.rows)
+        # A pattern ratio omits the within-bin density correction. The constant bin multiplier of
+        # the combined weight cancels in each self-normalized cell/stratum estimate.
+        raw = weight if tilted or "raw_weight" not in events.names else np.asarray(events["raw_weight"], dtype=np.float64)
     elif scope == "iid-event":
         strata = np.zeros(events.rows, dtype=np.int64)
         masses = np.ones(1)
         logs = np.asarray(events["log_weight"], dtype=np.float64)
-        raw = np.exp(logs) if ordinary else np.exp(logs - logs.max())
+        raw = np.exp(logs) if ordinary else _relative_weights(logs, pseudo, strata)
     else:
         _fail(f"The cell estimator reads fixed-quota and iid-event recipes; the weight scope is {scope!r}.")
     cell_masses = np.full(cells * count, 1.0 / (cells * count))

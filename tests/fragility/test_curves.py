@@ -56,10 +56,14 @@ def test_de_morgan_two_modes_closed_form() -> None:
     np.testing.assert_array_equal(combined.loads, union)
     f1 = first.probability(union)
     f2 = second.probability(union)
-    # Outside a curve's nodes its end probability holds: first is 0.9 at 150, second 0.1 at 100.
+    # The first mode saturates at 0.9. The second has a 0.1 atom at its first load, 110.
     np.testing.assert_allclose(f1, [0.0, 0.15, 0.3, 0.6, 0.9, 0.9], rtol=0, atol=1e-15)
-    np.testing.assert_allclose(f2, [0.1, 0.1, 0.3, 0.5, 0.75, 1.0], rtol=0, atol=1e-15)
-    assert combined.probabilities.tobytes() == (1.0 - (1.0 - f1) * (1.0 - f2)).tobytes()
+    np.testing.assert_allclose(f2, [0.0, 0.1, 0.3, 0.5, 0.75, 1.0], rtol=0, atol=1e-15)
+    # The combination is evaluated on the log survivals, so a small probability keeps its digits; it is the
+    # product form to within two units in the last place.
+    with np.errstate(divide="ignore"):
+        assert combined.probabilities.tobytes() == (0.0 - np.expm1(np.log1p(-f1) + np.log1p(-f2))).tobytes()
+    np.testing.assert_array_max_ulp(combined.probabilities, 1.0 - (1.0 - f1) * (1.0 - f2), maxulp=2)
     assert combined.mode is None and combined.structure == "levee-1"
     # The direct sum of these two passes 1 (f1 + f2 = 1.1 at 130), so it is refused, never clipped.
     with pytest.raises(ValueError, match="exceeds 1"):

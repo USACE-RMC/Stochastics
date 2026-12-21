@@ -262,6 +262,8 @@ def home_events(depths: np.ndarray, home: int, separation: int) -> tuple[np.ndar
     """
     series = depths[:, home].astype(np.float64)
     events = series[np.flatnonzero(site_event_mask(depths[:, [home]], separation)[:, 0])]
+    if events.size < 15:
+        raise ValueError(f"home placement needs at least 15 peaks for the diagnostic range, got {events.size}.")
     return events, float(column_percentiles(np.reshape(events, (-1, 1)), 0.5)[0][0]), float(np.sort(events)[-15])
 
 

@@ -42,7 +42,14 @@ draw that keeps its stratum (the storm-transposition minimum depth), or zero mas
 |---|---|---|
 | `fixed-quota-event` | `StratifiedAnnual` | the stratified total-probability survival; with an annualizing rate, `AEP = 1 - exp(-lambda s)` |
 | `iid-event` | `PoissonEvents` | the importance-weighted fraction of synthetic years whose maximum exceeds the level |
-| `annual-maximum`, `fixed-quota-annual`, `nominal-year` | `AnnualMaximum` | weighted plotting positions of the years' maxima (Weibull by default; `positions="hazen"` or `"gringorten"`) |
+| `fixed-quota-annual` | `StratifiedAnnual` | annual stratum contributions with the identity link |
+| `annual-maximum`, `nominal-year` | `AnnualMaximum` | weighted plotting positions of the years' maxima (Weibull by default; `positions="hazen"` or `"gringorten"`) |
+
+Inspect the joined table's scope and the recipe layout. A one-stratum, unit-weight SST recipe
+can be assigned to actual years by `lay_poisson_years` or `lay_years`. It retains its forcing scope
+on disk. The joined table uses `nominal-year` and the layout's rate, including for earlier files
+carrying a different catalog rate. Automatic assembly reads one maximum per realized year,
+including years with no storms. For `lay_cells` use `WaterYearCells` or CLI `--measure auto`.
 
 `EnumeratedPairs` (the exact Poisson composition over enumerated storm-placement pairs) is chosen explicitly.
 Without `levels`, `assemble` builds a 100-node level grid over the observed range of each target (the drivers'
@@ -247,6 +254,12 @@ assembly does, negative maxima included.
 frozen log-space algebra with its enforcement: `stochastics.postprocess.uncertainty.jackknife.circular_jackknife`.
 
 ## 5. Results 1.5
+
+For the cell estimator the metadata records `normalization`, `count_law` and `pseudo_years`.
+`cell_rate` gives the Poisson rate actually used, including an explicit measure override.
+`lambda_basin` remains the table rate. An explicit `stratum_masses` override is stored as a
+JSON array in ascending stratum order. Older results can lack these fields. Retain the source
+recipe and estimation settings when comparing such files.
 
 ```python
 import tempfile

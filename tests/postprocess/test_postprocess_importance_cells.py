@@ -78,7 +78,7 @@ def site_mixture_recipe():
 def test_a_site_mixture_recipe_assembles_to_the_direct_cell_estimate(site_mixture_recipe, normalization):
     # Arrange
     laid, levels, exact = site_mixture_recipe
-    measure = WaterYearCells(rate=RATE, normalization=normalization)
+    measure = WaterYearCells(rate=RATE, normalization=normalization, allow_rate_override=True)
     # Act
     curve = assemble(_table(laid), measure, levels=levels, aeps=np.array([0.5, 0.1]))
     direct = _direct(laid, levels, RATE, normalization)
@@ -144,7 +144,7 @@ def test_the_measure_refuses_pseudo_years_other_than_the_recipes_layout():
     joined = _table(laid)
 
     # Act
-    curve = assemble(joined, WaterYearCells(rate=RATE, pseudo_years=4), levels=levels, aeps=np.array([0.5]))
+    curve = assemble(joined, WaterYearCells(rate=RATE, pseudo_years=4, allow_rate_override=True), levels=levels, aeps=np.array([0.5]))
 
     # Assert: the layout's pseudo-years read the estimate cell_inputs gives; any other count is refused
     direct = _direct(laid, levels, RATE, "self-normalized")

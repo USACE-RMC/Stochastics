@@ -84,3 +84,8 @@ def test_decluster_validation() -> None:
         decluster_peaks(np.array([0, 1], dtype=np.int64), np.array([1.0, 2.0]), min_separation_h=0)
     with pytest.raises(ValueError):
         pool_indices(np.ones((2, 2)))
+
+
+@pytest.mark.parametrize("values", [np.array([-128, 10], np.int8), np.array([0, 255], np.uint8)])
+def test_integer_extremes_do_not_invert_peak_order(values):
+    assert decluster_peaks(np.array([0, 1]), values).tolist() == [1]

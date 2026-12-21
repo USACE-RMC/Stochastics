@@ -93,8 +93,8 @@ def build_selection_table(catalog: StormCatalog, members: Sequence[int], *,
     TypeError
         If the catalog is not a ``StormCatalog`` or the members are not integers.
     ValueError
-        If a member is outside the catalog, or the ratios or multiplicities have the wrong
-        length.
+        If a member is outside the catalog, the ratios or multiplicities have the wrong length,
+        ratios lie outside [0, 1], multiplicities are not whole and non-negative, or rates are non-finite.
 
     Examples
     --------
@@ -121,6 +121,9 @@ def build_selection_table(catalog: StormCatalog, members: Sequence[int], *,
             counts = np.asarray(multiplicities)
             if counts.ndim != 1 or counts.size != len(catalog.storms):
                 raise ValueError(f"multiplicities must hold one entry per catalog storm ({len(catalog.storms)}).")
+            if counts.dtype.kind not in "iuf" or not np.all(np.isfinite(counts) & (counts >= 0)
+                                                               & (counts == np.floor(counts))):
+                raise ValueError("multiplicities must be finite non-negative integers.")
             weights = counts[indices].astype(np.float64) / years
         if catalog.has_selection_weights:
             weights = weights * catalog.selection_weights[indices]
@@ -128,11 +131,15 @@ def build_selection_table(catalog: StormCatalog, members: Sequence[int], *,
             ratios = np.asarray(member_ratios, dtype=np.float64)
             if ratios.shape != indices.shape:
                 raise ValueError(f"member_ratios must hold one ratio per member ({indices.size}).")
+            if not np.all((ratios >= 0.) & (ratios <= 1.)):
+                raise ValueError("member_ratios must lie in [0, 1].")
             weights = weights * ratios
-        max_rate = 0.0
-        if weights.size:
-            max_rate = math.nan if bool(np.isnan(weights).any()) else max(0.0, float(weights.max()))
-        if multiplicities is not None and max_rate <= 0.0:
+        if not np.all(np.isfinite(weights) & (weights >= 0.)):
+            raise ValueError("Storm selection rates must be finite and non-negative.")
+        max_rate = float(weights.max(initial=0.))
+        if max_rate == 0.:
+            if weights.size and multiplicities is None:
+                raise ValueError("Storm selection needs a positive rate.")
             return np.zeros(indices.size, dtype=np.float64)
         # np.cumsum along one axis is a sequential running sum: the reference loop, term by term.
         return np.cumsum(weights / max_rate)

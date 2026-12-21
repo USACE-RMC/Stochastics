@@ -166,9 +166,12 @@ $`c_e = m_c \pi_{cs} w_e / \sum_{cs} w`$ of the events above $`q`$. The per-cell
 - **The product check** refuses a cell holding fewer draws per stratum than $`\lambda + 7\sqrt\lambda + 7`$, before any
   count is drawn; a Poisson count above that bound has probability below about $`10^{-12}`$. Its random stream is
   `CellEstimate:PoissonCheck`, a package diagnostic stream, never a recipe stream.
-- **Layout** (`lay_cells`). The storm law does not depend on the water year, so a single-pass recipe of independent
-  rows is split over the cells without changing its law, and nothing is drawn:
-  1. each stratum's rows go to the $`C`$ cells in row order by **largest remainder** of the allocation (equal by
+- **Layout** (`lay_cells`). The forcing law must be independent of the record water year. The default
+  assignment follows row order. The `stratified_in_probability` rule generates ordered probability slices.
+  With multiple pseudo-years in total, `WaterYearCells.Layout` shuffles their indices within each stratum
+  using the recipe seed. This keeps event order and forcing draws intact and avoids assigning the lowest
+  slices to the first water year. The allocation then proceeds in three steps.
+  1. each stratum's rows go to the $`C`$ cells by **largest remainder** of the allocation (equal by
      default; ties go to the lower cell index). Every share must be positive, because every water year carries
      target mass; the allocation sets sampling effort only, and every cell keeps mass $`1/C`$;
   2. inside a cell the rows are dealt **round-robin** over its $`M`$ pseudo-years;
@@ -178,11 +181,14 @@ $`c_e = m_c \pi_{cs} w_e / \sum_{cs} w`$ of the events above $`q`$. The per-cell
   An `iid-event` recipe is dealt as one stratum (its `stratum_id` names a drawn bin, not a quota); a fixed-quota
   recipe by its `stratum_id`. A recipe already laid over synthetic years whose years only group independent draws
   (an `iid-event` recipe over Poisson years, or `fixed-quota-annual` with one draw of its stratum a row) is re-laid
-  with `replace_years=True`; the replaced year count and the SHA-256 of its `year_id` column are recorded.
+  with `replace_years=True`. The layout records the old year count and a SHA-256 digest of `year_id`.
+  Assign the cells **before** drawing per-year initial conditions or fragility capacities. Reassigning
+  years after either step would group events that already carry different shared draws and is refused.
 - **Refusals of the layout.** A recipe of several realizations; one already laid over cells; one laid over years
   without `replace_years`, or of another weight scope; Poisson years holding catalog events below the parent
-  threshold (they arrive at a rate beside the parent's, which one cell rate cannot read); a stratum that leaves a
-  cell fewer than two events in each pseudo-year; malformed water years, pseudo-year count or allocation.
+  threshold (they arrive at a separate rate). A declared non-Poisson arrival model cannot be replaced by
+  the Poisson link. Every stratum must leave at least two events in each pseudo-year. The layout also checks
+  the water years, pseudo-year count and allocation.
 - **Initial conditions.** `add_initial_conditions(..., per_year=True)` on a cell-laid recipe defaults `cell_years` to
   the layout's (`cell_years(recipe)`, each water year repeated $`M`$ times) and refuses any other value, and refuses
   `per_year=False`. No `EventDate.Year` uniform is drawn; each event's state day is drawn inside its cell's water
@@ -190,14 +196,23 @@ $`c_e = m_c \pi_{cs} w_e / \sum_{cs} w`$ of the events above $`q`$. The per-cell
   give identical columns, so the cell path is the per-year law conditioned on the water year. A water-year-coupled
   arrival law draws its own water years and is refused with cells.
 - **Estimator inputs** (`cell_inputs`). Every pseudo-year is a cell of mass $`1/(CM)`$, grouped by water year. A
-  fixed-quota recipe's stratum masses are the sums of its assembled `weight` over each stratum (or, under the
-  ordinary estimator, the strata table's masses) and its weights `raw_weight`; an `iid-event` recipe is one stratum
-  with weights $`e^{\ell_e}`$ (shifted by $`\max \ell`$ under self-normalization, unshifted under the ordinary one). The
-  ordinary estimator is refused for designs other than `sst-uniform`, `sst-site-mixture` and `sst-parametric`, whose
-  recipes carry exact ratios.
+  fixed-quota recipe uses its declared stratum probabilities for both point estimates and water-year
+  replicates. For SST parent-event products these are differences of the saved parent probability boundaries.
+  The event rate comes from `lambda_basin` or the product's `arrival_rate`. Within each stratum,
+  `importance_weighted` uses the full event `weight` under self-normalization.
+  For SST this includes the magnitude density correction and the conditional pattern ratio. For rainfall
+  frequency it includes the magnitude correction even when the recipe has no `raw_weight` column.
+  A pattern ratio alone cannot recover that correction. Ordinary estimation requires an exact likelihood
+  ratio for the entire draw and refuses these self-normalized magnitude proposals. An `iid-event` recipe
+  has one stratum with weights $`e^{\ell_e}`$ under ordinary estimation. Self-normalization
+  subtracts the maximum log weight **within each pseudo-year and stratum**. A very small
+  weight in one cell cannot make a different cell disappear. Common scales cancel in the
+  Kish effective size. A zero contribution has zero effective size.
 - **Post-processor measure.** `WaterYearCells` reads a single `PointEstimate` pass and refuses a pseudo-year count
-  other than the recipe's layout. A `fixed-quota-annual` recipe laid over cells is read with
-  `count_law="annual"` and no annualizing rate. Under the Poisson law the rate is the measure's or the table's
+  other than the recipe's layout. The CLI's `--measure auto` reads the layout and uses `count_law="annual"`
+  for annual SST strata and rainfall- or volume-frequency cells. It uses the Poisson law for SST event
+  recipes, applying the link separately inside each pseudo-year before averaging. Estimate with the source
+  recipe, since routing views can replace weights or year IDs. The Poisson rate is the measure's or the table's
   annualizing rate. The level at an AEP interpolates the curve linearly in the standard Normal quantile of the
   non-exceedance probability. The results writer sets flag 256 (`FLAG_PLUGIN_BIAS`) where the relative correction
   $`B/\hat P`$ exceeds 0.05 (`PLUGIN_BIAS_LIMIT`) and writes `ess_annual` on the `aep-at-level` rows where it is finite.

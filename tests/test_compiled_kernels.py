@@ -327,3 +327,26 @@ def test_parallel_kernels_from_many_threads_under_the_workqueue_layer():
     completed = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, env=env, timeout=600)
     assert completed.returncode == 0, completed.stderr
     assert completed.stdout.strip() == "[1999000]"
+
+
+def test_the_fragility_segment_inverse_matches_its_python_loop():
+    # Arrange: three modes over six segments, deviates read on both sides, jumps and flat stretches included.
+    from stochastics._kernels import fragility as compiled_fragility
+
+    rng = np.random.default_rng(31)
+    loads = np.cumsum(rng.uniform(0.5, 3.0, size=7))
+    start = np.sort(rng.uniform(0.0, 0.6, size=(3, 6)), axis=1)
+    end = np.minimum(start + rng.uniform(0.0, 0.3, size=(3, 6)), 1.0)
+    end[1, 2] = start[1, 2]
+    count = 1500
+    segment = rng.integers(0, 6, size=count)
+    target = rng.random(count)
+    upper = target > 0.5
+    arguments = (target, 1.0 - target, upper, segment, start, end, loads, 2.0 ** -50, 12)
+    compiled, replayed = np.empty(count), np.empty(count)
+    # Act
+    compiled_fragility.de_morgan_segment_inverse(*arguments, compiled)
+    compiled_fragility.de_morgan_segment_inverse.py_func(*arguments, replayed)
+    # Assert
+    assert compiled.tobytes() == replayed.tobytes()
+    assert np.all((compiled >= loads[segment]) & (compiled <= loads[segment + 1]))

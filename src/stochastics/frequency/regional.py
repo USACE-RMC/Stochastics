@@ -344,6 +344,8 @@ def annual_maxima_peak_months(depths: Any, days: Any, *, window: int = 3, comple
     axis = np.asarray(days, dtype="datetime64[D]")
     if values.ndim != 1 or values.shape != axis.shape or values.size == 0:
         raise ValueError("depths and days must be one-dimensional, non-empty and of one length.")
+    if np.any(np.isnat(axis)) or np.any(np.diff(axis) != np.timedelta64(1, "D")):
+        raise ValueError("days must be consecutive dates. Represent gaps with NaN depths.")
     if isinstance(window, bool) or not isinstance(window, numbers.Integral) or window < 1:
         raise ValueError(f"window must be a whole number of days, 1 or more; got {window!r}.")
     width = int(window)

@@ -113,7 +113,7 @@ def window_sums(buffer, hours):  # pragma: no cover - compiled
             total[row + 1] = running
         for k in range(count):
             window = np.float32(total[hours + k] - total[k])
-            out[k, column] = window if window >= 0 else np.float32(0.0)
+            out[k, column] = np.float32(0.0) if window < 0 else window
     return out
 
 

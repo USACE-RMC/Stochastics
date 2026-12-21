@@ -367,16 +367,22 @@ def threshold_tables(stream, *, years: float, placements: int, fit_workers: int 
     by_site = np.argsort(stream["event_site_72"], kind="stable")
     cuts = np.searchsorted(stream["event_site_72"][by_site], np.arange(sites + 1))
     event_start, event_depth = stream["event_start_72"][by_site], stream["event_depth_72"][by_site]
-    event_years = day_water_years(np.datetime64(FIRST_DAY, "D") + (event_start // 24))
-    whole = (event_years > event_years.min()) & (event_years < event_years.max())
-    first_year, last_year = int(event_years[whole].min()), int(event_years[whole].max())
+    # Establish exposure from the start calendar, including complete years without sampled events.
+    first = np.datetime64(FIRST_DAY, "D")
+    stop = first + np.timedelta64(int(round(years * 365.25)), "D")
+    event_years = day_water_years(first + (event_start // 24).astype("timedelta64[D]"))
+    first_year = int(day_water_years(first))
+    if first > np.datetime64(f"{first_year - 1}-10-01"):
+        first_year += 1
+    last_year = int(day_water_years(stop)) - 1
+    whole = (event_years >= first_year) & (event_years <= last_year)
     site_rows = []
     for line in SITE_LINES:
         values, rejects, ratios, late = [], 0, [], 0
         for site in range(sites):
             at = slice(cuts[site], cuts[site + 1])
             mine = event_depth[at] > line
-            if mine.sum() < FEWEST_EVENTS:
+            if mine.sum() < FEWEST_EVENTS or last_year <= first_year or not np.any(mine & whole[at]):
                 continue
             counts = np.bincount(event_years[at][mine & whole[at]] - first_year, minlength=last_year - first_year + 1)
             value, p = dispersion(counts)

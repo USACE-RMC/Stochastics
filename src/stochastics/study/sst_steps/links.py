@@ -42,7 +42,7 @@ COUPLED_BOUNDARIES_IN = (2.0, 3.0)
 shallower storms arrive as an uncoupled Poisson class."""
 
 CLASS_CHUNK = 128
-"""The bin edges the coupled link evaluates at once: ``annual_aep_conditional`` holds a (water years x water years) block per edge."""
+"""The bin edges the coupled link evaluates at once: ``annual_aep_conditional`` uses one activity per water year."""
 
 _CACHE_SIZE = 64
 """The coupled link's cached curves (each the AEP at every bin edge of one class split and rate)."""
@@ -231,11 +231,10 @@ class AnnualLink:
         flat = np.clip(values.reshape(-1, width), 0.0, 1.0)
         rows, inverse = np.unique(flat, axis=0, return_inverse=True)
         if self.coupled:
-            years = self._unit.water_years.size
             result = np.empty(rows.shape[0])
             for start in range(0, rows.shape[0], CLASS_CHUNK):
                 chunk = rate * rows[start:start + CLASS_CHUNK]
-                result[start:start + chunk.shape[0]] = self._unit.annual_aep_conditional(np.broadcast_to(chunk[:, None, :], (chunk.shape[0], years, width)))
+                result[start:start + chunk.shape[0]] = self._unit._aep_for_class_split(chunk)
         else:
             result = np.asarray(self.at(rate).annual_aep(rows[:, 0]), dtype=np.float64)
         out = result[inverse.ravel()].reshape(values.shape[:-1] if self.coupled else values.shape)
@@ -281,11 +280,10 @@ class AnnualLink:
         total = float(classes.sum())
         if total <= 0.0:
             return math.inf
-        years, width = self._unit.water_years.size, self.classes
         target = 1.0 / t
 
         def gap(m: float) -> float:
-            return float(self._unit.annual_aep_conditional(np.broadcast_to(m * classes, (years, width)))) - target
+            return float(self._unit._aep_for_class_split(m * classes)) - target
 
         high = -math.log1p(-target) / total
         while gap(high) < 0.0:

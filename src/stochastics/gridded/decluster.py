@@ -56,14 +56,15 @@ def decluster_peaks(times_h: np.ndarray, values: np.ndarray, min_separation_h: i
                          f"got shapes {times.shape} and {series.shape}.")
     if times.dtype.kind not in "iu":
         raise ValueError(f"times_h must be an integer array; got dtype {times.dtype}.")
-    if series.dtype.kind not in "if":
+    if series.dtype.kind not in "iuf":
         raise ValueError(f"values must be a real array; got dtype {series.dtype}.")
     separation = operator.index(min_separation_h)
     if separation < 1:
         raise ValueError(f"min_separation_h must be positive; got {separation}.")
     if times.size == 0:
         return np.empty(0, dtype=int)
-    order = np.lexsort((times, -series))
+    # Complementing the bits reverses integer order without negating the most negative signed value.
+    order = np.lexsort((times, ~series if series.dtype.kind in "iu" else -series))
     origin = int(times.min())
     span = int(times.max()) - origin + 1
     suppressed = np.zeros(span, dtype=bool)

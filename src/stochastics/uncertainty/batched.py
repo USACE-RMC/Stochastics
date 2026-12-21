@@ -128,9 +128,7 @@ class BatchedRainfallReplicates:
         if model is None:
             return -np.expm1(-rate * survival)
         if model.family == "water-year-coupled":
-            n_w = model.water_years.size
-            shaped = np.broadcast_to(split[..., None, :], split.shape[:-1] + (n_w, split.shape[-1]))
-            return np.asarray(model.annual_aep_conditional(shaped), dtype=np.float64).reshape(survival.shape)
+            return np.asarray(model._aep_for_class_split(split), dtype=np.float64).reshape(survival.shape)
         return np.asarray(model.annual_aep(np.minimum(survival, 1.0)), dtype=np.float64).reshape(survival.shape)
 
     def _survival(self, local: np.ndarray, coefficients: np.ndarray, denominators: np.ndarray,

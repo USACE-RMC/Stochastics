@@ -117,12 +117,12 @@ class InfluenceResult:
 
 def _states(context: ReplicateContext, n: int, d: int, aeps: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
     """Read the full table and every circular deletion state at the AEPs."""
-    full = replicate_read(context, np.ones(n, dtype=np.int64), n, np.zeros(1), aeps)
+    full = replicate_read(context, np.ones(n, dtype=np.int64), n, np.zeros(1), aeps, cell_atoms=True)
     deletions = np.empty((n, aeps.size))
     for j in range(n):
         multiplicities = np.ones(n, dtype=np.int64)
         multiplicities[(j + np.arange(d)) % n] = 0
-        deletions[j] = replicate_read(context, multiplicities, n - d, np.zeros(1), aeps)[1]
+        deletions[j] = replicate_read(context, multiplicities, n - d, np.zeros(1), aeps, cell_atoms=True)[1]
     return full[1], deletions, full[3]
 
 
@@ -172,7 +172,7 @@ def circular_jackknife(table: EventTable, measure: Any, catalog_years: CatalogYe
     if n > d:
         full, deletions, maximum = _states(context, n, d, grid)
     else:
-        full = replicate_read(context, np.ones(n, dtype=np.int64), n, np.zeros(1), grid)[1]
+        full = replicate_read(context, np.ones(n, dtype=np.int64), n, np.zeros(1), grid, cell_atoms=True)[1]
         deletions, maximum = np.zeros((0, grid.size)), float(np.nanmax(full)) if full.size else 0.0
     intervals = RainfallJackknifeIntervals(grid, full, deletions, n, d, maximum, level)
     name = table.targets[table.target_column(target)]

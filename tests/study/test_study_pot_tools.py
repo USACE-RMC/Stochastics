@@ -58,3 +58,22 @@ def test_the_tests_hold_on_white_noise_and_see_a_trend():
     assert min(white.values()) > 0.01
     trended = hypothesis_tests(rng.normal(size=400) + np.linspace(0, 3, 400))
     assert trended["mann_kendall"] < 1e-4
+
+
+def test_a_run_keeps_its_last_equal_maximum():
+    values = np.zeros(25)
+    values[[5, 6, 12]] = 4.
+    offsets, peaks = peaks_over_threshold(values, FIRST, 1., 2)
+    assert offsets.tolist() == [6, 12]
+    assert peaks.tolist() == [4., 4.]
+
+
+def test_the_series_and_the_separation_are_checked():
+    with pytest.raises(ValueError, match="min_steps_between_events"):
+        peaks_over_threshold(np.zeros(5), FIRST, 1., -1)
+    with pytest.raises(ValueError, match="min_steps_between_events"):
+        peaks_over_threshold(np.zeros(5), FIRST, 1., 1.5)
+    with pytest.raises(ValueError, match="daily vector"):
+        peaks_over_threshold(np.zeros((5, 2)), FIRST, 1., 1)
+    offsets, peaks = peaks_over_threshold(np.empty(0), FIRST, 1., 1)
+    assert offsets.size == 0 and peaks.size == 0

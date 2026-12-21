@@ -145,9 +145,23 @@ def replicate_survival(year_mass: np.ndarray, design: np.ndarray) -> np.ndarray:
     Returns
     -------
     numpy.ndarray
-        The survivals normalized for the drawn mass, ``(replicates, bins)``.
+        The survivals normalized for the drawn mass, ``(replicates, bins)``; NaN for a replicate that draws no mass.
+
+    Raises
+    ------
+    ValueError
+        If the masses are not finite and non-negative, the draw counts are not whole and non-negative, or the
+        shapes disagree.
     """
-    return design @ survival_at_edges(year_mass) / (design @ year_mass.sum(axis=1))[:, None]
+    year_mass = np.asarray(year_mass, dtype=np.float64)
+    design = np.asarray(design, dtype=np.float64)
+    if (year_mass.ndim != 2 or design.ndim != 2 or design.shape[1] != year_mass.shape[0]
+            or not np.all(np.isfinite(year_mass) & (year_mass >= 0.))
+            or not np.all(np.isfinite(design) & (design >= 0.) & (design == np.floor(design)))):
+        raise ValueError("year_mass needs finite non-negative masses and design needs whole draw counts per year.")
+    # A replicate that draws no mass (every drawn year empty) has no survival: its row is NaN.
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return design @ survival_at_edges(year_mass) / (design @ year_mass.sum(axis=1))[:, None]
 
 
 def replicate_rate(curve: np.ndarray, ams: np.ndarray, counts: np.ndarray, anchors: np.ndarray) -> float:
@@ -338,12 +352,21 @@ def gate_tally(tally: np.ndarray, counts: np.ndarray) -> float:
         If the measure holds mass above the tally's bins, the worst difference passes ``GATE_TOLERANCE``, or an empty bin of the
         measure holds mass in the tally.
     """
+    tally = np.asarray(tally, dtype=np.float64)
+    counts = np.asarray(counts, dtype=np.float64)
+    if (tally.ndim != 4 or counts.ndim != 4 or tally.shape[::2] != counts.shape[::2]
+            or tally.shape[-1] > counts.shape[-1]):
+        raise RuntimeError("The tally and counts need matching laws, scales and compatible bins.")
+    if not np.all(np.isfinite(tally) & (tally >= 0.)) or not np.all(np.isfinite(counts) & (counts >= 0.)):
+        raise RuntimeError("The tally and counts must be finite and non-negative.")
     pooled = counts.sum(axis=1)
     top = tally.shape[-1]
     if pooled[..., top:].sum() != 0.0:
         raise RuntimeError("The stored measure holds mass above the tally's bins.")
     summed = tally.sum(axis=1)
     held = pooled[..., :top] > 0
+    if not held.any() or not np.isfinite(summed).all() or not np.isfinite(pooled).all():
+        raise RuntimeError("The tally comparison requires finite totals and positive pooled mass.")
     worst = float(np.max(np.abs(summed[held] / pooled[..., :top][held] - 1.0)))
     if worst > GATE_TOLERANCE or np.any(summed[~held] != 0.0):
         raise RuntimeError(f"The year tally differs from the stored measure by {worst}.")

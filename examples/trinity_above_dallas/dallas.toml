@@ -14,8 +14,8 @@ slug = "trinity-dallas"
 record_years = 45.915
 expected_fingerprint = "96cd0cf2e415d08c6b9606352d500c4fc01e54ae287c0e7afd013a0db8a15cee"
 # Frozen by `preprocess.py pins` at the first full bind:
-expected_p_hit_fraction = 0.01707798782374354
-expected_c_geom_in = 27.374155998942737
+expected_p_hit_fraction = 0.017077987823742764
+expected_c_geom_in = 27.37415599894305
 expected_v1_placements = 34811
 expected_p_hit = 0.017077983026671737  # exact polygon-area ratio from stage_geometry.py
 geometry_fingerprint = "5bc08537cad8fc054d3f4d09b698eeaefa4204b5a9db8c73ed177f021842950e"

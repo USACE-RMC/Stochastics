@@ -3,14 +3,15 @@
 Runs the problems of the three suite modules (``tests/transposition/test_designs_against_plain_monte_carlo.py``,
 ``tests/sampling/test_samplers_against_plain_monte_carlo.py`` and
 ``tests/sampling/test_stratify_against_plain_monte_carlo.py``) with more replications than the suite and records,
-per estimator and level: the truth, the replication mean, its standard error, the deviation from the truth and
+per estimator and level: the response threshold, target, mean, run standard deviation, 10th and 90th
+percentiles (parametric SST), standard error of the mean, deviations from the target and
 from plain Monte Carlo in standard errors, the plain-to-design variance ratio at the same event budget, the
 reported-to-observed variance ratio, and the Kish effective sample sizes of the exceeding events (per event) and of
 the exceeding years (Poisson years). The script reuses the suite's code, so the suite and this record test the
 same estimators on the same problems.
 
-Run from the repository root with ``--output receipt.json``; it prints the Markdown table the verification page
-quotes. ``K_SE`` is the suite's five standard errors.
+Run from the repository root with ``--output receipt.json``. Use ``--detail`` for the diagnostics at every level.
+See ``sampling_report.py`` to rebuild the documentation tables and frequency plots.
 """
 
 from __future__ import annotations
@@ -38,7 +39,8 @@ PARAMETRIC_REPLICATIONS = 200
 MAGNITUDE_REPLICATIONS = 1000
 
 
-def rows_for(problem: str, estimator: str, truth: np.ndarray, result: dict, plain: dict | None,
+def rows_for(problem: str, estimator: str, levels: np.ndarray, truth: np.ndarray, result: dict,
+             plain: dict | None,
              plain_variance: np.ndarray | None = None) -> list[dict]:
     """One record per level."""
     records = []
@@ -49,7 +51,9 @@ def rows_for(problem: str, estimator: str, truth: np.ndarray, result: dict, plai
         deterministic = sem <= 1e-12 * value
         if deterministic:
             sem = 0.0
-        record = {"problem": problem, "estimator": estimator, "truth": value, "mean": float(result["mean"][i]),
+        record = {"problem": problem, "estimator": estimator, "level": float(levels[i]),
+                  "truth": value, "mean": float(result["mean"][i]),
+                  "run_sd": 0.0 if deterministic else float(np.sqrt(result["variance"][i])),
                   "standard_error_of_mean": sem, "deterministic": deterministic,
                   "z_truth": (float(result["mean"][i]) - value) / sem if sem > 0 else None}
         if plain is not None:
@@ -59,7 +63,7 @@ def rows_for(problem: str, estimator: str, truth: np.ndarray, result: dict, plai
             record["variance_ratio"] = float(reference[i] / result["variance"][i])
         if "reported_variance" in result and not deterministic and result["variance"][i] > 0:
             record["reported_over_observed_variance"] = float(result["reported_variance"][i] / result["variance"][i])
-        for key in ("ess_event", "ess_year"):
+        for key in ("ess_event", "ess_year", "p10", "p90"):
             if key in result:
                 record[key] = float(result[key][i])
         records.append(record)
@@ -71,9 +75,9 @@ def nonparametric_rows() -> list[dict]:
     problem = nonparametric.world()
     truth = problem.truth(problem.levels)
     plain = nonparametric.replicate(problem, nonparametric.UniformTranspositionDesign(1), SST_REPLICATIONS)
-    rows = rows_for("nonparametric SST", "plain (uniform, 1 stratum)", truth, plain, plain)
+    rows = rows_for("nonparametric SST", "plain (uniform, 1 stratum)", problem.levels, truth, plain, plain)
     for name, factory in nonparametric.DESIGNS.items():
-        rows += rows_for("nonparametric SST", name, truth,
+        rows += rows_for("nonparametric SST", name, problem.levels, truth,
                          nonparametric.replicate(problem, factory(), SST_REPLICATIONS), plain)
     return rows
 
@@ -84,19 +88,21 @@ def parametric_rows() -> list[dict]:
     truth = problem.event_truth(problem.levels)
     r = PARAMETRIC_REPLICATIONS
     plain = parametric.iid_replications(problem, lambda u: parametric.iid_band_events(problem, None, u), 4, r)
-    rows = rows_for("parametric SST, events", "plain (nominal bands)", truth, plain["ordinary"], plain["ordinary"])
+    rows = rows_for("parametric SST, events", "plain (nominal bands)", problem.levels, truth,
+                    plain["ordinary"], plain["ordinary"])
     bands = parametric.iid_replications(
         problem, lambda u: parametric.iid_band_events(problem, parametric.BAND_PROPOSAL, u), 4, r)
     for name, summary in bands.items():
-        rows += rows_for("parametric SST, events", f"IID band proposal, {name}", truth, summary, plain["ordinary"])
+        rows += rows_for("parametric SST, events", f"IID band proposal, {name}", problem.levels, truth,
+                         summary, plain["ordinary"])
     for exponent in (0.0, 1.0):
         sampler = parametric.parent_sampler(problem, 8, "uniform_in_probability", exponent)
         proposal = parametric.tail_proposal(sampler)
         result = parametric.iid_replications(
             problem, lambda u, s=sampler, q=proposal: parametric.iid_parent_events(problem, s, q, u), 3, r)
         for name, summary in result.items():
-            rows += rows_for("parametric SST, events", f"IID parent bins, exponent {exponent:g}, {name}", truth,
-                             summary, plain["ordinary"])
+            rows += rows_for("parametric SST, events", f"IID parent bins, exponent {exponent:g}, {name}",
+                             problem.levels, truth, summary, plain["ordinary"])
     for rule in ("uniform_in_probability", "importance_weighted", "midpoint", "uniform_in_variate"):
         for exponent in (0.0, 1.0):
             sampler = parametric.parent_sampler(problem, 8, rule, exponent)
@@ -110,17 +116,16 @@ def parametric_rows() -> list[dict]:
             summary = parametric.summarize(estimates)
             summary["ess_event"] = np.array(ess).mean(axis=0)
             rows += rows_for("parametric SST, events", f"fixed-quota parent strata, {rule}, exponent {exponent:g}",
-                             truth, summary, plain["ordinary"])
-    design = parametric.ParametricTranspositionDesign(problem.parent_definition, "mm", list(parametric.BAND_ENDS))
-    design.prepare(problem.catalog, problem.kernels)
+                             problem.levels, truth, summary, plain["ordinary"])
+    design = parametric.fixed_quota_band_design(problem)
     runs = [parametric.design_estimate(problem, design, parametric.EVENTS, parametric.SEED + k) for k in range(r)]
-    rows += rows_for("parametric SST, events", "fixed-quota band design", truth, parametric.design_summary(runs),
-                     plain["ordinary"])
+    rows += rows_for("parametric SST, events", "fixed-quota band design", problem.levels, truth,
+                     parametric.design_summary(runs), plain["ordinary"])
     annual = problem.annual_truth(problem.levels)
     naive = parametric.poisson_replications(problem, None, "ordinary", r)
-    rows += rows_for("parametric SST, Poisson years", "plain (nominal bands)", annual, naive, naive)
+    rows += rows_for("parametric SST, Poisson years", "plain (nominal bands)", problem.levels, annual, naive, naive)
     for normalization in ("ordinary", "self-normalized"):
-        rows += rows_for("parametric SST, Poisson years", f"IID band proposal, {normalization}", annual,
+        rows += rows_for("parametric SST, Poisson years", f"IID band proposal, {normalization}", problem.levels, annual,
                          parametric.poisson_replications(problem, parametric.BAND_PROPOSAL, normalization, r), naive)
     return rows
 
@@ -132,7 +137,7 @@ def magnitude_rows() -> list[dict]:
     exact = truth * (1.0 - truth) / (magnitude.BINS * magnitude.EVENTS_PER_BIN)
     rows = []
     for rule in ("uniform_in_probability", "importance_weighted", "uniform_in_variate", "midpoint"):
-        rows += rows_for("Mode 2 magnitude", rule, truth, magnitude.replicate(rule), None, exact)
+        rows += rows_for("Mode 2 magnitude", rule, magnitude.levels(), truth, magnitude.replicate(rule), None, exact)
     return rows
 
 
@@ -157,6 +162,7 @@ def main() -> None:
     """Run every problem and write the receipt."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--detail", action="store_true", help="Print all per-level diagnostics instead of the summary")
     args = parser.parse_args()
     start = time.perf_counter()
     rows = nonparametric_rows() + parametric_rows() + magnitude_rows()
@@ -167,10 +173,20 @@ def main() -> None:
                "k_se": nonparametric.K_SE, "replications": {"nonparametric": SST_REPLICATIONS,
                                                              "parametric": PARAMETRIC_REPLICATIONS,
                                                              "magnitude": MAGNITUDE_REPLICATIONS},
+               "budgets": {"nonparametric_events": nonparametric.EVENTS, "parametric_events": parametric.EVENTS,
+                           "poisson_years": parametric.YEARS, "magnitude_draws": magnitude.BINS * magnitude.EVENTS_PER_BIN},
                "seconds": round(time.perf_counter() - start, 1), "rows": rows}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(markdown(rows))
+    if args.detail:
+        print(markdown(rows))
+    else:
+        from sampling_report import EVENTS, YEARS, comparison_table
+
+        print("Spread is the run standard deviation divided by the target. Variance gain = MC variance / IS variance.")
+        for title, problem in [("Event exceedance", EVENTS), ("Annual exceedance", YEARS)]:
+            print(f"\n## {title}\n")
+            print(comparison_table(rows, problem))
 
 
 if __name__ == "__main__":

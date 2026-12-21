@@ -230,3 +230,27 @@ def test_initial_conditions_refuse_a_layout_whose_synthetic_water_years_differ(w
                                {name: laid.events()[name] for name in laid.events().names})
     with pytest.raises(RecipeValidationError, match="synthetic water years"):
         add_initial_conditions(forged, world.catalog, record, mode="season", per_year=True, master_seed=5)
+
+
+def test_coupled_allocation_conditions_on_drawn_years_and_class_totals(world):
+    from scipy import stats
+
+    recipe = _sst(world)
+    law = WaterYearCoupledArrivals(30., [0], [1], [[0], [8]], [2000, 2001], [.5], activity="posterior-mean")
+    # Enumerate the four equally likely record pairs. Conditioning on 60 alone changes their probabilities.
+    activity = np.array([[1, 1], [1, 17], [17, 1], [17, 17]]) / 9
+    allocation = stats.binom.sf(44, 60, activity[:, 0] / activity.sum(axis=1))
+    likelihood = stats.poisson.pmf(60, 30 * activity.sum(axis=1))
+    assert allocation.mean() == pytest.approx(.250034, abs=1e-6)
+    assert np.average(allocation, weights=likelihood) == pytest.approx(.5, abs=1e-6)
+    seen = set()
+    for seed in range(32):
+        years = synthetic_water_years(np.array([2000, 2001]), 2, seed)
+        pair = int(years[0] - 2000) * 2 + int(years[1] - 2000)
+        seen.add(pair)
+        laid = lay_years(recipe, arrivals=law, water_years=[2000, 2001], class_depths=np.ones(60), master_seed=seed)
+        assert laid.manifest.configuration["arrival_model"]["conditioning"] == "drawn-water-years-activities-and-class-totals"
+        uniforms = MersenneTwister(derive_seed(seed, POISSON_YEAR_ASSIGN_STREAM)).next_doubles(60)
+        expected = np.asarray(uniforms) >= activity[pair, 0] / activity[pair].sum()
+        np.testing.assert_array_equal(laid.events()["year_id"], expected)
+    assert seen == set(range(4))

@@ -343,3 +343,12 @@ def test_drop_discordant_recorded() -> None:
     assert len(dropped.sites) == 15 - len(dropped.dropped)
     assert "dropped-discordant:" + ",".join(dropped.dropped) in dropped.flags
     assert dropped.to_dict()["dropped"] == list(dropped.dropped)
+
+
+@pytest.mark.parametrize("days", [[0, 1, 20], [0, 0, 1], [2, 1, 0]])
+def test_screening_windows_require_consecutive_calendar_days(days):
+    from stochastics.frequency.regional import annual_maxima_peak_months
+
+    with pytest.raises(ValueError, match="consecutive"):
+        annual_maxima_peak_months([1, 10, 20], np.datetime64("2001-01-01") + days, min_peak_years=1,
+                                  good_year_days=3)

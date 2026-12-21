@@ -426,7 +426,8 @@ def with_record_temperature(recipe: Recipe, record: ChainRecord, *, catalog: Sto
     mode : {"date", "season"}, default "date"
         A rainfall-frequency recipe without initial conditions: the window D' is drawn in around the driver date,
         the record's covered days within ``half_width`` leap-free days of D's day of year, or in D's calendar month
-        (as ``add_initial_conditions`` modes ``date`` and ``season``). Not read otherwise.
+        (as ``add_initial_conditions`` modes ``date`` and ``season``). A cell layout restricts this pool
+        to the assigned anchor water year. Not read otherwise.
     half_width : int, default 14
         The ``date`` window's half-width in days.
     master_seed : int, optional
@@ -470,6 +471,7 @@ def with_record_temperature(recipe: Recipe, record: ChainRecord, *, catalog: Sto
     """
     from stochastics.recipe.initial_conditions import (  # noqa: PLC0415
         EVENT_DATE_WINDOW_STREAM,
+        _anchor_years,
         _uniforms,
         effective_layout,
         season_window,
@@ -532,19 +534,29 @@ def with_record_temperature(recipe: Recipe, record: ChainRecord, *, catalog: Sto
             days = days[covered]
             keys = season.keys(days)
             temperature_date = np.full(events.rows, -1, dtype=np.int64)
+            assigned = None
+            if configured.get("water_year_cells"):
+                from stochastics.recipe.cells import cell_years  # noqa: PLC0415
+
+                assigned = cell_years(recipe)[c["year_id"]]
             for ticks_d in np.unique(driver).tolist():
                 rows = np.flatnonzero(driver == ticks_d)
                 target = int(season.keys(np.array([ticks_d], dtype=np.int64))[0])
                 distance = np.abs(keys - target)
                 distance = np.minimum(distance, season.key_count - distance)
-                pool = days[distance <= season.width]
-                if pool.size == 0:
-                    if np.any(routed[rows]):
-                        _record_fail(f"No day of the temperature record whose window it covers lies in the {mode} "
-                                     f"window of event date {_iso_day(ticks_d)}.")
-                    continue
-                k = (uniforms[rows] * pool.size).astype(np.int64)  # floor(u n): u n is non-negative
-                temperature_date[rows] = pool[np.minimum(k, pool.size - 1)]
+                candidates = days[distance <= season.width]
+                anchors = _anchor_years(candidates, ticks_d) if assigned is not None else None
+                for year in np.unique(assigned[rows]) if assigned is not None else [None]:
+                    members = rows if year is None else rows[assigned[rows] == year]
+                    pool = candidates if year is None else candidates[anchors == year]
+                    if pool.size == 0:
+                        if np.any(routed[members]):
+                            where = "" if year is None else f" in water year {year}"
+                            _record_fail(f"No day of the temperature record whose window it covers lies in the {mode} "
+                                         f"window of event date {_iso_day(ticks_d)}{where}.")
+                        continue
+                    k = (uniforms[members] * pool.size).astype(np.int64)
+                    temperature_date[members] = pool[np.minimum(k, pool.size - 1)]
             new_columns["resampled_date"] = temperature_date.copy()
             streams = streams + (StreamRecord(EVENT_DATE_WINDOW_STREAM, layout,
                                               "record-temperature resampled date D' (one per event)"),)

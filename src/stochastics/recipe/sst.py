@@ -1076,9 +1076,13 @@ def generate_sst_fixed_quota(
         inputs["unit_table_fingerprint"] = units.content_sha256
     if model_configuration_hash is not None:
         inputs["model_configuration_hash"] = model_configuration_hash
+    # A conditional pattern tilt multiplies the magnitude shares after their normalization.
+    # With nominal patterns the assembled weights still sum to the exact bin probability.
+    magnitude_only = (parent_strata and work.parent_sampler.magnitude.rule == "importance_weighted"
+                      and work.parent_sampler.pattern_depth_exponent == 0. and work.parent_sampler.pattern_tilt is None)
     manifest = RecipeManifest(
         design=recipe_design, mode=mode, weight_scope=weight_scope,
-        normalization="unnormalized" if parent_strata else "self-normalized-within-stratum",
+        normalization="unnormalized" if parent_strata and not magnitude_only else "self-normalized-within-stratum",
         counts=RecipeCounts(realizations, per_realization, strata, events_per_stratum,
                             per_realization if annual else None), grid=grid,
         seeds=SeedDeclaration(layout, master_seed=master_seed), generator=_GENERATOR, generator_version=__version__,
@@ -1915,6 +1919,13 @@ SEASONAL_WHOLE_YEARS_STREAM = "SeasonalWholeYears.Counts"
 """The stream of ``seasonal_whole_year_layout``'s Poisson count of each storm in its synthetic year."""
 
 
+def _layout_annualization(manifest: RecipeManifest, rate: float):
+    """Keep the annualizing rate of a fixed-quota IID source consistent with its new year layout."""
+    if manifest.weight_scope == "fixed-quota-event":
+        return {**(manifest.annualization or {}), "lambda_basin": rate}
+    return manifest.annualization
+
+
 def lay_poisson_years(recipe: Recipe, *, arrival_rate: float, master_seed: int | None = None) -> Recipe:
     """Return a single-pass recipe of IID target-law events laid over Poisson synthetic years.
 
@@ -1945,7 +1956,8 @@ def lay_poisson_years(recipe: Recipe, *, arrival_rate: float, master_seed: int |
     -------
     Recipe
         The recipe with ``year_id``, ``counts.synthetic_years``, the stream record and
-        ``configuration.poisson_years``.
+        ``configuration.poisson_years``. For a fixed-quota source the annualizing rate is updated
+        to the requested rate. The joined table reads these actual years as ``nominal-year``.
 
     Raises
     ------
@@ -1977,6 +1989,7 @@ def lay_poisson_years(recipe: Recipe, *, arrival_rate: float, master_seed: int |
         "effective_rate": count / years,
         "year_id_sha256": hashlib.sha256(np.ascontiguousarray(year_id, dtype="<i4").tobytes()).hexdigest()}}
     manifest = replace(m, counts=replace(m.counts, synthetic_years=years), streams=tuple(m.streams) + (record,),
+                       annualization=_layout_annualization(m, rate),
                        configuration={**dict(m.configuration), **configuration}, chunks=(), members={})
     return recipe._with_events(manifest, {**{name: events[name] for name in events.names}, "year_id": year_id})
 
@@ -2039,8 +2052,8 @@ def lay_years(recipe: Recipe, *, arrivals: ArrivalModel, master_seed: int | None
               water_years: ArrayLike | None = None, class_depths: ArrayLike | str | None = None) -> Recipe:
     """Return a single-pass recipe of IID target-law events laid over synthetic years of an arrival model.
 
-    Conditional on the total ``N`` the layout is exact for each family (the years ``Y = max(1, round(N / lambda))``,
-    ``lambda = arrivals.mean`` the rate of the recipe's events):
+    The first four families condition on the total N with Y = max(1, round(N / lambda)) synthetic years.
+    The water-year-coupled family conditions on additional inputs as described below.
 
     - **Poisson**: ``lay_poisson_years`` bit for bit (multinomial, stream ``PoissonYears.Assign``), writing nothing new.
     - **Negative binomial**: iid NB years given their total are Dirichlet-multinomial: ``eps_y ~ Gamma(k, 1)``
@@ -2058,7 +2071,10 @@ def lay_years(recipe: Recipe, *, arrivals: ArrivalModel, master_seed: int | None
       ``eps_yc`` (``ArrivalYears.Activity``, year-major), then each coupled class's events laid out in proportion to
       ``eps_yc`` (the ``PoissonYears.Assign`` uniforms); the uncoupled class takes the multinomial rule.
 
-    Every year's marginal law matches the model up to ``O(1/Y)`` (the multinomial standard of today's layout).
+    Coupled allocation is exact given the drawn record years, activities and class totals. Record years
+    keep their original probabilities so initial conditions can share those draws. Conditioning the joint
+    model on the total alone would also reweight the latent draws by the likelihood of observing that total.
+    Finite-record differences depend on the activity distribution and the class counts.
 
     Parameters
     ----------
@@ -2185,6 +2201,7 @@ def lay_years(recipe: Recipe, *, arrivals: ArrivalModel, master_seed: int | None
             records.insert(0, (ARRIVAL_ACTIVITY_STREAM, "class activities of each synthetic year given its record "
                                                         "water year"))
         layout = "water-year-coupled"
+        extra["conditioning"] = "drawn-water-years-activities-and-class-totals"
         extra["water_year_draw"] = {"stream": "EventDate.Year", "master_seed": seed,
                                     "water_years_sha256": _sha(record_years, "<i8"),
                                     "synthetic_water_years_sha256": _sha(drawn, "<i8")}
@@ -2197,6 +2214,7 @@ def lay_years(recipe: Recipe, *, arrivals: ArrivalModel, master_seed: int | None
         "years": years, "events": count, "arrival_rate": rate, "effective_rate": count / years,
         "year_id_sha256": _sha(year_id, "<i4"), **extra}}
     manifest = replace(m, counts=replace(m.counts, synthetic_years=years), streams=tuple(m.streams) + stream_records,
+                       annualization=_layout_annualization(m, rate),
                        configuration={**dict(m.configuration), **configuration}, chunks=(), members={})
     return recipe._with_events(manifest, {**{name: events[name] for name in events.names}, "year_id": year_id})
 

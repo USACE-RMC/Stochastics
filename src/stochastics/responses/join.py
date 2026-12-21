@@ -28,6 +28,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from stochastics.recipe._columns import TableError
+from stochastics.recipe.cells import WATER_YEAR_CELLS, _require_source_recipe, _self_normalized_magnitude, _stratum_masses
 from stochastics.recipe.model import Recipe, RecipeRows
 from stochastics.recipe.schema import EventStatus
 from stochastics.responses.model import ResponseStatus, RoutedResponses
@@ -114,8 +115,10 @@ class EventTableInputs:
     strata_events : numpy.ndarray
         The strata table's event counts.
     raw_weight : numpy.ndarray or None
-        The float64 relative weights of the recipe's ``raw_weight`` column (exact likelihood ratios for the designs of
-        ``stochastics.recipe.cells.ORDINARY_DESIGNS``), or None when the recipe carries none.
+        The recipe's relative weights, or None when absent or when a cell layout has only a conditional
+        pattern ratio for a self-normalized magnitude proposal.
+    parent_weight : numpy.ndarray or None
+        Magnitude shares before a conditional pattern tilt, for linearizing the SST estimator.
     """
 
     recipe_fingerprint: str
@@ -144,6 +147,7 @@ class EventTableInputs:
     strata_mass: np.ndarray
     strata_events: np.ndarray
     raw_weight: np.ndarray | None = None
+    parent_weight: np.ndarray | None = None
 
     @property
     def tiebreak(self) -> np.ndarray:
@@ -196,6 +200,7 @@ def join(recipe: Recipe, responses: RoutedResponses, *, targets: Sequence[str] |
     if isinstance(recipe, RecipeRows):
         raise TableError("rows-view", "A rows view holds part of a run; join the responses with the whole recipe "
                                       "(read_recipe of the plan's recipe directory).")
+    _require_source_recipe(recipe)
     if responses.metadata.recipe_fingerprint != recipe.fingerprint:
         raise TableError("recipe-mismatch", "The responses were routed from another recipe: their "
                                             "recipe_fingerprint differs from this recipe's.")
@@ -259,16 +264,40 @@ def join(recipe: Recipe, responses: RoutedResponses, *, targets: Sequence[str] |
         event_keys = e["realization_id"].astype(np.int64) * (2 ** 31) + e["stratum_id"]
         where = np.searchsorted(keys, event_keys)
         found = stratified & (where < len(keys)) & (keys[np.minimum(where, len(keys) - 1)] == event_keys)
-        mass[found] = strata["mass"][where[found]]
+        mass[found] = _stratum_masses(recipe)[where[found]]
 
     def optional(name: str, fill: float | int, dtype: type) -> np.ndarray:
         """Return an event column, or a filled array when the design does not carry it."""
         return np.asarray(e[name], dtype=dtype) if name in e else np.full(n, fill, dtype=dtype)
 
     m = recipe.manifest
+    # A uniform single-stratum quota is a valid IID source for lay_years. Preserve
+    # the persisted forcing contract and expose the realized years to annual readers.
+    scope = m.weight_scope
+    config = m.configuration or {}
+    if (scope == "fixed-quota-event" and m.counts.synthetic_years and not config.get(WATER_YEAR_CELLS)
+            and (config.get("poisson_years") or config.get("arrival_model"))):
+        scope = "nominal-year"
+    raw = e.get("raw_weight")
+    parent = None
+    normalization = m.normalization
+    if m.design == "sst-parametric" and _self_normalized_magnitude(recipe) and not config.get(WATER_YEAR_CELLS):
+        # Older recipes label even nominal pattern draws "unnormalized". The combined
+        # weight is the normalized magnitude share times a positive conditional ratio.
+        if raw is not None and np.all(raw == 1.):
+            normalization = "self-normalized-within-stratum"
+        elif "diag__parent_weight" in e:
+            parent = np.asarray(e["diag__parent_weight"], dtype=np.float64)
+        elif raw is not None:
+            if not np.all(raw > 0.):
+                raise TableError("parent-weight", "A conditional pattern ratio must be positive.")
+            parent = e["weight"] / raw
+    if (m.configuration or {}).get(WATER_YEAR_CELLS) and _self_normalized_magnitude(recipe):
+        # Keep the conditional pattern ratio on the recipe, but do not offer it as a joint ratio.
+        raw = None
     return EventTableInputs(
-        recipe_fingerprint=recipe.fingerprint, design=m.design, mode=m.mode, weight_scope=m.weight_scope,
-        normalization=m.normalization, targets=names, event_index=e["event_index"],
+        recipe_fingerprint=recipe.fingerprint, design=m.design, mode=m.mode, weight_scope=scope,
+        normalization=normalization, targets=names, event_index=e["event_index"],
         realization_id=e["realization_id"], stratum_id=e["stratum_id"], stratum_mass=mass, weight=e["weight"],
         log_weight=e["log_weight"], year_id=e["year_id"], block_id=e["block_id"], recipe_status=recipe_status,
         response_status=response_status, values=values, channel=channel,
@@ -276,4 +305,4 @@ def join(recipe: Recipe, responses: RoutedResponses, *, targets: Sequence[str] |
         multiplier=optional("multiplier", np.nan, np.float64),
         strata_realization_id=strata["realization_id"], strata_stratum_id=strata["stratum_id"],
         strata_mass=strata["mass"], strata_events=strata["events"],
-        raw_weight=np.asarray(e["raw_weight"], dtype=np.float64) if "raw_weight" in e else None)
+        raw_weight=np.asarray(raw, dtype=np.float64) if raw is not None else None, parent_weight=parent)

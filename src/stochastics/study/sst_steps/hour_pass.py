@@ -111,8 +111,12 @@ class RecordWriter:
         ValueError
             If the span is not whole days of this grid, or a count does not fit 16 bits.
         """
-        if hourly.shape[0] % HOURS_PER_DAY or tuple(hourly.shape[1:]) != self._shape:
+        hourly = np.asarray(hourly)
+        if hourly.ndim != 3 or hourly.shape[0] % HOURS_PER_DAY or tuple(hourly.shape[1:]) != self._shape:
             raise ValueError(f"The record takes whole days on a {self._shape} grid, not {hourly.shape}.")
+        if hourly.dtype.kind not in "iuf" or (hourly.dtype.kind == "f" and
+                                               not np.all(np.isfinite(hourly) & (hourly == np.floor(hourly)))):
+            raise ValueError("hourly counts must be finite integers.")
         if hourly.min(initial=0) < 0 or hourly.max(initial=0) > np.iinfo(np.uint16).max:
             raise ValueError("A count does not fit the record's 16 bits.")
         for day in range(hourly.shape[0] // HOURS_PER_DAY):
@@ -203,8 +207,13 @@ class HourlyRecord:
         ValueError
             If the span leaves the record.
         """
+        if any(isinstance(v, bool) or not isinstance(v, (int, np.integer)) for v in (first_hour, count)) or count < 0:
+            raise ValueError("first_hour and count must be non-negative integers.")
+        first_hour, count = int(first_hour), int(count)
         if first_hour < 0 or first_hour + count > self.days * HOURS_PER_DAY:
             raise ValueError(f"Hours {first_hour} to {first_hour + count} leave the record's {self.days} days.")
+        if count == 0:
+            return np.empty((0, *self.shape), dtype=np.uint16)
         first, last = first_hour // HOURS_PER_DAY, (first_hour + count - 1) // HOURS_PER_DAY
         block = np.concatenate([self.day(d) for d in range(first, last + 1)])
         offset = first_hour - first * HOURS_PER_DAY

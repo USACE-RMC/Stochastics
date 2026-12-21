@@ -695,3 +695,10 @@ def test_every_state_of_an_event_is_the_record_row_of_its_one_resampled_date(wor
     assert events.rows > 0 and np.array_equal(record.calendar_ticks[position], resampled)
     for column in COLUMNS:
         assert np.array_equal(np.asarray(events[column.name]), record.values(column.name)[position])
+
+
+def test_harmonic_order_must_be_whole():
+    from stochastics.recipe.seasonal_window import fit_harmonics
+
+    with pytest.raises(ValueError, match="harmonics"):
+        fit_harmonics(np.zeros(365), 1.75)

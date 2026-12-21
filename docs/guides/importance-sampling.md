@@ -165,27 +165,32 @@ link's second-order bias over the estimate (above 5 % the budget is too thin at 
 ## Routing and the post-processor
 
 A routed study passes the laid recipe through its model, then assembles each target with the water-year cell measure
-and writes the sampling diagnostics beside the results. These steps need a model holder and its routed responses.
+and computes the sampling diagnostics. These steps need a model holder and its routed responses.
+Attach per-year initial conditions and fragility draws after the layout. If a routing view is needed, keep
+the source fingerprint and event indices when constructing the response table.
 
 <!-- snippet: skip needs a model holder, a state record and routed responses -->
 ```python
 from stochastics.postprocess.assemble import assemble
-from stochastics.postprocess.diagnostics import sampling_diagnostics, write_sampling_diagnostics
+from stochastics.postprocess.diagnostics import sampling_diagnostics
 from stochastics.postprocess.measures import WaterYearCells
 from stochastics.postprocess.table import EventTable
 from stochastics.recipe.initial_conditions import add_initial_conditions
 from stochastics.recipe.importance import routing_recipe
 
 warm = add_initial_conditions(laid_weighted, catalog, record, per_year=True)
-routed = routing_recipe(warm)            # the uniform-weight view a model replays
+routed = routing_recipe(warm)            # the view a model replays
 # ... replay `routed` through the model and read its responses ...
 table = EventTable.from_recipe(warm, responses)
-curves = assemble(table, WaterYearCells(normalization="ordinary"), levels=level_grids, aeps=aeps)
-write_sampling_diagnostics("run", sampling_diagnostics(table, curves))
+measure = WaterYearCells(pseudo_years=table.cell_pseudo_years, normalization="ordinary")
+curves = assemble(table, measure, levels=level_grids, aeps=aeps)
+diagnostics = sampling_diagnostics(table, measure)
 ```
 
-The measure reads the layout's pseudo-year count from the recipe and refuses another; an annual-strata recipe laid over
-cells is read with `WaterYearCells(count_law="annual")`.
+The pseudo-year count must match the layout. The IID example uses exact event likelihood ratios.
+For fixed quotas with `importance_weighted` magnitude sampling, use `normalization="self-normalized"`.
+Use `count_law="annual"` for annual strata or rainfall-frequency cells. The
+[water-year cell reference](../technical-reference/water-year-cells.md) gives the estimator and its limits.
 
 ## Choosing a design
 

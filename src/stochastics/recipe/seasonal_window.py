@@ -393,7 +393,7 @@ def fit_harmonics(day_values: object, harmonics: int) -> HarmonicFit:
     y = np.asarray(day_values, dtype=np.float64)
     if y.shape != (DAYS,) or not np.isfinite(y).all():
         raise ValueError("day_values must hold 365 finite values.")
-    if isinstance(harmonics, bool) or not 0 <= int(harmonics) <= 182:
+    if isinstance(harmonics, bool) or not isinstance(harmonics, (int, np.integer)) or not 0 <= harmonics <= 182:
         raise ValueError(f"harmonics must lie in [0, 182]; got {harmonics!r}.")
     k = int(harmonics)
     phase = 2.0 * math.pi * np.arange(DAYS, dtype=np.float64) / DAYS

@@ -38,8 +38,18 @@ posterior means (`activity="posterior-mean"`).
 ## Fitting a law to the record
 
 `year_class_counts` counts the record's storms per water year and depth class. A water year with no storm counts as
-zero. `fit_arrival_model` fits $`\lambda`$ jointly with the family's count parameters. It reports profile-likelihood
-intervals and the likelihood-ratio test of the Poisson boundary, whose null law is
+zero. `fit_arrival_model` fits $`\lambda`$ jointly with the family's count parameters.
+Poisson rates use Garwood limits. Negative binomial and maximum-likelihood coupled fits profile the
+shape parameters. Coupled moment fits hold their estimated shapes fixed. Empirical rates use a normal
+interval from the record. Binomial point estimates maximize over integer trial counts. **Binomial rate
+limits condition on the fitted trial count**, including the Poisson limit. For example, counts
+`[0,1,1,2,3,1,0,1,2,2,1,1]` give 3 trials, rate 1.25 and conditional 95% limits [0.79653, 1.73792].
+Profiling trials separately at each rate would give about [0.79318, 1.79320].
+The fit record identifies the choice in `rate_interval_method`. The binomial `shape_intervals`
+entry repeats the trial estimate at both ends. It conveys no uncertainty in the trial count.
+The coupled model computes each individual shape interval at the fitted rate.
+
+The likelihood-ratio test at the negative-binomial Poisson boundary uses the null law
 $`\tfrac12\chi^2_0 + \tfrac12\chi^2_1`$ (Self and Liang, 1987). `bootstrap_arrival_fits` refits each year-block
 replicate. `iid_mark_test` tests whether disjoint depth classes share one year frailty.
 
@@ -77,6 +87,21 @@ record counts and the water-year list, and the fit's fingerprint. Two named stre
 |---|---|
 | `ArrivalYears.Activity` | the uniforms behind the Gamma year activities and the empirical record-year picks |
 | `ArrivalYears.Slots` | the uniforms behind the binomial and empirical slot layouts |
+
+### What a coupled layout conditions on
+
+`lay_years` draws the record years first so the initial-condition step can reproduce them. It draws
+class activities for those years and holds each supplied class total fixed. Given these quantities,
+the allocation is multinomial with probabilities proportional to each year's activity in that class.
+New coupled recipes label this target in `configuration.arrival_model.conditioning`.
+
+Conditioning the joint model on the total alone would also reweight the year and activity draws.
+For one class with rate λ, activities `a_y` and total `N`, that weight is the probability of observing
+`N` under a Poisson law with mean `λ sum_y a_y`. Consider 60 events over two years, rate 30 and two
+equally likely activities 1/9 and 17/9. The four ordered activity pairs have equal probability under
+the shared-year design. The chance that year one gets at least 45 events is about 0.25003. Weighting
+the four pairs by the total-count likelihood gives about 0.5. These probabilities describe a count
+event. An effect on basin exceedance depends on the responses and initial conditions.
 
 ## Limits
 

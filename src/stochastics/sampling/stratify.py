@@ -407,11 +407,18 @@ class MagnitudeStratification:
             raise RuntimeError("The magnitude stratification is invalid: " + " ".join(messages))
         lower = 1.0 - self._max_aep
         upper = 1.0 - self._min_aep
+        if not 0.0 < lower < upper < 1.0:
+            raise ValueError("min_aep and max_aep must give distinct, interior CDF bounds at double precision.")
         bins = stratify_probabilities(lower, upper, self._number_of_bins, self._scale, True).bins
+        if any(not (0.0 < b.lower_bound < b.upper_bound < 1.0 and b.weight > 0.0) for b in bins):
+            raise ValueError("The AEP range and number_of_bins produce collapsed probability bounds.")
         self._bins = tuple(bins)
         self._resolve_distribution(lower)
         self._variate_lower = self._to_variates(np.array([b.lower_bound for b in bins], dtype=np.float64))
         self._variate_upper = self._to_variates(np.array([b.upper_bound for b in bins], dtype=np.float64))
+        if not np.all(np.isfinite(self._variate_lower) & np.isfinite(self._variate_upper)
+                      & (self._variate_lower < self._variate_upper)):
+            raise ValueError("The AEP range and number_of_bins produce collapsed variate bounds.")
         self._variate_lower.flags.writeable = False
         self._variate_upper.flags.writeable = False
         self._initialized = True
@@ -496,7 +503,7 @@ class MagnitudeStratification:
         bin_index : int
             The bin index.
         uniforms : sequence of float
-            The caller's uniforms on ``[0, 1)``, one per event (non-empty).
+            The caller's uniforms on ``[0, 1]`` (one is accepted as an endpoint check), one per event (non-empty).
 
         Returns
         -------
@@ -523,6 +530,8 @@ class MagnitudeStratification:
         draws = np.asarray(uniforms, dtype=np.float64)
         if draws.ndim != 1 or draws.size == 0:
             raise ValueError("uniforms must be a non-empty one-dimensional sequence.")
+        if not np.all((draws >= 0.0) & (draws <= 1.0)):
+            raise ValueError("uniforms must be finite and lie in [0, 1].")
         count = draws.size
         bin_ = self._bins[index]
         bin_weight = bin_.weight
@@ -585,7 +594,7 @@ class MagnitudeStratification:
         bin_index : int
             The bin index.
         uniforms : sequence of float
-            The caller's uniforms on ``[0, 1)`` (non-empty).
+            The caller's uniforms on ``[0, 1]`` (one is accepted as an endpoint check) (non-empty).
 
         Returns
         -------
@@ -603,6 +612,8 @@ class MagnitudeStratification:
         draws = np.asarray(uniforms, dtype=np.float64)
         if draws.ndim != 1 or draws.size == 0:
             raise ValueError("uniforms must be a non-empty one-dimensional sequence.")
+        if not np.all((draws >= 0.0) & (draws <= 1.0)):
+            raise ValueError("uniforms must be finite and lie in [0, 1].")
         if self._is_tail(index):
             return np.ones(draws.size, dtype=np.float64)
         variate_lower = float(self._variate_lower[index])

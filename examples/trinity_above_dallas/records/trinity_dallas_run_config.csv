@@ -4,7 +4,7 @@
 key,value
 slug,trinity-dallas
 generator,trinity_above_dallas/preprocess.py
-stochastics_version,0.1.0
+stochastics_version,0.1.1
 catalog_fingerprint,96cd0cf2e415d08c6b9606352d500c4fc01e54ae287c0e7afd013a0db8a15cee
 geometry_fingerprint,5bc08537cad8fc054d3f4d09b698eeaefa4204b5a9db8c73ed177f021842950e
 catalog_rate_per_year,30.011978656212566
@@ -13,8 +13,8 @@ anchors_t,2 5 10
 diagnostic_anchors_t,20
 v1_placements,34811
 storm_count,1378
-p_hit_grid,0.01707798782374354
-c_geom_in,27.374155998942737
+p_hit_grid,0.017077987823742764
+c_geom_in,27.37415599894305
 seed_master,20260917
 seed_scope,dal01
 seed_verify,1892654710

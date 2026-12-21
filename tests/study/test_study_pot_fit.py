@@ -165,3 +165,22 @@ def test_the_ladder_carries_the_counted_rate_and_year_block_bands():
     assert rows[0]["rate"] == pytest.approx(values.size / 460, rel=0.001)
     assert rows[0]["xi_lo"] < rows[0]["xi"] < rows[0]["xi_hi"]
     assert rows[0]["scale_star_lo"] < rows[0]["scale_star"] < rows[0]["scale_star_hi"]
+
+
+def test_the_ladder_leaves_out_a_resample_with_no_exceedance_of_a_sparse_threshold():
+    # Arrange: an exponential body below 3 in, and deeper pairs in three of 45 blocks only, so some block resamples
+    # draw none of them.
+    rng = np.random.default_rng(11)
+    body = np.minimum(rng.exponential(0.6, size=4000), 2.9)
+    body_blocks = rng.integers(0, 45, size=body.size)
+    deep = 3.0 + rng.exponential(0.8, size=30)
+    deep_blocks = np.repeat([4, 17, 33], 10)
+    table = table_of(np.r_[body, deep], np.r_[body_blocks, deep_blocks], 45)
+    assert np.isnan(fit_gpd(np.zeros(BINS + 1), 3.0)).all()
+    # Act
+    rows = ladder(table, (1.0, 3.0), years=45.0, placements=1, draws=200, seed=5)
+    # Assert: both rungs are fitted, and the sparse rung's bands come from the resamples that held an exceedance.
+    assert [row["u"] for row in rows] == [1.0, 3.0]
+    for row in rows:
+        assert np.isfinite([row["xi"], row["sigma"], row["xi_lo"], row["xi_hi"], row["scale_star_lo"], row["scale_star_hi"]]).all()
+        assert row["xi_lo"] <= row["xi_hi"] and row["rate_lo"] <= row["rate"] <= row["rate_hi"] or row["u"] == 3.0

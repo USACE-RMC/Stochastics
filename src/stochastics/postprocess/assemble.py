@@ -28,6 +28,7 @@ empty year and refuse negative responses.
 
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -45,6 +46,7 @@ from stochastics.postprocess.measures import (
     RealizationCurve,
     StratifiedAnnual,
     WaterYearCells,
+    _validate_layout,
     annualize,
     annualize_standard_error,
 )
@@ -229,7 +231,7 @@ def _year_maxima(table: EventTable, rows: slice, column: int, years: int,
     return maxima[keep], logs[keep]
 
 
-def assemble(table: EventTable, measure: StratifiedAnnual | AnnualMaximum | PoissonEvents | EnumeratedPairs, *, levels: Any = None,
+def assemble(table: EventTable, measure: StratifiedAnnual | AnnualMaximum | PoissonEvents | EnumeratedPairs | WaterYearCells, *, levels: Any = None,
              aeps: Any = None, targets: Sequence[str | int] | None = None, level_nodes: int = 100,
              aep_nodes: int = 100, missing_event_policy: str = "renormalize_within_bin",
              realization_weights: Any = None, band_percentiles: Sequence[float] = ()) -> CurveResult:
@@ -239,8 +241,8 @@ def assemble(table: EventTable, measure: StratifiedAnnual | AnnualMaximum | Pois
     ----------
     table : EventTable
         The joined events.
-    measure : StratifiedAnnual, AnnualMaximum, PoissonEvents or EnumeratedPairs
-        The sampling measure.
+    measure : StratifiedAnnual, AnnualMaximum, PoissonEvents, EnumeratedPairs or WaterYearCells
+        The sampling measure. Saved cell layouts require WaterYearCells with the recorded design.
     levels : array_like or collections.abc.Mapping, optional
         One shared level grid, one grid per target (rows, or target id to grid); defaults to
         ``default_level_grid``.
@@ -280,6 +282,11 @@ def assemble(table: EventTable, measure: StratifiedAnnual | AnnualMaximum | Pois
         ``StratifiedAnnual`` or ``WaterYearCells(count_law="annual")`` without an annualizing rate, or a
         ``WaterYearCells`` measure reads another pseudo-year count than the recipe's cell layout.
 
+    Warns
+    -----
+    UserWarning
+        If a ``WaterYearCells`` measure gives a rate other than the recipe's without ``allow_rate_override=True``.
+
     Notes
     -----
     ``fixed-quota-annual`` rows are annual maxima drawn in strata of the annual non-exceedance: their weights
@@ -304,10 +311,7 @@ def assemble(table: EventTable, measure: StratifiedAnnual | AnnualMaximum | Pois
         raise ValueError("fixed-quota-annual rows integrate the annual curve directly: read them with "
                          "StratifiedAnnual, or WaterYearCells(count_law='annual') when laid over cells, and no "
                          "annualizing rate.")
-    if isinstance(measure, WaterYearCells) and table.cell_pseudo_years is not None \
-            and measure.pseudo_years != table.cell_pseudo_years:
-        raise ValueError(f"The recipe is laid with {table.cell_pseudo_years} pseudo-years per water year; the measure "
-                         f"reads {measure.pseudo_years} (WaterYearCells(pseudo_years={table.cell_pseudo_years})).")
+    _validate_layout(table, measure)
     count = len(table.realizations)
     if table.mode != "FullUncertainty" and count > 1:
         raise ValueError(f"table is a {table.mode} pass and holds {count} realizations; a single pass holds one "
@@ -342,8 +346,15 @@ def assemble(table: EventTable, measure: StratifiedAnnual | AnnualMaximum | Pois
                 strata = table.stratum_id[rows]
                 if bool(np.any((strata < 0) & (channel != CHANNEL_SKIPPED_MASS) & (channel != CHANNEL_NONE))):
                     raise ValueError("The stratified measure needs a stratum for every event that enters a stratum.")
-                curves.append(measure.curve(table.values[rows, column], table.weight[rows], strata, channel,
-                                            level_grids[j], aep_grid, table.realization_rate(r)))
+                values, weights = table.values[rows, column], table.weight[rows]
+                event_errors = None
+                if table.parent_weight is not None and measure.standard_errors and measure.weighted_errors:
+                    event_errors = survival._parent_standard_errors(
+                        values, weights, table.parent_weight[rows], strata, channel, level_grids[j],
+                        measure.missing_event_policy)
+                prepared = measure.prepare(values, weights, strata, channel)
+                curves.append(measure.read(prepared, level_grids[j], aep_grid, table.realization_rate(r),
+                                           event_errors=event_errors))
             elif isinstance(measure, WaterYearCells):
                 curves.append(_cell_curve(table, measure, rows, column, level_grids[j], aep_grid, r))
             elif isinstance(measure, EnumeratedPairs):
@@ -400,6 +411,8 @@ def _cell_curve(table: EventTable, measure: WaterYearCells, rows: slice, column:
     count = table.synthetic_years if table.synthetic_years else int(cells.max()) + 1
     if bool(np.any(cells < 0)):
         raise ValueError("The water-year cell measure needs every event in a pseudo-year (lay_cells).")
+    if table.weight_scope.startswith("fixed-quota"):
+        measure = measure._with_design_masses(table.stratum_id[rows][active], table.stratum_mass[rows][active])
     return measure.curve(values, table.weight[rows][active], table.log_weight[rows][active],
                          table.stratum_id[rows][active], cells, int(count), levels, aeps,
                          table.realization_rate(realization),
@@ -418,7 +431,9 @@ def _provenance(table: EventTable, measure: Any, level_grids: np.ndarray, aep_gr
     if isinstance(measure, StratifiedAnnual):
         record["missing_event_policy"] = measure.missing_event_policy
         record["normalization"] = table.normalization
-        if measure.weighted_errors == "self-normalized":
+        if table.parent_weight is not None and measure.weighted_errors:
+            record["standard_errors"] = "parent-ratio-linearized"
+        elif measure.weighted_errors == "self-normalized":
             record["standard_errors"] = "stratum-ratio-linearized"
         elif measure.weighted_errors:
             record["standard_errors"] = "stratum-sample-variance"
@@ -432,6 +447,11 @@ def _provenance(table: EventTable, measure: Any, level_grids: np.ndarray, aep_gr
     if isinstance(measure, WaterYearCells):
         record["count_law"] = measure.count_law
         record["pseudo_years"] = measure.pseudo_years
+        record["normalization"] = measure.normalization
+        if measure.count_law == "poisson":
+            record["cell_rate"] = float(measure.rate if measure.rate is not None else table.lambda_basin)
+        if measure.stratum_masses is not None:
+            record["stratum_masses"] = json.dumps([float(x) for x in measure.stratum_masses], separators=(",", ":"))
     return record
 
 
@@ -501,6 +521,7 @@ def predictive_mixture(table: EventTable, measure: StratifiedAnnual, column: int
     aep = np.zeros(level_grid.size)
     variance = np.zeros(level_grid.size)
     positions = np.zeros(support.size)
+    unaccounted = non_exceeding = 0.0
     for g in order.tolist():
         rows = group_of == g
         mass = float(weights[rows].sum())
@@ -509,6 +530,8 @@ def predictive_mixture(table: EventTable, measure: StratifiedAnnual, column: int
             continue
         prepared = measure.prepare(values[rows], weights[rows] / mass, table.stratum_id[rows], channel[rows])
         share = mass / total
+        unaccounted += share * prepared.unaccounted_mass
+        non_exceeding += share * prepared.non_exceeding_mass
         s = survival.exceedance_at(prepared, level_grid)
         aep += share * annualize(s, rate, measure.arrivals)
         se = survival.standard_errors_at(prepared, level_grid, measure.weighted_errors) \
@@ -529,4 +552,4 @@ def predictive_mixture(table: EventTable, measure: StratifiedAnnual, column: int
         flags[aep_grid <= positions[0]] |= 2
     return RealizationCurve(levels=level_grid, aeps=aep_grid, aep_at_level=aep, standard_error=np.sqrt(variance),
                             ess_event=np.full(level_grid.size, math.nan), level_at_aep=level, flags=flags,
-                            unaccounted_mass=0.0, non_exceeding_mass=0.0, query=aep_grid)
+                            unaccounted_mass=unaccounted, non_exceeding_mass=non_exceeding, query=aep_grid)

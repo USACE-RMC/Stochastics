@@ -30,6 +30,7 @@ the recessions of a daily flow record (``RecessionSegment``).
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
@@ -233,6 +234,8 @@ def annualize_standard_error(per_storm: Any, standard_error: Any, rate: float, a
         For a water-year-coupled ``arrivals``.
     """
     _refuse_coupled(arrivals, "annualize_standard_error")
+    if np.shape(per_storm) != np.shape(standard_error):
+        raise ValueError("per_storm and standard_error must have the same shape.")
     s = np.asarray(per_storm, dtype=np.float64).ravel()
     se = np.asarray(standard_error, dtype=np.float64).ravel()
     if arrivals is not None and not arrivals.is_poisson:
@@ -303,7 +306,13 @@ def simulation_effective_years(probability: Any, standard_error: Any) -> np.ndar
     se = np.asarray(standard_error, dtype=np.float64)
     valid = (p > 0.0) & (p < 1.0) & np.isfinite(se) & (se > 0.0)
     safe = np.where(valid, se, 1.0)
-    return np.where(valid, p * (1.0 - p) / (safe * safe), math.nan)
+    # The error is squared at a power-of-two scale, which is exact, so the square neither underflows nor overflows
+    # and an ordinary result keeps its bits.
+    exponent = np.frexp(safe)[1]
+    scaled = np.ldexp(safe, -exponent)
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        years = np.ldexp(p * (1.0 - p) / (scaled * scaled), -2 * exponent)
+    return np.where(valid, years, math.nan)
 
 
 @dataclass(frozen=True)
@@ -372,7 +381,8 @@ class StratifiedAnnual:
         """
         return survival.prepare(values, weights, bins, channels, self.missing_event_policy)
 
-    def read(self, prepared: survival.Prepared, levels: Any, aeps: Any, rate: float = math.nan) -> RealizationCurve:
+    def read(self, prepared: survival.Prepared, levels: Any, aeps: Any, rate: float = math.nan, *,
+             event_errors: np.ndarray | None = None) -> RealizationCurve:
         """Read a prepared kernel at the grids.
 
         Parameters
@@ -385,6 +395,8 @@ class StratifiedAnnual:
             The annual AEP grid (any order).
         rate : float, optional
             The annualizing rate; NaN (the default) for the identity link.
+        event_errors : numpy.ndarray, optional
+            Event-scale standard errors for a joint parent and conditional pattern proposal.
 
         Returns
         -------
@@ -394,8 +406,12 @@ class StratifiedAnnual:
         level_grid = np.asarray(levels, dtype=np.float64)
         aep_grid = np.asarray(aeps, dtype=np.float64)
         s = survival.exceedance_at(prepared, level_grid)
-        se = survival.standard_errors_at(prepared, level_grid, self.weighted_errors) if self.standard_errors \
-            else np.full(level_grid.size, math.nan)
+        if not self.standard_errors:
+            se = np.full(level_grid.size, math.nan)
+        elif event_errors is not None:
+            se = event_errors
+        else:
+            se = survival.standard_errors_at(prepared, level_grid, self.weighted_errors)
         linked = math.isfinite(rate)
         model = self.arrivals if self.arrivals is not None and not self.arrivals.is_poisson else None
         if linked and rate == 0.0:
@@ -517,7 +533,7 @@ class AnnualMaximum:
     normalization : {"ordinary", "self-normalized"}, optional
         Which importance-sampling AEP estimate is the curve's value (the other is reported beside it).
     inversion : {"plotting-position", "order-statistic"}, optional
-        The interpolated plotting-position read (default) or the raw order statistic
+        The interpolated plotting-position read (default) or the unweighted raw order statistic
         ``sorted[ceil((1 - AEP) n) - 1]``.
 
     Raises
@@ -690,8 +706,7 @@ def _year_estimates(maxima: np.ndarray, logs: np.ndarray, levels: np.ndarray,
 
     The ordinary estimator needs the year weights themselves and refuses unrepresentable ones (ValueError). The
     self-normalized estimator is scale-free and is read at any log-weight scale; when the ordinary weights are
-    not representable the ordinary alternative is ``exp(max log W) mean(W_rel 1(M > x))``, infinite where it
-    overflows.
+    not representable the ordinary alternative is summed in log space over the exceeding years only.
     """
     if maxima.size == 0:
         raise ValueError("The annual read holds no synthetic year: every year holds a missing response, which the "
@@ -707,10 +722,10 @@ def _year_estimates(maxima: np.ndarray, logs: np.ndarray, levels: np.ndarray,
     years = {"maximum": maxima, "log_weight": logs}
     aep = self_normalized_exceedance(years, levels)
     _, se_self = errors.importance_sampling_standard_errors(maxima, relative, levels)
-    mean = (relative[:, None] * (maxima[:, None] > levels[None, :])).mean(axis=0)
-    # Where no weighted year exceeds, the alternative is 0, not the inf * 0 of an overflowed scale.
-    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-        alternative = np.where(mean > 0.0, np.exp(logs.max()) * mean, 0.0)
+    # Only hits determine the scale of this numerator. A large miss can erase every relative hit.
+    with np.errstate(over="ignore", under="ignore"):
+        alternative = np.array([np.exp(np.logaddexp.reduce(logs[maxima > x]) - math.log(maxima.size))
+                                for x in levels])
     return aep, se_self, alternative
 
 
@@ -951,7 +966,7 @@ class WaterYearCells:
     ``c``, pseudo-year ``k`` of ``M``). Each pseudo-year is a cell of equal target mass, the pseudo-years of one
     water year form a Monte Carlo group, and the AEP at a level is ``stochastics.sampling.cells.estimate_cells``:
     ``sum_c m_c (1 - exp(-lambda P_c))`` under the Poisson law, ``sum_c m_c P_c`` under the annual law. For a
-    fixed-quota recipe a stratum's target mass is the sum of its events' ``weight`` (the fixed-quota convention) and an
+    fixed-quota recipe each stratum keeps its design mass even when the sampled likelihood ratios vary. An
     event's relative weight within it is ``weight * exp(log_weight)`` (self-normalized) or its ``raw_weight``
     (ordinary: the exact likelihood ratio); events outside every stratum (``stratum_id < 0``) form one stratum. An
     ``iid-event`` recipe (Poisson years, re-laid over the cells) is one stratum whose relative weights are
@@ -973,7 +988,11 @@ class WaterYearCells:
         one under the proposal): a fixed-quota recipe's ``raw_weight`` (for example the site mixture's ``p / q``; a
         table without it is refused) or an ``iid-event`` recipe's ``exp(log_weight)``; it is unbiased.
     stratum_masses : sequence of float, optional
-        The strata's target masses in ascending stratum order (default: the sums of the events' ``weight``).
+        Target masses in ascending stratum order. Defaults to the recipe's design masses, falling back to
+        summed event weights for arrays without design masses.
+    allow_rate_override : bool, default False
+        State that ``rate`` is meant to replace the recipe's Poisson rate on the same cell layout; without it a
+        differing rate warns. The effective rate is recorded in the curve metadata.
 
     Raises
     ------
@@ -986,10 +1005,13 @@ class WaterYearCells:
     rate: float | None = None
     normalization: str = "self-normalized"
     stratum_masses: tuple[float, ...] | None = None
+    allow_rate_override: bool = False
     name: str = field(default="water-year-cells", init=False)
 
     def __post_init__(self) -> None:
         """Check the arguments."""
+        if not isinstance(self.allow_rate_override, bool):
+            raise ValueError("allow_rate_override must be a bool.")
         if isinstance(self.pseudo_years, bool) or int(self.pseudo_years) != self.pseudo_years or self.pseudo_years < 1:
             raise ValueError(f"pseudo_years must be a positive integer; got {self.pseudo_years!r}.")
         if self.count_law not in COUNT_LAWS:
@@ -1007,6 +1029,13 @@ class WaterYearCells:
                     or not float(masses.sum()) > 0.0:
                 raise ValueError("stratum_masses must be finite non-negative masses with a positive sum; got "
                                  f"{self.stratum_masses!r}.")
+
+    def _with_design_masses(self, strata: np.ndarray, mass: np.ndarray) -> WaterYearCells:
+        """Use the declared mass once per stratum, including when resampling water years."""
+        if self.stratum_masses is not None or not strata.size or np.all(np.isnan(mass)):
+            return self
+        _, first = np.unique(strata, return_index=True)
+        return replace(self, stratum_masses=tuple(mass[first].tolist()))
 
     def inputs(self, weights: Any, log_weights: Any, strata: Any, cells: Any, cell_count: int, *,
                raw_weights: Any = None, weight_scope: str = "fixed-quota-event") -> dict[str, Any]:
@@ -1041,6 +1070,8 @@ class WaterYearCells:
             stratum masses do not match the strata, or the ordinary estimator of a fixed-quota recipe has no raw
             weights.
         """
+        from stochastics.sampling.cells import _relative_weights  # noqa: PLC0415
+
         if cell_count % self.pseudo_years:
             raise ValueError(f"{cell_count} pseudo-years do not divide into water years of {self.pseudo_years}.")
         weight = np.asarray(weights, dtype=np.float64)
@@ -1050,7 +1081,7 @@ class WaterYearCells:
         if weight_scope == "iid-event":
             # Poisson-year events: their likelihood ratio is exp(log_weight) (weight repeats it), one stratum.
             index, masses = np.zeros(labels.size, dtype=np.int64), np.ones(1)
-            relative = np.exp(logs - (0.0 if ordinary or not logs.size else logs.max()))
+            relative = np.exp(logs) if ordinary else _relative_weights(logs, np.asarray(cells), index)
         else:
             if bool(np.all(labels < 0)):
                 index, masses = np.zeros(labels.size, dtype=np.int64), np.ones(1)
@@ -1072,7 +1103,7 @@ class WaterYearCells:
                                      "raw_weight; the table carries none.")
                 relative = np.asarray(raw_weights, dtype=np.float64)
             else:
-                relative = weight * np.exp(logs - (logs.max() if logs.size else 0.0))
+                relative = _relative_weights(logs, np.asarray(cells), index, weight)
         return {"cells": np.asarray(cells, dtype=np.int64), "strata": index.astype(np.int64), "weights": relative,
                 "stratum_masses": masses, "cell_masses": np.full(cell_count, 1.0 / cell_count),
                 "groups": np.arange(cell_count, dtype=np.int64) // self.pseudo_years if self.pseudo_years > 1
@@ -1150,8 +1181,9 @@ def _invert_on_grid(levels: np.ndarray, probability: np.ndarray, aeps: np.ndarra
         flags[:] = errors.FLAG_BELOW_SUPPORT
         return level, flags
     nodes = np.flatnonzero(inside)
-    z_nodes = np.asarray(standard.inverse_cdf(1.0 - probability[nodes]), dtype=np.float64)
-    z_query = np.asarray(standard.inverse_cdf(1.0 - np.clip(aeps, 1e-300, 1.0 - 1e-16)), dtype=np.float64)
+    # Evaluate -Phi^-1(AEP) without subtracting rare probabilities from one.
+    z_nodes = -np.asarray(standard.inverse_cdf(probability[nodes]), dtype=np.float64)
+    z_query = -np.asarray(standard.inverse_cdf(aeps), dtype=np.float64)
     order = np.argsort(z_nodes, kind="stable")
     z_sorted, level_sorted = z_nodes[order], levels[nodes][order]
     below = z_query < z_sorted[0]
@@ -1163,8 +1195,37 @@ def _invert_on_grid(levels: np.ndarray, probability: np.ndarray, aeps: np.ndarra
     return level, flags
 
 
+def _cell_law(table: Any) -> str:
+    """Identify the annual link saved by a water-year design."""
+    if table.weight_scope == "fixed-quota-annual" or table.design in ("rainfall-frequency", "volume-frequency"):
+        return "annual"
+    return "poisson"
+
+
+def _validate_layout(table: Any, measure: object) -> None:
+    """Prevent a scope-only read from replacing a recipe's water-year measure."""
+    if table.cell_pseudo_years is None:
+        return
+    if not isinstance(measure, WaterYearCells):
+        raise ValueError("The saved water-year layout requires WaterYearCells (CLI --measure auto).")
+    if measure.pseudo_years != table.cell_pseudo_years:
+        raise ValueError(f"The recipe is laid with {table.cell_pseudo_years} pseudo-years per water year, "
+                         f"the measure reads {measure.pseudo_years}.")
+    # Plain arrays can describe either count law without a recipe design.
+    if (table.design or table.weight_scope in ("fixed-quota-annual", "iid-event")) \
+            and measure.count_law != _cell_law(table):
+        raise ValueError(f"The saved water-year layout requires count_law={_cell_law(table)!r}.")
+    if measure.rate is not None and not measure.allow_rate_override:
+        rates = table.realization_lambda if table.realization_lambda is not None else [table.lambda_basin]
+        if any(math.isfinite(r) and r != measure.rate for r in rates):
+            warnings.warn(f"The measure's rate {measure.rate!r} replaces the recipe's rate on the same cell layout; "
+                          "pass allow_rate_override=True to state that this is intended.", UserWarning, stacklevel=3)
+
+
 def from_weight_scope(weight_scope: str, **options: Any) -> StratifiedAnnual | AnnualMaximum | PoissonEvents:
-    """Return the measure a recipe weight scope selects.
+    """Return the measure a recipe weight scope selects for a table without a cell layout.
+
+    A scope cannot encode a water-year layout. Use WaterYearCells for a cell-laid recipe.
 
     Parameters
     ----------

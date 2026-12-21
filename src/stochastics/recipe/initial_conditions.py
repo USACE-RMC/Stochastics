@@ -49,9 +49,10 @@ date D of each event is its ``driver_date``, the synthetic date on the anchor ye
 drew, and ``add_initial_conditions(recipe, None, record)`` draws D' around it exactly as above, every event (routed or
 not) consuming its ``EventDate.Window`` uniform and reading its state at D'. The recipe gains ``resampled_date`` and
 the state columns (its ``driver_date``, ``driver_position`` and ``driver_source`` are the generator's), and
-``configuration.event_dependence.driver_source`` is ``synthetic``. One water year per synthetic year and depth-weighted
-state pools belong to storm-transposition recipes and are refused here. A record-read temperature
-(``stochastics.recipe.temperature.with_record_temperature``) declared afterwards reads the same D'
+``configuration.event_dependence.driver_source`` is ``synthetic``. A cell layout supplies each pseudo-year's record
+water year. Without cells the recipe reads states per event. Depth-weighted state pools are refused here.
+A record-read temperature (``stochastics.recipe.temperature.with_record_temperature``) declared afterwards reads
+the same D'
 (``temperature_date = resampled_date``), so the starting states and the weather come from one day; declare it after
 the initial conditions.
 """
@@ -338,7 +339,11 @@ def anchor_water_years(record: StateRecord, days: np.ndarray, driver_ticks: int)
     numpy.ndarray
         ``int64`` water years, one per candidate.
     """
-    ticks = record.calendar_ticks[days]
+    return _anchor_years(record.calendar_ticks[days], driver_ticks)
+
+
+def _anchor_years(ticks: np.ndarray, driver_ticks: int) -> np.ndarray:
+    """Water year of the driver's anniversary for each candidate state or temperature date."""
     keys = day_keys(ticks)
     target = int(day_keys(np.array([driver_ticks], dtype=np.int64))[0])
     offset = (keys - target + DAYS // 2) % DAYS - DAYS // 2
@@ -469,8 +474,8 @@ def add_initial_conditions(recipe: Recipe, catalog: StormCatalog | None, record:
         every chosen column must be one of their ``column`` values, with the same kind and units, so the holder accepts it.
     per_year : bool, default False
         Draw one record water year per synthetic year and read every event of the year in it (see the module notes);
-        the recipe must be a single pass laid over Poisson synthetic years (every ``year_id`` in
-        ``[0, synthetic_years)``).
+        a cell layout supplies the record years directly. The recipe must be a single pass with every
+        ``year_id`` in ``[0, synthetic_years)``. Rainfall frequency requires a cell layout for this option.
     state_pool : stochastics.recipe.state_pools.StatePool, optional
         ``seasonal-kernel``: restrict the candidates to these record days (``stochastics.recipe.state_pools``); every
         complete day by default, and then every value is what it was without a pool.
@@ -494,9 +499,10 @@ def add_initial_conditions(recipe: Recipe, catalog: StormCatalog | None, record:
         rainfall-frequency recipe with event dates, already carries resampled dates (or, for storm transposition,
         event dates) or a slot's column (or a uniform for a pool slot), already declares a record-read temperature,
         or a driver date's window holds no complete record day; for a rainfall-frequency recipe, also for
-        ``per_year=True`` or a depth-weighted state pool; and for a ``state_pool`` under another mode, built from
-        another record, weighing depths in other units than the recipe's ``grid.depth_unit``, or meeting an event depth that is not finite and
-        non-negative (a dry event, depth 0, takes no depth weight and is counted as ``dry_events``).
+        ``per_year=True`` without a cell layout or a depth-weighted state pool. Also raised for a ``state_pool``
+        under another mode, built from another record, weighing depths in other units than the recipe's
+        ``grid.depth_unit``, or meeting an event depth that is not finite and non-negative (a dry event, depth 0,
+        takes no depth weight and is counted as ``dry_events``).
     ValueError
         If the mode, half-width, window setting or seed is out of its domain, or ``catalog`` is given for a
         rainfall-frequency recipe or missing for a storm-transposition one.
@@ -526,9 +532,8 @@ def add_initial_conditions(recipe: Recipe, catalog: StormCatalog | None, record:
                                             else "."))
         if catalog is not None:
             raise ValueError("A rainfall-frequency recipe's driver dates are its own; pass catalog=None.")
-        if per_year:
-            _fail("One water year per synthetic year belongs to storm-transposition recipes laid over synthetic "
-                  "years; a rainfall-frequency recipe has none.")
+        if per_year and not configured.get(WATER_YEAR_CELLS):
+            _fail("A rainfall-frequency recipe needs a water year cell layout (lay_cells) for per_year=True.")
         if state_pool is not None and state_pool.depth_bandwidth > 0.0:
             _fail("A depth-weighted state pool weighs storm-transposition basin-average depths; use a pool without "
                   "a depth weight for a rainfall-frequency recipe.")

@@ -343,3 +343,48 @@ def test_the_numerics_simplex_fit_is_at_least_as_likely_as_the_scipy_fit_it_repl
         assert fitted <= best.fun + 1e-9
         assert shape == pytest.approx(float(best.x[1]), abs=5e-5)
         assert scale == pytest.approx(math.exp(best.x[0]), rel=5e-5)
+
+
+def test_binned_fit_requires_an_observed_excess_and_whole_blocks():
+    for counts in [[0, 0, 0, 0], [0, 0, 0, 5], [0, -1, 1, 0], [0, np.nan, 1, 0]]:
+        with pytest.raises(ValueError, match="counts"):
+            T.fit_binned_gpd(counts, 0., bin_width=1., bins=3)
+    with pytest.raises(ValueError, match="blocks"):
+        T.binned_counts([1.], [.5], bin_width=1., bins=3)
+
+
+def test_binned_fit_checks_edges_and_refuses_a_fit_outside_the_support(monkeypatch):
+    from types import SimpleNamespace
+
+    counts = [0, 5, 4, 3, 0]
+    with pytest.raises(ValueError, match="bin edge"):
+        T.fit_binned_gpd(counts, .2, bin_width=1., bins=4)
+    outside = SimpleNamespace(success=True, value=1e300, parameters=np.array([0., .1]))
+    monkeypatch.setattr(T.NelderMead, "minimize", lambda self: outside)
+    with pytest.raises(ValueError, match="support"):
+        T.fit_binned_gpd(counts, 0., bin_width=1., bins=4)
+
+
+def test_binned_fit_keeps_the_better_start_whatever_the_simplex_reports(monkeypatch):
+    from types import SimpleNamespace
+
+    calls = []
+
+    def minimize(self):
+        calls.append(self)
+        return SimpleNamespace(success=False, value=10. - len(calls), parameters=np.array([0., len(calls) / 100.]))
+
+    monkeypatch.setattr(T.NelderMead, "minimize", minimize)
+    assert T.fit_binned_gpd([0, 5, 4, 3, 0], 0., bin_width=1., bins=4) == (0.02, 1.)
+    assert len(calls) == 2
+
+
+def test_a_missing_uncensored_exceedance_is_a_fit_failure_the_threshold_search_reads_as_nan():
+    with pytest.raises(T._FitFailure, match="uncensored"):
+        T.fit_binned_gpd([0, 0, 0, 5], 0., bin_width=1., bins=3)
+    # Every value above 2 sits in the open last bin, so a fit there has no uncensored exceedance.
+    table = np.zeros((6, 5))
+    table[:, 1], table[:, 2], table[:, 4] = 9., 4., 3.
+    path = T.threshold_path(table, [0., 1., 2., 3.], bin_width=1., bins=4)
+    assert [u for u, _ in path] == [0., 1., 2.]
+    assert math.isnan(path[2][1])
